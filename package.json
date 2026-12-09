@@ -1,0 +1,102 @@
+{
+  "name": "dsh-design-hub",
+  "version": "2.30.0",
+  "type": "module",
+  "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
+  "bin": {
+    "design-hub": "./bin/design-hub.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cli": "./bin/design-hub.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "bin/design-hub.mjs",
+    "bin/design-hub.cmd",
+    "ENTRY.md",
+    "skills/*.md",
+    "cordis.patch.yml",
+    "lib/catalog.js",
+    "lib/bridge.js",
+    "lib/recipes.js",
+    "lib/plan.js",
+    "lib/tokens.js",
+    "lib/adapters.js",
+    "lib/export.js",
+    "lib/context.js",
+    "lib/graphic.js",
+    "lib/model3d.js",
+    "lib/model-preview.js",
+    "lib/blender.js",
+    "lib/video.js",
+    "lib/video-frames.js",
+    "lib/video-subtitles.js",
+    "lib/video-report-lineage.js",
+    "lib/video-lineage-board.js",
+    "lib/canvas-archive.js",
+    "lib/plugin-registry.js",
+    "lib/plugin-sync.js",
+    "lib/service.js",
+    "lib/workbench.js",
+    "lib/prototype.js",
+    "lib/gate.js",
+    "lib/evidence.js",
+    "lib/direction-board.js",
+    "lib/asset-library.js",
+    "lib/thumbs.js",
+    "lib/canvas.js",
+    "lib/engines/comfyui.js",
+    "lib/evals.js",
+    "lib/standards.js",
+    "lib/validate.js",
+    "lib/skill.js",
+    "tests/*.mjs",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "license": "MIT",
+  "author": {
+    "name": "coreyleung"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "design",
+    "design-system",
+    "tokens",
+    "ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coreyleung-art/dsh-design-hub.git"
+  },
+  "homepage": "https://github.com/coreyleung-art/dsh-design-hub#readme",
+  "bugs": {
+    "url": "https://github.com/coreyleung-art/dsh-design-hub/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.5 <0.3.0",
+    "node": ">=20"
+  }
+}

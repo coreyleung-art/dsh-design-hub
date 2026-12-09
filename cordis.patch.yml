@@ -1,0 +1,8 @@
+# Design Hub bundle patch.
+# Host half registers the `design_catalog` / `design_bridge` tools and the
+# read-only /design-hub routes; the Client half is declared by package.json's
+# `dsh.client` section and contributes the sidebar entry and central panel.
+- insert:
+    - id: design-hub
+      name: 'dsh-design-hub'
+      config: {}

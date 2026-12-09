@@ -1,0 +1,833 @@
+# 设计中枢 · Design Hub
+
+> 给智能体的设计能力层，给项目的设计工作台。
+
+Design Hub 把三件事放进同一个 DSH 插件：
+
+1. **设计知识**：19 个设计系统 × 13 个设计引擎，12 个语义槽位，8 个页面配方，可执行验收标准；
+2. **设计能力**：9 个全局技能（新增 `design-hub-cli`，原有 `design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video`）与 19 个全局工具，任何 Agent 都能按需加载；
+3. **设计过程**：项目记忆、Artifact / Run 索引、批注、缩略图、方案画布、平面/印前预检、3D 资产审阅/转台/交互查看/Blender PBR、视频交付预检、官方右侧栏预览、验收与交付卡。
+
+它不替代 Figma、ComfyUI 或组件库，而是把**选型 → 令牌 → 页面规格 → 生成/实现 → 文稿归集 → 评审 → 验收**串成一条可复用的流程。
+目录只是入口，不是插件全部。
+
+## 对外一句话
+
+**Design Hub 是 DSH 的设计能力层与项目设计工作台：让任意智能体按同一套设计系统、令牌与验收标准完成选型、生成、归集、评审和交付。**
+
+- 对智能体：8 个全局技能 + 14 个工具，按需加载，不靠记忆编造设计系统、令牌、印刷参数、3D 预算或视频交付规则；
+- 对项目：品牌、系统、例外、Artifact、Run、批注与评审结论可跨会话延续；
+- 对前端：12 个语义槽位 → 5 种契约格式，附源令牌映射与可执行验收；
+- 对协作：复用官方 `present` / 右侧栏预览，不重复造预览器。
+
+## 适合谁 / 不适合谁
+
+**适合**
+
+- 用 DSH 做前端/设计系统/多端令牌的团队与个人；
+- 需要跨会话继承品牌、系统、例外与评审结论的项目；
+- 用 ComfyUI、Figma 导出或手工产物做设计过程管理，需要文稿与 Run 谱系；
+- 希望“任意智能体”在需要设计时自动走同一套标准。
+
+**不适合**
+
+- 需要多人实时像素级协作画布：用 Figma 或专门的 Design Studio 插件；
+- 需要插件托管 Docker / ComfyUI 运行时：本插件只做 HTTP adapter，不管理容器；
+- 纯后端、数据或运维任务。
+
+## 它解决什么
+
+设计系统的「令牌」通常散落在：
+
+- 组件库文档（Ant Design 的 Seed/Map/Alias、Element Plus 的 `--el-*`、MUI 的 `palette.*`……）
+- 设计工具（Figma Variables、Penpot 令牌）
+- 令牌管线（Style Dictionary、Tokens Studio）
+- 生成式工具（v0、Onlook、Anima、Locofy）
+
+本插件把这些知识与过程收进一个面板、五个工作区：
+
+1. **设计系统**：19 个系统 × 13 个引擎，可按框架、许可、角色筛选，查看令牌模型、令牌层、令牌格式、组件规模与前端契合度。
+2. **设计引擎**：按角色查看输入 → 输出，区分设计工具、令牌管线、代码生成与文档协作。
+3. **桥接工作台**：把 12 个语义槽位（颜色 / 圆角 / 间距 / 字体 / 字号 / 阴影 / 动效）导出为
+   - DTCG JSON（W3C 设计令牌格式）
+   - CSS 变量
+   - Tailwind v4 `@theme`
+   - Style Dictionary 配置
+   - TypeScript 契约
+
+   每一行都保留「源令牌名」注释（例如 `--ds-color-bg: #ffffff; /* colorBgLayout */`），方便把设计稿、组件库和代码对上。
+4. **工作台**：归集图片/HTML/视频/令牌 Artifact，记录 Run 与 prompt/seed/model/workflow，支持缩略图、并排对比、批注、批准/拒绝；在「画廊 / 画布」间切换，画布节点只引用 Artifact id，支持平移/缩放/拖拽/自动布局/连线。
+5. **对比**：最多 3 个设计系统横向对照，先看令牌模型与格式，再决定选型。
+6. **平面/印前**：格式预设、成品尺寸、出血、安全区、DPI、CMYK/ICC、页数与印前预检；作为 `design-graphic` 技能与 `design_graphic` 工具。
+7. **3D 资产审阅**：GLB/GLTF/OBJ/STL 的网格/材质/贴图/动画/LOD/单位统计、交接预检、四角度转台、浏览器交互查看器与可选 Blender PBR 渲染；作为 `design-3d` 技能与 `design_3d` 工具。
+8. **视频/动效**：MP4/MOV 的分辨率/帧率/时长/编码/音轨/码率与横竖版/方图/4:5 交付预检；作为 `design-video` 技能与 `design_video` 工具。
+
+## 安装
+
+在 Harness 里安装本目录（绝对路径）：
+
+```text
+plugin_manager(action: "install_bundle", target: "C:\\Users\\LENOVO\\Documents\\deepseek-harness\\default-workspace\\design-hub")
+```
+
+安装后左侧栏出现「设计中枢」图标。若页面未出现，刷新一次 Web 页面；首次安装本地 bundle 若提示
+`restart-required`，刷新后仍未出现时再重启 DSH。
+卸载：`plugin_manager(action: "remove_bundle", target: "dsh-design-hub")`。
+
+## 给智能体：全局设计能力层
+
+安装后，插件在全局技能层注册八个技能，所有智能体都能看到并按需加载，无需修改每个 Agent 的提示词：
+
+| 技能 | 何时用 | 产出 |
+|---|---|---|
+| `design-master` | 从零设计/改造页面、组件、设计系统 | DesignDecision + PageSpec + ReviewReport |
+| `design-review` | 只评审现有页面/组件/截图/代码 | 带 ruleId/where/fix 的 ReviewReport |
+| `design-tokens` | 令牌、主题、品牌色、暗色、换肤、多端导出 | 12 槽位契约 + 迁移建议 |
+| `design-a11y` | 无障碍专项审计与修复 | WCAG 问题清单 + 修复顺序 |
+| `design-workbench` | 文稿归集、ComfyUI/外部引擎过程记录 | Artifact/Run 索引 + 谱系 |
+
+另有一条全局系统提示（`design-hub-capability`）：设计/UI 任务先加载 `design-master`，
+评审/令牌/无障碍/文稿过程分别路由到对应技能。它不改变非设计任务，也不需要模式预设。
+
+`design-master` 的固定工作流：
+
+1. **约束**：先 `design_context get` 继承系统/品牌/例外；
+2. **方向**：3–5 个关键词；有风格技能时最多加载一个；
+3. **计划**：`design_plan`（方向、选型、PageSpec、令牌覆盖、风险）；
+4. **令牌**：`design_tokens` 导入 → `design_bridge` / `design_export` 生成；
+5. **规格**：先写 PageSpec，再写代码；
+6. **验收**：`design_validate`，有 error 不得交付；
+7. **交付**：DesignDecision + PageSpec + ReviewReport；生成文件用 `design_artifact` 登记，并写回项目记忆。
+
+三个交付物都有固定 JSON 契约（见 Skill 正文）。这让“设计大师”从口号变成可复现的流程，而不是依赖模型自由发挥。
+
+## 设计计划与配方
+
+`design_plan` 把一句 brief 变成决策记录与页面规格：
+
+- 推断页面配方（8 个）、平台、框架、方向与密度；
+- 按契合度给设计系统打分，输出首选、理由与被拒方案；
+- 输出 12 槽位覆盖、令牌覆盖项、PageSpec（分区/组件/状态/响应式/无障碍）、风险与下一步；
+- 支持强制 `systemId` / `recipe` / `platform` / `framework`，也支持品牌色、暗色与紧凑密度。
+
+8 个配方：dashboard、settings-form、data-table、marketing-hero、mobile-checkout、empty-state、auth、pricing。
+每个配方都带分区、组件、状态、令牌、a11y、响应式与验收清单，可用 `design_recipe` 单独查看。
+
+已有项目可用 `design_tokens({ systemId, tokens })` 导入 DTCG/扁平令牌，得到覆盖、缺口、暗色缺口、
+非语义令牌与目标系统源令牌映射，再决定迁移。
+
+6 个基准 brief 与 100 分 rubric 在 `lib/evals.js`，`node tests/evals.test.mjs` 自动评分。
+
+## 项目记忆与多端导出
+
+`design_context` 在工作区 `.design-hub/context.json` 保存：
+
+- 已选设计系统、品牌色/字体/Logo、令牌前缀与暗色设置；
+- 决策记录、已接受的标准例外、评审结论。
+
+新会话先 `get` 继承，交付时 `set` + `append`，下一个智能体不用重新选型。文件是普通 JSON（0600），可审阅、可入版本库。
+
+`design_export` 把令牌编译成 CSS 变量、SCSS、ESM、JSON、Swift、Android XML；纯函数、无外部构建依赖。
+`design_tokens` 与 `design_export` 都接受 DTCG、扁平键值、Tokens Studio 导出和 Figma Variables JSON；
+Figma 的 RGBA 颜色、Light/Dark modes、Tokens Studio 的 `global/dark` sets 与 `{alias}` 会被自动归一化。
+
+## 全局资产库（P0）
+
+`design_asset` 提供本地优先的全局资产层：
+
+```text
+~/.dsh/design-hub/library/
+  index.sqlite
+  blobs/sha256/...
+  thumbs/
+  exports/
+```
+
+- 内容寻址：同一文件只存一个 blob；
+- SQLite + FTS5：查询、过滤、分页；
+- 资产/修订/文件分离；
+- 项目只写 `.design-hub/asset-refs.json`，不复制大文件；
+- 默认 `import` 是 dry-run，确认后才写入；
+- 迁移资产默认 `rights: needs-review`，不会把 `approved` 当成版权清晰。
+
+```js
+design_asset({ action: 'import', dryRun: true })
+design_asset({ action: 'import', dryRun: false })
+design_asset({ action: 'query', text: 'hero', kind: 'image' })
+design_asset({ action: 'get', id: 'ast_...' })
+design_asset({ action: 'link', id: 'ast_...', projectPath, role: 'hero' })
+design_asset({ action: 'verify' })
+design_asset({ action: 'export' })
+```
+
+P0 只做索引与迁移；资产库 UI 在 P1。
+
+### 资产库面板（P1）
+
+Design Hub 新增「资产库」Tab：
+
+- 全部资产 / 本项目切换；
+- 搜索、类型、状态、权利筛选；
+- 图片卡片使用 `/design-hub/assets/file` 直接预览；
+- 资产详情抽屉：id、类型、状态、权利、标签、修订、使用项目；
+- 只读；写操作继续走 `design_asset` 工具。
+
+只读路由：
+
+```text
+GET /design-hub/assets?q=&kind=&status=&rights=&project=&scope=&limit=&offset=
+GET /design-hub/assets/get?id=
+GET /design-hub/assets/file?id=&fileId=
+GET /design-hub/assets/stats
+```
+
+### 缩略图、本地入库与加入项目（P2）
+
+- 图片卡片优先读取 `/design-hub/assets/thumb`，失败回退原文件；
+- `design_asset({ action: 'import-local', dryRun: true/false })` 扫描：
+  - `.design-hub/evidence/*.png`
+  - `.design-hub/gate/directions.svg`
+  - `.design-hub/prototypes.json` 的当前修订
+- 资产详情可「加入项目」，写入当前项目 `.design-hub/asset-refs.json`；
+- 新增路由：
+
+```text
+GET  /design-hub/assets/thumb?id=
+POST /design-hub/assets/link
+```
+
+P2 仍不做集合编辑、权利审核和画布投放。
+
+### 集合、权利与批量加入（P3）
+
+- `design_asset({ action: 'link-all' })`：把全部资产批量加入当前项目；
+- `collection-create` / `collection-add` / `collections`：集合与筛选；
+- `rights`：更新 `clear` / `needs-review` 等权利状态；
+- 资产库面板支持「全部加入本项目」、集合筛选和详情内的权利状态操作。
+
+```js
+design_asset({ action: 'link-all', role: 'library' })
+design_asset({ action: 'collection-create', name: 'Design Review' })
+design_asset({ action: 'collection-add', collection: 'Design Review', id: 'ast_...' })
+design_asset({ action: 'rights', id: 'ast_...', rights: { status: 'clear', allowedUses: ['internal'] } })
+```
+
+### 画布、全量修订、清理与集合 UI（P4）
+
+- `design_asset({ action: 'canvas', id: 'ast_...' })`：把资产作为 `asset:<id>` 节点加入最近画布；
+- `import-local` 现在导入 Prototype 的**全部历史修订**，不只是当前修订；
+- `design_asset({ action: 'cleanup', dryRun: true/false })`：扫描并清理未被文件表引用的孤儿 blob；
+- 资产库面板支持新建、重命名、删除集合，以及「加入画布」。
+
+```text
+POST /design-hub/assets/canvas
+POST /design-hub/assets/cleanup
+```
+
+### 收尾（P5）
+
+- 校对中英文界面文案，修复编码事故留下的 `?` 占位；
+- 资产详情支持选择集合并加入；
+- 集合支持「当前页加入集合」批量写入；
+- 资产库支持「清理孤儿」：先 dry-run，确认后删除无引用 blob。
+
+## Artifact / Run 索引
+
+`design_artifact` 与 `design_run` 把设计产物和生成过程登记成一份可审阅的 manifest：
+
+```text
+<workspace>/.design-hub/workbench/manifest.json
+```
+
+- Artifact：标题、类型（image/video/html/pdf/code/tokens/doc）、文件、状态、标签、Run、lineage（prompt/seed/model/workflow）、design（systemId/decisionId/tokens）、批注。
+- 批注：`x/y` 为 0–1 归一化坐标，可选 `w/h`，支持保存/删除。
+- Run：引擎、状态、input、logs、error、outputs；输出 Artifact 自动挂到 Run。
+- 状态：`draft → candidate → approved / rejected / archived`。
+- `design_artifact add` 返回 `next.present` 建议：用官方 `present` 交付卡/右侧栏预览，**不自建预览器**。
+
+这是 P0 的“文稿记忆”；并排对比与缩略图墙已由下面的 Client Gallery 提供，批注仍待做。
+
+### ComfyUI 执行
+
+`design_run` 已支持 ComfyUI：
+
+```json
+{ "action": "submit", "workflowPath": "flows/cafe.json", "overrides": { "6": { "text": "green cafe poster" } }, "params": { "3.seed": 42 }, "input": { "prompt": "green cafe poster", "seed": 42 } }
+```
+
+- `submit`：提交 API 格式 workflow，记录 `prompt_id` / workflowHash；
+- `status`：轮询 `/history/{prompt_id}`，更新状态；
+- `collect`：下载输出到 `.design-hub/workbench/outputs/<runId>/`，自动登记为 Artifact；
+- `cancel`：先 `/queue delete`，失败再 `/interrupt`；
+- 默认只允许本机 ComfyUI 地址；远程需 `allowRemote: true`；
+- 不管理 Docker，不代理 ComfyUI UI；预览仍用 `present`/右侧栏。
+
+### Client Gallery
+
+面板的「工作台」Tab：
+
+- 按 `kind` / `status` 筛选 Artifact；
+- 图片显示**缩略图缓存**（首次请求生成 `thumbs/*.jpg`，之后直接复用）；
+- 选中 2–4 个图片并排对比；
+- 点击图片/「批注」打开详情：点击图片放置 0–1 归一化批注，支持保存/删除；
+- 可批准 / 拒绝（写回 manifest）；
+- 运行记录表显示 engine/status/label/outputs；
+- 顶部可填项目路径，默认使用当前工作区；路径保存在浏览器 localStorage；
+- 点击「打开」优先调用官方右侧栏预览（`dsh-resource://file/session/...`），失败时回退到新标签。
+
+缩略图通过 `/design-hub/workbench/thumb?id=...&index=...` 读取；源文件较新时会重新生成，Windows 用 System.Drawing，其他平台回退原图。批注通过 `/design-hub/workbench/annotation` 写入 manifest。官方 `present` / 右侧栏预览保持不变。
+
+### HTML 原型（Prototype）
+
+面板新增「原型」Tab：
+
+- `design_prototype` 保存 HTML 方案与修订链；
+- 整页 `apply`，或 `oldString` + `newString` 定点修改；
+- 实时 iframe 预览，支持 Desktop / Tablet / Mobile 宽度；
+- 方案 / 修订切换；
+- 并排对比：baseline 修订 vs 当前修订；
+- 「点选」模式：点击预览元素，选择器、文本、outerHTML、位置回传并写入 manifest；
+- 点选按 DSH 会话隔离：同一方案在不同会话各有一份 selection，互不覆盖；
+- 模型用 `design_prototype({ action: 'selection', id })` 读取当前会话的点选反馈；
+- 预览使用 `sandbox="allow-scripts"` + CSP sandbox，不能读取 Harness 主页面或同源 API。
+
+存储：
+
+```text
+<workspace>/.design-hub/prototypes.json
+```
+
+限制：每方案 40 修订、单份 HTML 400k 字符、最多 32 个方案。该能力参考社区 Design 面板的修订/点选思路，但实现、存储与 API 均为本插件自有。
+
+### 插件内浏览器取证（Evidence）
+
+`design_evidence` 用**插件自带的隔离无头浏览器 profile**截取 Prototype 修订：
+
+```js
+design_evidence({ action: 'capture', prototypeId, revision, width, height })
+design_evidence({ action: 'list' })
+```
+
+约束：
+
+- 只接受 `design_prototype` 生成的 HTML，不接受任意 URL；
+- 每次使用临时 profile，结束后删除；
+- `--host-resolver-rules=MAP * ~NOTFOUND` 阻断外部 DNS；
+- 禁用扩展、同步、后台网络、组件更新；
+- 截图写入 `.design-hub/evidence/`；
+- 可用 `DSH_DESIGN_BROWSER` 指定 Edge/Chrome/Chromium 路径。
+
+QA 可自动取证：
+
+```js
+design_gate({
+  action: 'qa',
+  checks: [{ id: 'layout', status: 'pass' }],
+  prototypeId: 'proto-...',
+  revision: 2,
+  width: 1440,
+  height: 1000
+})
+```
+
+未传 `evidence` 时，`design_gate qa` 会先截图，再把证据路径写入 gate。
+
+### 设计流程闸门（Gate）
+
+`design_gate` 把“三方向 / QA 不过不算完成”变成可执行记录：
+
+```js
+design_gate({ action: 'brief', goal, user, constraints, visualTarget })
+design_gate({ action: 'directions', directions, selectedDirection })
+design_gate({ action: 'select', index })
+design_gate({ action: 'qa', checks, evidence, summary })
+design_gate({ action: 'status' })
+```
+
+方向保存或切换选择时，会自动生成 **三方向图**：
+
+```text
+<workspace>/.design-hub/gate/directions.svg
+```
+
+`gate.directionsBoard` 记录路径与尺寸；`directions` 支持可选的 `palette`（最多 5 个 `#RRGGBB`），不传时使用方向内置的中性色板。
+
+状态：
+
+```json
+{
+  "ready": false,
+  "blockers": ["需要恰好 3 个方向，当前 0", "QA 尚未通过"]
+}
+```
+
+规则：
+
+- 没有视觉目标（`visualTarget:false`）时必须先给 3 个方向；
+- QA 必须所有 checks 为 `pass`，且 evidence 至少有一项是存在的文件或 `http(s)` 链接，才返回 `ready:true`；
+- `visualTarget:true` 时跳过“恰好 3 个方向”的要求，但仍必须有 QA 证据；
+- 有 blocker 时不得把 Artifact 标为 `approved`，也不得回复“完成”。
+
+存储：
+
+```text
+<workspace>/.design-hub/gate.json
+```
+
+### 方案画布
+
+「工作台」顶部可在「画廊 / 画布」间切换：
+
+- Artifact 作为节点，节点只保存 `artifactId` 与坐标，不复制文件；
+- 平移、缩放、拖拽、Fit、自动布局；
+- 自动布局按 Artifact 时间排序，4 列网格；可按 Run / 标签 / 类型生成分组 Frame；
+- 图示布局：网格 / 分组 / 架构图（分层 DAG）/ 力导向图 / 树图；
+- 领域节点：Artifact / system / engine / run / token / component / note；可用「系统图谱」一键生成设计系统 → 引擎关系图；
+- 节点 Inspector：编辑节点类型、名称、refId；点击边可编辑语义类型与标签；
+- 语义边：manual / lineage / depends-on / contains / derived-from / validates / uses，带不同线型与颜色；
+- Frame 可手动新建、拖拽、缩放到合适区域，双击标题重命名；
+- 支持多选与框选、Shift 点选、批量删除、全选；
+- 左键拖空白框选，空格/中键拖平移，Delete 删除选中；
+- 导出 PNG（Canvas 合成）或独立 HTML（图片内嵌 data URL）；
+- lineage（`parentId`）自动连边，也可显式 `connect`；
+- 节点可预览（官方右侧栏）或打开批注弹窗；
+- 画布存 `.design-hub/workbench/canvases/<boardId>.json`，工具为 `design_board`。
+
+画布是**空间视图**，不是 Figma/Miro 替代品；多用户协作、自由手绘、组件/Frame 不在 P0。
+
+图示术语：这类“节点 + 连线”的图统称 **图可视化（Graph Visualization）** / **节点-链接图（Node-Link Diagram）** / **关系图或网络图**。本插件提供：
+
+- **架构图（Architecture Diagram）**：按连线/层级排布，适合系统→引擎→交付物；
+- **力导向图（Force-Directed Graph）**：节点互斥、连线吸引，适合观察聚类与关系；
+- **树图（Tree）**：按 `parentId`/连线层级排布；
+- **分组 Frame**：按 Run / 标签 / 类型做视觉分区。
+
+### 领域节点与系统图谱
+
+画布节点不只有 Artifact，现在支持：
+
+```text
+artifact | system | engine | run | token | component | note
+```
+
+节点可以引用 `artifactId` 或 `refId`（catalog 的 system/engine id、run id 等），因此可以画：
+
+- 设计系统 → 引擎的兼容关系
+- Run → 输出 Artifact
+- 令牌 / 组件 / 页面之间的依赖
+- 手工备注节点
+
+「系统图谱」按钮会用当前 catalog 生成 19 个 system + 13 个 engine 节点，并按架构图布局连出兼容边。Agent 可用：
+
+```js
+design_board({ action: 'buildCatalog' })
+design_board({ action: 'addDomainNodes', id, nodes, edges })
+```
+
+### Inspector 与语义边
+
+- 单选节点 → 右侧 Inspector：类型、名称、refId、节点 id；Artifact 节点显示文稿标题/状态；
+- 点击连线 → 选中边，Inspector 显示起点/终点；
+- 边类型可改为：
+  - `manual`
+  - `lineage`
+  - `depends-on`
+  - `contains`
+  - `derived-from`
+  - `validates`
+  - `uses`
+- 边支持自定义 label，画布上用颜色/虚实线区分；
+- Delete 或 Inspector 按钮可删除选中节点/边。
+
+Agent 工具：
+
+```js
+design_board({ action: 'connect', id, from, to, kind: 'depends-on' })
+design_board({ action: 'updateEdge', id, edgeId, kind: 'validates', label: 'review gate' })
+design_board({ action: 'removeEdge', id, edgeId })
+```
+
+### 平面 / 印前
+
+`design-graphic` 技能 + `design_graphic` 工具：
+
+```js
+design_graphic({ action: 'formats' })
+design_graphic({ action: 'plan', formatId: 'a2-poster', pages: 1 })
+design_graphic({ action: 'preflight', artifactId: 'art-...' })
+```
+
+支持格式：
+
+- A2 / A3 海报
+- A4 传单
+- 名片 85×54
+- 社媒方图 / 竖版
+- A4 画册内页
+- 包装自定义
+
+印前元数据写入 Artifact：
+
+```js
+design_artifact({
+  action: 'add',
+  paths: ['poster.png'],
+  print: { formatId: 'a2-poster', widthMm: 420, heightMm: 594, bleedMm: 3, dpi: 300, colorSpace: 'cmyk', pages: 1 }
+})
+```
+
+预检覆盖：DPI、出血、安全区、CMYK/RGB、字体嵌入、PDF/X、图片有效 DPI、页数。  
+不做 PDF 渲染、ICC 转换、拼版/陷印/专色分色；这些交给印厂或专业工具。
+
+### 3D 资产审阅
+
+`design-3d` 技能 + `design_3d` 工具：
+
+```js
+design_3d({ action: 'inspect', path: 'hero.glb' })
+design_3d({ action: 'preflight', artifactId: 'art-...' })
+design_3d({ action: 'snapshot', artifactId: 'art-...' })
+design_3d({ action: 'blender' })
+design_3d({ action: 'render', artifactId: 'art-...', engine: 'cycles', samples: 32 })
+```
+
+- 解析 GLB / GLTF / OBJ / STL；
+- 统计 mesh / node / 顶点 / 三角面 / 材质 / 贴图 / 动画 / 骨骼 / LOD / 单位 / 轴向 / 包围盒；
+- 贴图检查：尺寸、MIME、sRGB/linear 角色、外部/内嵌图片可读性；
+- 材质通道：normal 贴图是否带 TANGENT、alphaMode BLEND 提示；
+- 动画检查：片段名、通道数、时长；
+- 预检面数预算（2M warning / 5M error）、材质/贴图数量、单位缺失、LOD 缺失；
+- 四角度 SVG 转台快照（0/90/180/270°），只投影几何，不是 PBR 渲染；
+- 工作台「3D 查看」：Canvas 几何查看器，可拖拽旋转、滚轮缩放、自动旋转；
+- 可选 Blender PBR：`design_3d({ action: 'blender' })` 检查环境，`design_3d({ action: 'render', artifactId })` 输出多角度 PNG 并自动登记 Run/Artifact；
+- Blender 默认 Cycles，也可选 Eevee；输出 `.design-hub/workbench/renders/<name>-pbr/`；
+- Blender 自动探测 `BLENDER_PATH`、系统安装目录与项目 `tools/blender-*/…/blender.exe`；
+- FBX/USDZ/BLEND 仅登记元数据，不解析网格；
+- 不做建模、PBR 渲染、减面、UV、烘焙；查看器不显示贴图/灯光。
+
+Artifact 使用 `kind: 'model'` + `model3d` 元数据；工作台卡片显示 `3d` 标记。
+
+### 视频 / 动效
+
+`design-video` 技能 + `design_video` 工具：
+
+```js
+design_video({ action: 'formats' })
+design_video({ action: 'plan', formatId: 'vertical-1080x1920' })
+design_video({ action: 'inspect', path: 'promo.mp4' })
+design_video({ action: 'preflight', artifactId: 'art-...', formatId: 'vertical-1080x1920' })
+```
+
+- MP4/MOV 直接解析 ISO BMFF：分辨率、时长、帧率、编码、音轨、码率；
+- 预设：横版 1080p/4K、竖版 1080×1920、方图 1080、竖版 4:5、电影 4K；
+- 预检：分辨率、帧率、时长、画幅、音轨、字幕、码率；
+- Artifact 使用 `kind: 'video'` + `video` 元数据；详情弹窗使用 `<video controls>`；
+- 不做转码、剪辑、烧字幕、混音；WebM/AV1 只登记文件信息。
+
+### designHub service
+
+Host 现在对外提供 `designHub` service，领域包无需复制内部模块：
+
+```js
+const hub = ctx.get('designHub')
+hub.artifacts.add(input, projectPath)
+hub.artifacts.list(filter, projectPath)
+hub.runs.create(input, projectPath)
+hub.context.append(entry, projectPath)
+hub.boards.create({ artifactIds }, projectPath)
+```
+
+返回值与内部 workbench 一致，项目目录在调用时解析。
+
+## 面板
+
+面板按「工具」而非「落地页」组织：紧凑页头 + 一行统计、吸顶 tab、内容区独立滚动。
+
+- **设计系统**：搜索 + 框架/许可筛选（有筛选时出现「清空筛选」）；卡片展示许可、框架、组件规模、前端契合度与映射置信度。
+  选中的卡片有明确描边，tab 栏实时出现「已选 2/3 · 查看对比」入口；详情页给出令牌模型、令牌层级、
+  12 个槽位映射表（未映射槽位高亮）、可衔接引擎、优势与注意事项。
+- **设计引擎**：按角色（设计工具 / 令牌管线 / 代码生成 / 文档协作 / 测试）与许可筛选，展示输入 → 输出。
+- **桥接工作台**：左侧「桥接设置」、右侧「生成结果」；输出形态、变量前缀、命名风格与暗色覆盖自动生成，
+  复制 / 下载固定在结果区右上，复制成功后按钮变为「已复制」；下方是槽位映射表与交接步骤。
+- **工作台**：Artifact 缩略图墙、kind/status 筛选、2–4 图并排对比、批准/拒绝、Run 记录表、项目路径切换；画廊/画布切换，画布支持平移缩放、拖拽、Frame 编辑、多选/框选与导出。
+- **对比**：最多 3 个系统横向对照，支持逐列移除、清空与跳回挑选；表格可横向滚动。
+- **键盘与焦点**：tab 支持左右方向键 / Home / End，所有按钮与输入保持可见焦点环；Escape 关闭详情。
+
+内容宽度上限 960px，随可用宽度自适应；窄窗口优先保证筛选、刷新与操作按钮不被裁切。
+
+## Agent 工具
+
+Host 半注册十四个工具，覆盖“记忆 → 计划 → 选型 → 配方 → 令牌 → 导出 → 文稿/运行 → 画布 → 平面/印前 → 3D 审阅 → 视频交付 → 验收”；外加八件套全局技能。
+
+### `design_artifact`
+
+```json
+{ "action": "add", "title": "Hero A", "paths": ["shots/hero.png"], "runId": "run-abc123", "tags": ["hero"], "lineage": { "prompt": "cafe poster", "seed": 42 } }
+```
+
+`action` 取 `add` / `list` / `get` / `update` / `archive` / `annotate` / `removeAnnotation`；文件只登记路径，不复制、不渲染。
+
+### `design_run`
+
+```json
+{ "action": "create", "engine": "comfyui", "label": "Hero variants", "input": { "workflow": "cafe-v1" } }
+```
+
+`action` 取 `create` / `submit` / `status` / `collect` / `cancel` / `list` / `get` / `update` / `attach`。
+`submit/status/collect/cancel` 用于 ComfyUI；其他引擎用 `create/update` 记录。
+
+### `design_context`
+
+```json
+{ "action": "append", "entry": { "kind": "review", "score": 92, "verdict": "warn", "summary": "2 accepted warnings" } }
+```
+
+`action` 取 `get` / `set` / `append` / `reset`；`patch` 写系统/品牌/令牌；`entry.kind` 取 `decision` / `exception` / `review`。
+
+### `design_export`
+
+```json
+{ "tokens": { "color.bg": "#ffffff" }, "prefix": "acme", "format": "auto", "targets": ["css", "scss", "js", "json", "swift", "android"] }
+```
+
+接受 DTCG、扁平、Tokens Studio、Figma Variables JSON；返回多端文件，未覆盖的槽位列在 `missing`。
+
+### `design_plan`
+
+```json
+{ "brief": "Vue 3 中后台的账号设置表单，含头像、密码、通知" }
+```
+
+返回 `decision`（system/why/rejected/tokens/risks）与 `pageSpec`（sections/components/layout/a11y/responsive）。
+可传 `platform` / `framework` / `systemId` / `recipe` / `brand` / `density` / `darkMode` / `prefix`。
+
+### `design_recipe`
+
+```json
+{ "id": "dashboard" }
+```
+
+不传 id 时列出 8 个配方；传 id 返回分区、组件、状态、令牌、a11y、响应式与验收。
+
+### `design_tokens`
+
+```json
+{ "systemId": "antd", "tokens": { "color.bg": "#ffffff", "color.fg": "#16181d" }, "format": "auto" }
+```
+
+接受 DTCG、扁平、Tokens Studio（`global`/`dark` sets、`{alias}`）、Figma Variables（`valuesByMode`、RGBA、Light/Dark modes）。
+返回槽位覆盖、暗色缺口、非语义令牌、源令牌映射与 `design_validate` 摘要。
+
+### `design_catalog`
+
+```json
+{ "query": "vue", "kind": "system", "license": "open", "limit": 10 }
+```
+
+默认 `view: "compact"`，返回 id/名称/许可/框架/契合度/令牌格式/角色，适合先选型。
+需要细节时：
+
+```json
+{ "id": "antd", "view": "detail" }
+```
+
+返回完整记录（令牌模型、层级、组件规模、映射、优势/注意、仓库）。`facets: false` 可省略分面。
+
+### `design_bridge`
+
+```json
+{ "systemId": "element-plus", "format": "css", "prefix": "el", "naming": "kebab", "dark": true }
+```
+
+返回代码文件、槽位映射、交接步骤与警告。`format` 取 `dtcg` / `css` / `tailwind` /
+`style-dictionary` / `ts`。结果里 `warnings` 会提示「部分映射」与未映射槽位。
+只要映射表时传 `includeFiles: false`；只要文件时传 `includeMapping: false`。
+
+### `design_validate`
+
+```json
+{
+  "tokens": { "color.bg": "#ffffff", "color.fg": "#16181d", "color.brand": "#2450d8" },
+  "css": ".btn { color: var(--ds-color-fg); } .btn:focus-visible { outline: 2px solid currentColor; }",
+  "markup": "<button>保存</button>"
+}
+```
+
+返回 `verdict`（pass/warn/fail）、`score`、`findings`（`ruleId`、`severity`、`where`、`expected`、
+`actual`、`fix`）与 `manual` 清单。`listRules: true` 可只列规则。
+
+## 设计标准（可执行）
+
+`lib/standards.js` 是唯一事实源，`design_validate` 按它执行。当前 v0.1 覆盖：
+
+- 对比度（正文 4.5:1、UI 3:1）
+- 模板品牌色未替换、缺少语义槽位、暗色槽位不完整
+- 字号过小、间距脱离 4px 网格
+- 硬编码颜色、CSS 中仍是基线值
+- 缺少 `:focus-visible`、缺少 `prefers-reduced-motion`
+- 图片缺 alt、按钮缺可访问名称、div/span 绑定点击
+
+另有 6 项人工检查（触控 44px、不只靠颜色、状态齐全、320/768/1280、文案、许可）。
+规则 id 稳定，findings 可直接写进 `ReviewReport`。
+
+## HTTP 接口
+
+面板通过同源路由取数；只有工作台状态与批注更新会写 manifest：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/design-hub/catalog` | 目录、统计、分面、12 个槽位、标签与格式表 |
+| POST | `/design-hub/bridge` | 生成一次契约；要求 `content-type: application/json`，同源校验，body ≤ 16 KiB |
+| GET | `/design-hub/workbench?project=...` | Artifact/Run 列表；project 省略时用默认工作区 |
+| GET | `/design-hub/workbench/file?id=...&index=...` | 只服务 manifest 登记的文件，不暴露绝对路径 |
+| GET | `/design-hub/workbench/thumb?id=...&index=...` | 缩略图缓存；失败回退原图 |
+| POST | `/design-hub/workbench/annotation` | 新增/删除批注；同源 JSON，写 manifest |
+| POST | `/design-hub/workbench/artifact` | 更新 Artifact 状态；同源 JSON，写 manifest |
+| GET | `/design-hub/canvas?project=...` | 最近画布 + 画布列表 |
+| POST | `/design-hub/canvas` | create / save / autoLayout；同源 JSON，写 canvases/ |
+
+## 数据模型
+
+### 语义槽位
+
+桥接只围绕 12 个语义槽位，避免把原始色阶直接铺进业务代码：
+
+`color.bg` · `color.surface` · `color.fg` · `color.fg.muted` · `color.border` · `color.brand` ·
+`radius.md` · `space.md` · `font.sans` · `text.md` · `shadow.overlay` · `motion.fast`
+
+基线值取中性明/暗两套；实际品牌值需要团队替换（生成文件里有明确提示）。
+
+### 映射置信度
+
+- `high`：令牌名直接来自该系统的公开文档，跨版本相对稳定。
+- `partial`：部分槽位按规范近似，或该系统以 JS 对象 / SCSS 变量消费，需要按版本核对。
+
+所有系统记录都带 `mappingNote`，面板与工具输出会原样展示。
+
+## 目录内容
+
+设计系统：Ant Design、shadcn/ui、MUI、Material Design 3、IBM Carbon、Chakra UI、Radix UI / Themes、
+Fluent UI、Adobe Spectrum、Arco Design、Semi Design、Element Plus、Naive UI、Vant、Tailwind CSS、
+daisyUI、Mantine、GitHub Primer、Open Props。
+
+设计引擎：Figma、Penpot、Framer、Style Dictionary、Tokens Studio、Supernova、v0、Onlook、Anima、
+Locofy、Storybook、Chromatic、Zeroheight。
+
+## 文件结构
+
+```
+design-hub/
+├─ package.json          # bundle 清单 + dsh.client
+├─ cordis.patch.yml      # 插入 design-hub 行
+├─ index.js              # Host 工具 + 全局 skill + Web 路由
+├─ lib/catalog.js        # 目录数据、分面、检索
+├─ lib/bridge.js         # 5 种格式的契约生成器
+├─ lib/recipes.js        # 8 个页面/组件配方
+├─ lib/plan.js           # design_plan 决策与 PageSpec
+├─ lib/tokens.js         # 令牌导入/覆盖/迁移
+├─ lib/adapters.js       # DTCG / Tokens Studio / Figma Variables 归一化
+├─ lib/export.js         # 多端令牌编译（CSS/SCSS/JS/JSON/Swift/Android）
+├─ lib/context.js        # 项目设计记忆（.design-hub/context.json）
+├─ lib/graphic.js        # 平面格式、印前计划与预检
+├─ lib/model3d.js        # GLB/GLTF/OBJ/STL 统计与 3D 预检
+├─ lib/model-preview.js  # 几何投影与四角度 SVG 转台
+├─ lib/blender.js        # Blender 检测与 PBR 多角度渲染桥
+├─ lib/video.js          # MP4/MOV 元数据、视频交付预设与预检
+├─ lib/service.js        # 对领域包公开的 designHub service
+├─ lib/workbench.js      # Artifact/Run 索引（.design-hub/workbench/manifest.json）
+├─ lib/thumbs.js         # Windows System.Drawing 缩略图缓存
+├─ lib/canvas.js         # 画布节点/边/自动布局（workbench/canvases/）
+├─ lib/engines/comfyui.js # ComfyUI submit/status/collect/cancel
+├─ lib/evals.js          # 6 个基准 brief + 100 分 rubric
+├─ lib/standards.js      # 可执行规则 + manual 清单
+├─ lib/validate.js       # 确定性验收器（对比度/尺度/焦点/无障碍）
+├─ lib/skill.js          # 八件套全局技能与提示
+├─ client.js             # Web 面板（5 个工作区，含画布模式）
+├─ locale/{zh,en}.json   # 插件管理页显示元数据
+├─ icon.svg              # 原始图标
+├─ tests/smoke.mjs       # 1739 项目录/桥接/工具检查
+├─ tests/validator.test.mjs # 29 项标准验收检查
+├─ tests/plan.test.mjs   # 92 项计划/配方检查
+├─ tests/tokens.test.mjs # 18 项令牌导入检查
+├─ tests/adapters.test.mjs # 25 项格式适配检查
+├─ tests/export.test.mjs # 15 项多端导出检查
+├─ tests/context.test.mjs # 18 项项目记忆检查
+├─ tests/workbench.test.mjs # 41 项 Artifact/Run/批注/印前元数据检查
+├─ tests/comfyui.test.mjs # 24 项 ComfyUI 适配/回收检查
+├─ tests/graphic.test.mjs # 23 项平面/印前检查
+├─ tests/model3d.test.mjs # 31 项 3D 资产审阅/贴图/材质/转台检查
+├─ tests/blender.test.mjs # 10 项 Blender 检测/脚本/状态检查
+├─ tests/video.test.mjs  # 12 项视频解析/预设/预检检查
+├─ tests/service.test.mjs # 13 项 designHub service 检查
+├─ tests/canvas.test.mjs # 36 项画布/布局/分组/图示/领域节点/语义边检查
+├─ tests/client.test.mjs # 45 项工作台/画布/3D 查看器/视频装配检查
+├─ tests/skills.test.mjs # 54 项全局技能/提示检查
+├─ tests/evals.test.mjs  # 21 项基准评分检查
+├─ tests/routes.mjs      # 41 项 HTTP 路由与同源检查
+└─ README.md
+```
+
+## 测试
+
+```powershell
+node tests/smoke.mjs
+node tests/validator.test.mjs
+node tests/plan.test.mjs
+node tests/tokens.test.mjs
+node tests/adapters.test.mjs
+node tests/export.test.mjs
+node tests/context.test.mjs
+node tests/workbench.test.mjs
+node tests/graphic.test.mjs
+node tests/model3d.test.mjs
+node tests/blender.test.mjs
+node tests/video.test.mjs
+node tests/service.test.mjs
+node tests/comfyui.test.mjs
+node tests/canvas.test.mjs
+node tests/client.test.mjs
+node tests/skills.test.mjs
+node tests/evals.test.mjs
+node tests/routes.mjs
+```
+
+覆盖：目录/桥接/14 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
+6 个 brief 的计划与 100 分评分、令牌导入/缺口/暗色/非语义、Tokens Studio/Figma 适配、
+多端导出、项目记忆读写/reset、Artifact/Run 索引、批注、缩略图、平面/印前预检、3D 资产审阅/贴图/材质/转台、视频解析/预检、designHub service、画布/布局/分组/图示/领域节点/语义边/Inspector/Frame 编辑/PNG/HTML 导出、ComfyUI submit/status/collect、Blender 检测/脚本/状态、工作台前端装配/3D 查看器/视频播放、全局技能注册/路由/提示、路由与同源检查。
+
+## 说明
+
+- 目录是**设计系统选型与令牌交接**入口；插件同时提供全局能力层、项目记忆、文稿/运行索引、批注与验收，不替代 Figma、ComfyUI 或各系统官方文档。
+- 映射表刻意保留「建议」属性：生成结果是带来源注释的基线，不是品牌最终值。
+- 验收器是确定性的：同一输入同一结果；它不能替代人眼对“美”的判断，但能守住可执行的底线。
+- `design-master` 等八个技能是全局 runtime skill；插件卸载或禁用时随之移除。
+- HTTP 接口默认只读；`design_context` 写 `.design-hub/context.json`，`design_artifact`/`design_run`、批注与工作台状态接口写 `.design-hub/workbench/manifest.json`（0600，普通 JSON，可审阅）；`design_board`/画布接口写 `.design-hub/workbench/canvases/*.json`。
+- 官方右侧栏预览只在文件位于当前 Session 工作区且 `sidebarRight` 可用时启用；否则回退新标签。
+- 缩略图缓存依赖 Windows PowerShell + System.Drawing；非 Windows 或生成失败时回退原图。
+
+## 下一步
+
+- 全局能力层已落地：8 个技能 + 全局提示 + 14 个工具；
+- Artifact/Run 索引、ComfyUI adapter、Client Gallery、批注、缩略图缓存、方案画布、官方右侧栏预览已落地；
+- 画布 P0/P1 已做 Artifact 节点、平移缩放、拖拽、自动布局、分组 Frame、Frame 手动编辑、多选/框选、PNG/HTML 导出；多用户协作、自由手绘、组件/Frame 编辑未做；
+- ComfyUI 的真实 workflow 节点校验、队列取消语义仍需在真实实例上验收；
+- 可选：设计模式预设（把 `design-master` + 工具 + 风格技能组合成一个会话模式），不阻塞全局复用；
+- 真实 Style Dictionary 构建管线；Figma REST 拉取（当前支持导出 JSON 导入）；
+- 视觉回归与截图评审；更多行业配方与基准 brief。
+
+## CLI 与技能包
+
+- `bin/design-hub.mjs`：19 个工具的本地 CLI，命令与 Agent 工具共用实现；
+- `skills/*.md`：9 个技能的便携副本，含 `design-hub-cli`；
+- Host 注册路由时写入 `~/.dsh/design-hub/cli-endpoint.json`，CLI 自动发现地址；
+- 详细用法见 `docs/design-hub-cli.md`。
+
+```bash
+design-hub tools
+design-hub asset action=stats
+design-hub skill show design-hub-cli
+```
+
+## 统一入口
+
+任何会话先运行 `design-hub entry`，或阅读 `ENTRY.md`；它列出 19 个工具、9 个技能、CLI 端点与稳定启动器。
