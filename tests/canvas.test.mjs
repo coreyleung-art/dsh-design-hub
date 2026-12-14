@@ -10,6 +10,7 @@ import {
   addNodes,
   autoLayout,
   boardPath,
+  collectBranch,
   connectNodes,
   createBoard,
   latestBoard,
@@ -18,6 +19,7 @@ import {
   removeEdge,
   removeNode,
   updateEdge,
+  validateLinks,
   writeBoard,
 } from '../lib/canvas.js'
 import { createArtifact, readWorkbench, writeWorkbench } from '../lib/workbench.js'
@@ -110,6 +112,19 @@ try {
   check('domain nodes', domain.board.nodes.length === 2)
   check('domain kinds', domain.board.nodes.some((node) => node.kind === 'system') && domain.board.nodes.some((node) => node.kind === 'engine'))
   check('domain edge', domain.board.edges.length === 1)
+  const branchBoard = {
+    id: 'board-branch',
+    nodes: [
+      { id: 'a', artifactId: 'art-a', x: 0, y: 0 },
+      { id: 'b', artifactId: 'art-b', x: 300, y: 0 },
+      { id: 'c', artifactId: 'art-c', x: 600, y: 0 },
+    ],
+    edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }],
+  }
+  const branch = collectBranch(branchBoard, 'c')
+  check('branch ancestors', branch.ok === true && branch.nodeIds.includes('a') && branch.artifactIds.length === 3)
+  check('branch validate', validateLinks(branchBoard, []).ok === true)
+  check('branch dangling', validateLinks({ ...branchBoard, edges: [{ from: 'a', to: 'nope' }] }, []).ok === false)
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

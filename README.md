@@ -67,7 +67,7 @@ Design Hub 把三件事放进同一个 DSH 插件：
 在 Harness 里安装本目录（绝对路径）：
 
 ```text
-plugin_manager(action: "install_bundle", target: "C:\\Users\\LENOVO\\Documents\\deepseek-harness\\default-workspace\\design-hub")
+plugin_manager(action: "install_bundle", target: "C:\\Users\\YOUR_USERNAME\\Documents\\deepseek-harness\\default-workspace\\design-hub")
 ```
 
 安装后左侧栏出现「设计中枢」图标。若页面未出现，刷新一次 Web 页面；首次安装本地 bundle 若提示
@@ -831,3 +831,15 @@ design-hub skill show design-hub-cli
 ## 统一入口
 
 任何会话先运行 `design-hub entry`，或阅读 `ENTRY.md`；它列出 19 个工具、9 个技能、CLI 端点与稳定启动器。
+
+## ComfyUI 运行治理
+
+- `design_run preflight`：节点/模型/必填输入预检；
+- `queue / history / cancel / retry`：运行队列与历史；
+- `lock`：每次 submit 生成 workflow/model/environment 锁文件；
+- `snapshot / restore`：只快照 `.design-hub` 元数据；
+- `kill-switch / risk / policy`：本地/远程/高风险动作闸门；
+- `workflow-save/get/restore` 与 `template`：命名 workflow 修订与变量实例化。
+
+资产侧新增 `provenance / compare / favorite / cover / gallery` 与模型库 `model-register / model-list / model-scan`。
+

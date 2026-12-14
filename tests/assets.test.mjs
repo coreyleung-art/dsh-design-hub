@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { addToCollection, cleanupOrphans, closeLibraries, createCollection, exportLibrary, getAsset, importLocal, importManifest, libraryStats, linkAsset, queryAssets, unlinkAsset, updateAssetRights, verifyLibrary } from '../lib/asset-library.js'
+import { addToCollection, cleanupOrphans, closeLibraries, createCollection, exportLibrary, gallery, getAsset, importLocal, importManifest, libraryStats, linkAsset, queryAssets, setAssetCover, setAssetFavorite, unlinkAsset, updateAssetRights, verifyLibrary } from '../lib/asset-library.js'
 
 let checks = 0
 function check(name, value) {
@@ -85,6 +85,9 @@ try {
   check('collection batch add', batch.ok === true && queryAssets({ root: library, collection: 'Review set' }).total === 2)
   const rights = updateAssetRights({ root: library, id: hero.id, rights: { status: 'clear', license: 'internal', allowedUses: ['internal'] } })
   check('rights update', rights.ok === true && rights.asset.rightsStatus === 'clear')
+  check('favorite', setAssetFavorite({ root: library, id: hero.id }).ok === true && getAsset({ root: library, id: hero.id }).asset.favorite === true)
+  check('cover', setAssetCover({ root: library, id: hero.id }).ok === true && getAsset({ root: library, id: hero.id }).asset.cover === true)
+  check('gallery', gallery({ root: library }).groups.some((group) => group.count > 0))
 
   const orphanDir = join(library, 'blobs', 'sha256', 'ff', 'ff')
   mkdirSync(orphanDir, { recursive: true })

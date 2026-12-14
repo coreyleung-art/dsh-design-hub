@@ -105,6 +105,10 @@ window.__ModuleLoader__.load({
       'assets.addToCollection': '加入集合',
       'assets.addedToCollection': '已加入集合',
       'assets.cleanup': '清理孤儿',
+      'assets.favorite': '收藏',
+      'assets.cover': '设为封面',
+      'assets.favorited': '已收藏',
+      'assets.coverSet': '已设为封面',
       'assets.cleanupNone': '没有孤儿 blob',
       'assets.cleanupConfirm': '发现 {n} 个孤儿 blob，共 {bytes} 字节。确定清理？',
       'assets.cleanupDone': '已清理 {n} 个孤儿 blob',
@@ -514,6 +518,10 @@ window.__ModuleLoader__.load({
       'assets.addToCollection': 'Add to collection',
       'assets.addedToCollection': 'Added to collection',
       'assets.cleanup': 'Clean orphans',
+      'assets.favorite': 'Favorite',
+      'assets.cover': 'Set cover',
+      'assets.favorited': 'Favorited',
+      'assets.coverSet': 'Cover set',
       'assets.cleanupNone': 'No orphan blobs',
       'assets.cleanupConfirm': 'Found {n} orphan blobs ({bytes} bytes). Clean them?',
       'assets.cleanupDone': 'Removed {n} orphan blobs',
@@ -5254,6 +5262,30 @@ window.__ModuleLoader__.load({
         }).catch(function (cause) { props.onNotify('warn', String(cause.message || cause)) })
       }
 
+      function toggleFavorite(asset) {
+        fetch('/design-hub/assets/favorite', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ id: asset.id, favorite: asset.favorite !== true }),
+        }).then(function (response) { return response.json() }).then(function (body) {
+          if (body === null || body.ok !== true) throw new Error(body && body.error ? body.error : 'favorite failed')
+          props.onNotify('ok', t('assets.favorited'))
+          setDetail(Object.assign({}, asset, { favorite: body.favorite }))
+        }).catch(function (cause) { props.onNotify('warn', String(cause.message || cause)) })
+      }
+
+      function setCover(asset) {
+        fetch('/design-hub/assets/cover', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ id: asset.id }),
+        }).then(function (response) { return response.json() }).then(function (body) {
+          if (body === null || body.ok !== true) throw new Error(body && body.error ? body.error : 'cover failed')
+          props.onNotify('ok', t('assets.coverSet'))
+          setDetail(Object.assign({}, asset, { cover: true }))
+        }).catch(function (cause) { props.onNotify('warn', String(cause.message || cause)) })
+      }
+
       const kinds = ['image', 'video', 'doc', 'html', 'model3d', 'print', 'tokens', 'prototype', 'evidence']
 
       return h('div', { className: 'dsh-dh-assets' }, [
@@ -5360,6 +5392,8 @@ window.__ModuleLoader__.load({
               h(Button, { key: 'add', size: 'xs', onClick: function () { addToCollection(detail) }, disabled: collection === '' }, t('assets.addToCollection')),
             ]),
             h('div', { key: 'rightsactions', className: 'dsh-dh-assetactions' }, [
+              h(Button, { key: 'fav', size: 'xs', onClick: function () { toggleFavorite(detail) } }, detail.favorite === true ? '★ ' + t('assets.favorite') : '☆ ' + t('assets.favorite')),
+              h(Button, { key: 'cover', size: 'xs', onClick: function () { setCover(detail) } }, detail.cover === true ? '● ' + t('assets.cover') : '○ ' + t('assets.cover')),
               h(Button, { key: 'clear', size: 'xs', onClick: function () { updateRights(detail, 'clear') } }, t('assets.rightsClear')),
               h(Button, { key: 'review', size: 'xs', onClick: function () { updateRights(detail, 'needs-review') } }, t('assets.rightsReview')),
             ]),

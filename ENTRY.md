@@ -3,7 +3,7 @@
 这是设计中枢对所有智能体会话的唯一领取页。
 
 ```text
-design-hub 2.30.0
+design-hub 2.31.0
 ```
 
 ## 1. 先发现
@@ -82,7 +82,18 @@ DESIGN_HUB_URL
 - 写操作与 Agent 工具权限一致；CLI 只监听本机回环地址。
 - 预览、截图、渲染仍在 Design Hub Web 面板或专用工具完成。
 
-## 6. 文档
+## 6. 生成运行
+
+```bash
+design-hub run action=preflight baseUrl=http://127.0.0.1:8188
+design-hub run action=queue baseUrl=http://127.0.0.1:8188
+design-hub run action=history
+design-hub run action=snapshot
+```
+
+生成前预检、运行锁、队列历史、快照、命名 workflow 修订与风险闸门都在 `design_run`。
+
+## 7. 文档
 
 ```text
 design-hub/README.md

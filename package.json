@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.30.0",
+  "version": "2.31.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
@@ -48,6 +48,10 @@
     "lib/evidence.js",
     "lib/direction-board.js",
     "lib/asset-library.js",
+    "lib/run-ops.js",
+    "lib/project-snapshot.js",
+    "lib/model-registry.js",
+    "lib/workflow-store.js",
     "lib/thumbs.js",
     "lib/canvas.js",
     "lib/engines/comfyui.js",
@@ -96,7 +100,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.5 <0.3.0",
+    "dsh": ">=0.2.1-rc.5 <0.4.0",
     "node": ">=20"
   }
 }

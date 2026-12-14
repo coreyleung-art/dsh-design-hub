@@ -21,8 +21,9 @@ function check(name, value) {
 }
 
 const names = DESIGN_SKILLS.map((skill) => skill.name)
-check('skill count', DESIGN_SKILLS.length === 8)
-check('skill names unique', new Set(names).size === 8)
+check('skill count', DESIGN_SKILLS.length === 9)
+check('skill names unique', new Set(names).size === 9)
+check('cli included', names.includes('design-hub-cli'))
 check('master included', names.includes(SKILL_NAME))
 check('review included', names.includes(REVIEW_SKILL_NAME))
 check('tokens included', names.includes(TOKENS_SKILL_NAME))
@@ -80,7 +81,8 @@ const ctx = {
 const warnings = []
 const ok = registerDesignSkills(ctx, (_ctx, message, error) => warnings.push(message + ':' + error))
 check('register skills ok', ok === true)
-check('registered eight', registered.length === 8)
+check('registered nine', registered.length === 9)
+check('registered cli', registered.some((skill) => skill.name === 'design-hub-cli'))
 check('registered runtime', registered.every((skill) => skill.source === 'runtime'))
 check('registered review', registered.some((skill) => skill.name === REVIEW_SKILL_NAME))
 check('registered workbench', registered.some((skill) => skill.name === WORKBENCH_SKILL_NAME))
@@ -89,7 +91,7 @@ check('prompt ok', registerDesignPrompt(ctx, (_ctx, message) => warnings.push(me
 check('prompt registered', prompted.length === 1 && prompted[0].name === DESIGN_PROMPT_SECTION.name)
 
 for (const effect of effects) effect.dispose()
-check('disposed skills', unregistered.length === 8)
+check('disposed skills', unregistered.length === 9)
 
 const missing = registerDesignSkills({ get: () => undefined, effect() {} }, () => {})
 check('missing skills service', missing === false)
