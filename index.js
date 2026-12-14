@@ -79,7 +79,12 @@ import { qaSubtitles, renderSubtitleQa } from './lib/video-subtitles.js'
 import { listVideoReportHistory, compareVideoReports, renderVideoReportHistory, renderVideoReportCompare } from './lib/video-report-lineage.js'
 import { buildVideoLineageBoard, mergeVideoLineageBoards, previewVideoLineageMerge } from './lib/video-lineage-board.js'
 import { listArchivedBoards, restoreArchivedBoard, purgeArchivedBoards } from './lib/canvas-archive.js'
-import { findUnityRoot, generateUnityUi, inspectUnityProject, preflightUnityProject, writeUnityUi } from '../unity-hub/lib/unity.js'
+// unity-hub（@local/unity-hub）未随本包发布：桩掉 Unity 交付适配器（修复 ../unity-hub 跨目录引用缺陷）。
+const findUnityRoot = () => undefined
+const inspectUnityProject = () => ({ ok: false, error: 'unity-hub 未安装' })
+const preflightUnityProject = () => ({ ok: false, error: 'unity-hub 未安装' })
+const generateUnityUi = () => ({ ok: false, error: 'unity-hub 未安装' })
+const writeUnityUi = () => ({ ok: false, error: 'unity-hub 未安装' })
 import { PLUGIN_REGISTRY, PLUGIN_LAYERS, listRegistry, getRegistry, validateRegistry, registrySummary, renderRegistry } from './lib/plugin-registry.js'
 import { defaultProfilePath, syncProfileRegistry, syncPluginBoard } from './lib/plugin-sync.js'
 import { createDesignHubService } from './lib/service.js'
