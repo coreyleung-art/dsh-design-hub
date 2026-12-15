@@ -8,6 +8,7 @@
 | `design-master.md` | UI 设计主流程：方向、选型、令牌、规格、验收 |
 | `design-review.md` | 现有页面/组件/截图评审 |
 | `design-tokens.md` | 令牌导入、语义槽位、主题与暗色迁移 |
+| `design-mobile.md` | iOS / Android / HarmonyOS 移动规范、分层令牌、模板与导出 |
 | `design-a11y.md` | WCAG 与键盘/读屏/表单无障碍 |
 | `design-workbench.md` | 文稿、原型修订、画布、资产库 |
 | `design-graphic.md` | 平面/印前尺寸、出血、DPI、CMYK |

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { extractVideoFrames, compareVideos, compareVideoFrames, probeVideoStreams, extractSubtitles, findFfmpeg } from '../lib/video-frames.js'
@@ -10,8 +10,9 @@ function check(name, value) {
 }
 
 const ffmpeg = findFfmpeg()
-if (ffmpeg === undefined) {
-  console.log('design-hub video frames: skipped (ffmpeg unavailable)')
+const fixtures = ['../video-samples/demo-1080.mp4', '../video-samples/demo-540.mp4', '../video-samples/demo-with-subtitles.mp4']
+if (ffmpeg === undefined || !fixtures.every((fixture) => existsSync(fixture))) {
+  console.log('design-hub video frames: skipped (ffmpeg or video fixtures unavailable)')
 } else {
   const dir = mkdtempSync(join(tmpdir(), 'design-video-frames-'))
   try {

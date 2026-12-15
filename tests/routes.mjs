@@ -63,10 +63,27 @@ const catalog = await call('GET', '/design-hub/catalog')
 check('catalog 200', catalog.status === 200)
 const catalogBody = parse(catalog)
 check('catalog ok', catalogBody.ok === true)
-check('catalog systems', catalogBody.systems.length === 19)
-check('catalog engines', catalogBody.engines.length === 13)
+check('catalog systems', catalogBody.systems.length === 21)
+check('catalog engines', catalogBody.engines.length === 22)
 check('catalog slots', catalogBody.slots.length === 12)
 check('catalog no-store', catalog.headers['cache-control'] === 'no-store')
+
+const mobileList = await call('GET', '/design-hub/mobile')
+check('mobile list 200', mobileList.status === 200 && parse(mobileList).ok === true)
+check('mobile list platforms', parse(mobileList).platforms.length === 3)
+check('mobile list templates', parse(mobileList).templates.length === 8)
+check('mobile list no-store', mobileList.headers['cache-control'] === 'no-store')
+const mobileProfile = await call('GET', '/design-hub/mobile?platformId=ios')
+check('mobile profile 200', mobileProfile.status === 200 && parse(mobileProfile).profile.id === 'ios')
+const mobileTemplate = await call('GET', '/design-hub/mobile?platformId=harmonyos&templateId=checkout')
+check('mobile template 200', mobileTemplate.status === 200 && parse(mobileTemplate).platformAdaptation.platformId === 'harmonyos')
+const mobileUnknown = await call('GET', '/design-hub/mobile?platformId=windows-phone')
+check('mobile unknown platform 404', mobileUnknown.status === 404 && parse(mobileUnknown).ok === false)
+const postMobile = await call('POST', '/design-hub/mobile', {
+  headers: { host: '127.0.0.1:60459', 'content-type': 'application/json' },
+  body: '{}',
+})
+check('POST mobile 405', postMobile.status === 405)
 
 const bridgeBody = JSON.stringify({ systemId: 'antd', format: 'css', prefix: 'x' })
 const sameOrigin = await call('POST', '/design-hub/bridge', {

@@ -23,6 +23,7 @@ const ALIASES = {
   plan: 'design_plan',
   recipe: 'design_recipe',
   tokens: 'design_tokens',
+  mobile: 'design_mobile',
   context: 'design_context',
   export: 'design_export',
   artifact: 'design_artifact',

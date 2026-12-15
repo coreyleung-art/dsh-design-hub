@@ -3,7 +3,7 @@
 这是设计中枢对所有智能体会话的唯一领取页。
 
 ```text
-design-hub 2.30.0
+design-hub 2.31.0
 ```
 
 ## 1. 先发现
@@ -33,6 +33,7 @@ design-hub-cli    入口与 CLI
 design-master     UI 设计主流程
 design-review     设计评审
 design-tokens     令牌与主题
+design-mobile     移动规范 / 三端令牌 / 模板
 design-a11y       无障碍
 design-workbench  文稿 / 原型 / 画布 / 资产
 design-graphic    平面与印前
@@ -47,11 +48,11 @@ design-video      视频与动效
 ```text
 design_catalog    design_bridge     design_validate
 design_plan       design_recipe     design_tokens
-design_context    design_export     design_artifact
-design_asset      design_prototype  design_evidence
-design_gate       design_graphic    design_3d
-design_video      design_run        design_board
-design_registry
+design_mobile     design_export     design_context
+design_artifact   design_asset      design_prototype
+design_evidence   design_gate       design_board
+design_graphic    design_3d         design_video
+design_run        design_registry
 ```
 
 CLI 与 Agent 工具执行同一套 Host 实现。
@@ -88,5 +89,7 @@ DESIGN_HUB_URL
 design-hub/README.md
 design-hub/ENTRY.md
 docs/design-hub-cli.md
+docs/mobile-design-research.md
+docs/MAINTENANCE.md
 design-hub/skills/README.md
 ```

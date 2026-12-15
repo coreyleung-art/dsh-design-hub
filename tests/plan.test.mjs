@@ -2,7 +2,7 @@
  * design_plan tests. Run: node tests/plan.test.mjs
  */
 import assert from 'node:assert/strict'
-import { buildPlan, inferDirection, inferPlatform, renderPlan } from '../lib/plan.js'
+import { buildPlan, inferDirection, inferMobilePlatform, inferPlatform, renderPlan } from '../lib/plan.js'
 import { RECIPES, findRecipe, inferRecipe, listRecipes } from '../lib/recipes.js'
 
 let checks = 0
@@ -20,6 +20,9 @@ check('infer auth', inferRecipe('B2B 登录页') === 'auth')
 check('infer pricing', inferRecipe('产品定价页') === 'pricing')
 check('infer platform mobile', inferPlatform('移动端结算页') === 'mobile')
 check('infer platform web', inferPlatform('后台仪表盘') === 'web')
+check('infer mobile ios', inferMobilePlatform('做一个 iOS 记账 App') === 'ios')
+check('infer mobile android', inferMobilePlatform('Jetpack Compose 安卓应用') === 'android')
+check('infer mobile harmony', inferMobilePlatform('纯血鸿蒙 ArkUI 应用') === 'harmonyos')
 check('direction dark', inferDirection('暗色后台', true).keywords.includes('暗色'))
 
 const cases = [
@@ -94,5 +97,27 @@ check('brief brand removes risk', !briefBrand.decision.risks.some((risk) => risk
 
 const compact = buildPlan({ brief: '数据密集后台', density: 'compact' })
 check('compact override', compact.decision.tokens.overrides.some((entry) => entry.slot === 'space.md' && entry.value === '8px'))
+
+const iosPlan = buildPlan({ brief: '做一个记账应用首页，需要 SwiftUI', platformId: 'ios', framework: 'swiftui' })
+check('ios native plan ok', iosPlan.ok === true && iosPlan.platform === 'mobile' && iosPlan.mobilePlatform === 'ios')
+check('ios native system selected', iosPlan.decision.system.id === 'ios')
+check('ios native mobile decision', iosPlan.decision.mobile.platformId === 'ios' && iosPlan.decision.mobile.coreConfidence === 'partial')
+check('ios native next mobile', iosPlan.next.some((step) => step.tool === 'design_mobile' && step.args.platformId === 'ios'))
+check('ios touch target rule', iosPlan.pageSpec.a11y.some((item) => item.includes('44×44 pt')))
+check('ios plan render mobile', renderPlan(iosPlan).includes('移动规范包') && renderPlan(iosPlan).includes('（ios）'))
+
+const androidPlan = buildPlan({ brief: '安卓应用登录与首页', platformId: 'android', framework: 'jetpack-compose' })
+check('android native system selected', androidPlan.ok === true && androidPlan.decision.system.id === 'material3' && androidPlan.mobilePlatform === 'android')
+check('android touch target rule', androidPlan.pageSpec.a11y.some((item) => item.includes('48×48 dp')))
+
+const harmonyPlan = buildPlan({ brief: '鸿蒙应用的设置页，ArkUI', platformId: 'harmonyos', framework: 'arkui' })
+check('harmony native system selected', harmonyPlan.ok === true && harmonyPlan.decision.system.id === 'harmonyos' && harmonyPlan.mobilePlatform === 'harmonyos')
+check('harmony touch target rule', harmonyPlan.pageSpec.a11y.some((item) => item.includes('48×48 vp')))
+check('harmony plan mobile template', harmonyPlan.next.some((step) => step.tool === 'design_mobile' && step.args.action === 'template'))
+
+const inferredIos = buildPlan({ brief: '做一个 iOS 咖啡店结算 App，SwiftUI' })
+check('inferred ios platform', inferredIos.ok === true && inferredIos.mobilePlatform === 'ios' && inferredIos.decision.system.id === 'ios')
+const badPlatform = buildPlan({ brief: '做一个应用首页', platformId: 'windows-phone' })
+check('unknown mobile platform fails', badPlatform.ok === false && Array.isArray(badPlatform.available))
 
 console.log('design-hub plan: ' + String(checks) + ' checks passed')

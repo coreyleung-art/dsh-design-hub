@@ -40,6 +40,17 @@ import { buildBridge, FORMATS, NAMINGS } from './lib/bridge.js'
 import { buildPlan, renderPlan } from './lib/plan.js'
 import { findRecipe, listRecipes } from './lib/recipes.js'
 import { importTokens, renderTokens } from './lib/tokens.js'
+import {
+  MOBILE_ACTIONS,
+  MOBILE_EXPORT_TARGETS,
+  renderMobileCompare,
+  renderMobileExport,
+  renderMobileList,
+  renderMobileProfile,
+  renderMobileTemplate,
+  renderMobileTokens,
+  runMobile,
+} from './lib/mobile.js'
 import { applyPrototype, getPrototype, getSelection, listPrototypes, prototypeHtml, setSelection } from './lib/prototype.js'
 import { getGate, renderGate, saveBrief, saveDirections, saveQa, selectDirection } from './lib/gate.js'
 import { capturePrototype, listEvidence } from './lib/evidence.js'
@@ -145,9 +156,10 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.30.0'
+const CLI_VERSION = '2.31.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
+const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
 const BRIDGE_PATH = ROUTE_PREFIX + '/bridge'
 const WORKBENCH_PATH = ROUTE_PREFIX + '/workbench'
 const WORKBENCH_ARTIFACT_PATH = ROUTE_PREFIX + '/workbench/artifact'
@@ -500,7 +512,8 @@ function planDefinition() {
       properties: {
         brief: { type: 'string', description: '一句需求，包含产品、用户、平台或交付形态' },
         platform: { type: 'string', enum: ['web', 'mobile'], description: '平台；不传则从 brief 推断' },
-        framework: { type: 'string', description: 'react / vue / svelte / angular / web-components / flutter' },
+        platformId: { type: 'string', description: '移动目标平台：ios / android / harmonyos；不传则按 brief 推断（如 iOS、安卓、鸿蒙）' },
+        framework: { type: 'string', description: 'react / vue / svelte / angular / web-components / flutter / swiftui / uikit / jetpack-compose / arkui / arkts / react-native' },
         systemId: { type: 'string', description: '强制使用某个设计系统；不传则按契合度评分选择' },
         recipe: { type: 'string', description: '强制页面配方，例如 dashboard / settings-form / data-table / marketing-hero / mobile-checkout / empty-state / auth / pricing' },
         brand: { type: 'string', description: '品牌色（#RRGGBB）或品牌名；色值会写入 token 覆盖' },
@@ -594,6 +607,53 @@ function tokensDefinition() {
       } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : String(error) }
       }
+    },
+  }
+}
+
+function renderMobileResult(value) {
+  const action = value !== null && typeof value === 'object' ? value.action : undefined
+  if (action === 'profile') return renderMobileProfile(value)
+  if (action === 'tokens') return renderMobileTokens(value)
+  if (action === 'template' || action === 'templates') return renderMobileTemplate(value)
+  if (action === 'compare') return renderMobileCompare(value)
+  if (action === 'export') return renderMobileExport(value)
+  return renderMobileList(value)
+}
+
+function mobileDefinition() {
+  return {
+    name: 'design_mobile',
+    description:
+      '移动端设计规范与令牌模块：iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的官方交互规则、' +
+      '设计引擎、带来源与证据状态的分层令牌包、8 个原创移动交互模板；可生成与现有 12 语义槽互通的令牌，并导出 DTCG、CSS、Swift、Android XML 与 ArkTS 文件。' +
+      '所有官方事实与 Design Hub 适配值分开标注，不包含专有字体、图标或截图。',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: MOBILE_ACTIONS, description: '默认 list；list / profile / tokens / templates / template / compare / export' },
+        platformId: { type: 'string', description: '移动平台：ios / android / harmonyos（别名如 material3、hmos 也可）' },
+        platformIds: { type: 'array', items: { type: 'string' }, description: 'compare 的对比平台；默认 ios,android,harmonyos' },
+        templateId: { type: 'string', description: '模板 id：onboarding / sign-in / home-tabs / list-detail / settings / bottom-sheet / checkout / feedback-states' },
+        prefix: { type: 'string', description: '导出变量/资源前缀，默认平台 id' },
+        brand: { type: 'string', description: '可选品牌色 #RRGGBB，仅覆盖 color.brand 浅色值；暗色保留平台基线并需复核对比度' },
+        dark: { type: 'boolean', description: 'tokens 是否返回暗色核心槽，默认 true；export 始终输出可用暗色值' },
+        targets: {
+          type: 'array',
+          items: { type: 'string', enum: MOBILE_EXPORT_TARGETS.map((target) => target.id) },
+          description: 'export 目标：json / css / swift / android / harmony；默认 ["json"]',
+        },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render(_args, value) {
+        return [{ type: 'text', text: renderMobileResult(value) }]
+      },
+    },
+    async execute(args) {
+      return runMobile(args !== null && typeof args === 'object' ? args : {})
     },
   }
 }
@@ -3356,6 +3416,23 @@ function createRouteHandler(options = {}) {
         return
       }
 
+      if (pathname === MOBILE_PATH) {
+        if (method !== 'GET' && method !== 'HEAD') {
+          response.setHeader('allow', 'GET, HEAD')
+          sendJson(response, 405, { ok: false, error: '移动规范接口只读：GET ' + MOBILE_PATH })
+          return
+        }
+        const platformId = requestUrl === null ? '' : String(requestUrl.searchParams.get('platformId') ?? '')
+        const templateId = requestUrl === null ? '' : String(requestUrl.searchParams.get('templateId') ?? '')
+        const result = templateId !== ''
+          ? runMobile({ action: 'template', platformId, templateId })
+          : platformId !== ''
+            ? runMobile({ action: 'profile', platformId })
+            : runMobile({ action: 'list' })
+        sendJson(response, result.ok === true ? 200 : 404, result)
+        return
+      }
+
       if (pathname === CATALOG_PATH) {
         if (method !== 'GET' && method !== 'HEAD') {
           response.setHeader('allow', 'GET, HEAD')
@@ -3527,6 +3604,11 @@ export function apply(ctx) {
     warn(ctx, 'design_tokens registration failed', error)
   }
   try {
+    ctx.effect(() => ctx.tools.register(mobileDefinition()), 'design-hub: tool design_mobile')
+  } catch (error) {
+    warn(ctx, 'design_mobile registration failed', error)
+  }
+  try {
     const service = createDesignHubService({
       resolveProject: (explicit) => resolveProjectDir(ctx, explicit),
       version: CLI_VERSION,
@@ -3546,6 +3628,7 @@ export function apply(ctx) {
     ['design_plan', () => planDefinition()],
     ['design_recipe', () => recipeDefinition()],
     ['design_tokens', () => tokensDefinition()],
+    ['design_mobile', () => mobileDefinition()],
     ['design_context', () => contextDefinition(ctx)],
     ['design_export', () => exportDefinition()],
     ['design_artifact', () => artifactDefinition(ctx)],
@@ -3669,6 +3752,7 @@ export const __internals = {
   planDefinition,
   recipeDefinition,
   tokensDefinition,
+  mobileDefinition,
   contextDefinition,
   exportDefinition,
   artifactDefinition,
@@ -3685,6 +3769,7 @@ export const __internals = {
   renderPlan,
   renderRecipe,
   renderTokens,
+  renderMobileResult,
   renderExport,
   renderArtifact,
   renderRun,

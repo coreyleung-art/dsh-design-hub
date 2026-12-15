@@ -1,0 +1,1862 @@
+{
+  "generatedAt": "2026-12-15T19:46:00+08:00",
+  "projects": [
+    {
+      "id": "flutter",
+      "name": "Flutter（Material + Cupertino）",
+      "type": "设计系统/跨端 UI 引擎",
+      "url": "https://flutter.dev",
+      "repo": "https://github.com/flutter/flutter",
+      "license": "BSD-3-Clause",
+      "platforms": [
+        "Android",
+        "iOS",
+        "Web",
+        "Windows",
+        "macOS",
+        "Linux",
+        "OpenHarmony（仅通过独立 CPF-Flutter 适配，不是上游官方目标平台，见 cpf-flutter 条目）"
+      ],
+      "tokenFormats": [
+        "Dart ThemeData / ColorScheme / TextTheme 等主题对象",
+        "CupertinoThemeData / CupertinoColors 等 Dart API；无官方 DTCG 令牌文件"
+      ],
+      "reusable": [
+        "Material 3 与 Cupertino 的组件解剖、状态覆盖、无障碍与触控交互原则",
+        "同一任务在 Android 与 iOS 使用不同平台惯用式的自适应设计模式",
+        "把 Dart 主题对象中的颜色/字号/圆角角色映射为 Hub 语义槽位的适配规则"
+      ],
+      "redistribution": "BSD-3-Clause：源码或二进制再分发须保留版权声明、条件与免责声明，未经书面许可不得以 Google/Flutter 名义背书；商标、字体、第三方包与素材不随框架代码许可自动授权。建议只吸收设计原则，不整段复制框架代码。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/flutter/flutter",
+        "stars": 181616,
+        "lastPushAt": "2026-12-15T11:29:49Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库与元数据",
+          "url": "https://github.com/flutter/flutter",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "上游 LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/flutter/flutter/master/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "作为设计模式与运行目标参考，不作为可直接导入的令牌源",
+        "priority": "P2",
+        "how": [
+          "在 Design Hub 目录登记为 Material/Cupertino 参考系统，并在模板上标注 iOS/Android 惯用式差异",
+          "仅对授权的用户自有 Flutter 主题提供可选解析器，输出到 Hub DTCG 契约"
+        ],
+        "caveats": [
+          "Flutter 自有主题 API 不等于开放令牌交换格式，不可声称可直接导出 W3C DTCG",
+          "Cupertino 的 iOS 风格不等同于 Apple 官方组件或获得 Apple 素材授权"
+        ]
+      }
+    },
+    {
+      "id": "material-color-utilities",
+      "name": "Material Color Utilities",
+      "type": "设计引擎（动态配色算法库）",
+      "url": "https://github.com/material-foundation/material-color-utilities",
+      "repo": "https://github.com/material-foundation/material-color-utilities",
+      "license": "Apache-2.0",
+      "platforms": [
+        "算法库，非 UI 框架；README 列出 C++、Dart、Java、Swift、TypeScript、Kotlin 实现"
+      ],
+      "tokenFormats": [
+        "HCT 色空间、色调调色板、静态/动态 Color Scheme 的库对象与 ARGB 值",
+        "算法输出，不是 DTCG/JSON 令牌文件"
+      ],
+      "reusable": [
+        "seed color 或图像 → 色调调色板 → light/dark/对比度需求的动态配色生成能力",
+        "HCT、对比度修正、颜色协调与角色映射等实现思路",
+        "作为 Design Hub 品牌化/主题生成后端的候选"
+      ],
+      "redistribution": "Apache-2.0：保留许可证与版权/NOTICE（如有），修改文件须显著标注，遵守专利终止条款；不得使用 Google/Material 商标暗示背书。生成颜色的版权状态与品牌使用应另行判断，库代码本身不授予商标权。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/material-foundation/material-color-utilities",
+        "stars": 2326,
+        "lastPushAt": "2026-12-10T19:14:22Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/material-foundation/material-color-utilities",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（语言可用性与算法组件）",
+          "url": "https://raw.githubusercontent.com/material-foundation/material-color-utilities/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/material-foundation/material-color-utilities/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "最值得集成的设计引擎能力之一",
+        "priority": "P0",
+        "how": [
+          "以可选依赖或独立服务调用生成 tonal palettes 与 light/dark 角色，再由 Hub 令牌编译器输出 DTCG/CSS/移动端格式",
+          "提供 seed 输入、对比度档位、output color space 与预览，不预设 Material 品牌为主视觉"
+        ],
+        "caveats": [
+          "需编写色值到 DTCG 的适配器并做四舍五入/色彩空间一致性测试",
+          "生成算法不等同于完整的 spacing/typography/shape 设计系统"
+        ]
+      }
+    },
+    {
+      "id": "material-theme-builder",
+      "name": "Material Theme Builder",
+      "type": "设计引擎（主题生成与导出工具）",
+      "url": "https://m3.material.io/theme-builder/",
+      "repo": "https://github.com/material-foundation/material-theme-builder",
+      "license": "Apache-2.0",
+      "platforms": [
+        "Web 工具",
+        "Figma 插件（README 说明）",
+        "导出代码格式由工具支持范围决定"
+      ],
+      "tokenFormats": [
+        "可编辑主题、动态/自定义配色、扩展色与表面色",
+        "README 确认可导出代码并支持主题 JSON 导入；未枚举全部导出格式，不能假定导出即为 DTCG"
+      ],
+      "reusable": [
+        "从源色/源图生成协调的 light/dark 配色、表面色 role 与扩展色",
+        "Material 主题作者工作流、预设与对比度组织方式",
+        "与 Material Color Utilities 配套的灵感来源"
+      ],
+      "redistribution": "仓库代码为 Apache-2.0，须保留许可与声明。工具生成的用户主题通常由用户定义，但默认字体、图标、示例图片和 Google/Material 品牌标识不因 Apache-2.0 自动获得再分发权；嵌入或批量再导出前核对具体文件与工具条款。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub Connector get_repo（未取得 pushed_at）",
+        "stars": 594,
+        "forks": 49,
+        "repoUpdatedAt": "2026-11-26T10:30:13Z",
+        "lastPushAt": null,
+        "note": "updated_at 不是最后提交时间，仅作近期仓库活动参考。"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库与元数据",
+          "url": "https://github.com/material-foundation/material-theme-builder",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（动态配色、主题与 JSON 导入说明）",
+          "url": "https://raw.githubusercontent.com/material-foundation/material-theme-builder/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/material-foundation/material-theme-builder/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "可选的主题作者与配色参考，不作为默认令牌导入器",
+        "priority": "P2",
+        "how": [
+          "借鉴 seed→scheme→roles 预览流程；若接入导出，先逐个实测格式并由用户显式导入自己的主题"
+        ],
+        "caveats": [
+          "未核实完整 DTCG 导出能力；不要声称与 Hub 令牌导入开箱兼容"
+        ]
+      }
+    },
+    {
+      "id": "react-native",
+      "name": "React Native",
+      "type": "设计引擎/跨端 UI 框架",
+      "url": "https://reactnative.dev",
+      "repo": "https://github.com/facebook/react-native",
+      "license": "MIT",
+      "platforms": [
+        "Android",
+        "iOS",
+        "其他平台由衍生或社区适配提供（OpenHarmony 见 rnoh 条目）"
+      ],
+      "tokenFormats": [
+        "JS/TS 样式与主题对象、组件 props、StyleSheet；核心不内置 DTCG 令牌规范",
+        "主题化通常由 Restyle、UI Kitten、NativeWind 等上层库约定"
+      ],
+      "reusable": [
+        "原生组件渲染模型、Flexbox 布局、无障碍属性与平台能力边界",
+        "作为 React Native 模板/主题库的宿主与兼容性基准，而非令牌来源"
+      ],
+      "redistribution": "MIT：保留 Meta Platforms 版权与许可声明，可修改、分发、商用；不授予 Meta/React 商标或第三方原生依赖许可。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/facebook/react-native",
+        "stars": 127128,
+        "lastPushAt": "2026-12-15T11:30:51Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/facebook/react-native",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/facebook/react-native/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "运行时目标与生态入口，不直接抽取令牌",
+        "priority": "P2",
+        "how": [
+          "将 Hub 令牌编译为 JS/TS 主题对象或 React Native 样式给用户项目消费；目录中登记为宿主"
+        ],
+        "caveats": [
+          "上游兼容 Android/iOS 不等于 RNOH 或 Expo 自动兼容 OpenHarmony"
+        ]
+      }
+    },
+    {
+      "id": "expo",
+      "name": "Expo",
+      "type": "设计引擎/跨端应用框架",
+      "url": "https://expo.dev",
+      "repo": "https://github.com/expo/expo",
+      "license": "MIT（部分依赖为其他许可，例如 BSD，README 明示）",
+      "platforms": [
+        "Android",
+        "iOS",
+        "Web（官方 README）"
+      ],
+      "tokenFormats": [
+        "JS/TS 应用配置、路由主题与组件样式对象；无内置 DTCG 令牌文件",
+        "强调 Expo Router、SDK、CLI 与模板工作流"
+      ],
+      "reusable": [
+        "React Native 通用应用开发工具链、Router 文件路由与官方模板组织方式",
+        "模板库和 Expo Examples 的宿主生态"
+      ],
+      "redistribution": "MIT 主体须保留 650 Industries 版权与许可；README 明示部分依赖许可不同，EAS 等托管服务不受 MIT 覆盖，使用前分别审阅；精选第三方素材/包需单独核对。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/expo/expo",
+        "stars": 54108,
+        "lastPushAt": "2026-12-15T11:31:20Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/expo/expo",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（平台、模板与许可提示）",
+          "url": "https://raw.githubusercontent.com/expo/expo/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/expo/expo/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "模板与 RN 交付生态，不是令牌源",
+        "priority": "P2",
+        "how": [
+          "目录把 Expo 生态模板、组件库与命令入口关联起来；优先导入 DTCG 再由 Hub 生成 JS/TS 主题"
+        ],
+        "caveats": [
+          "未核实 Expo 官方 OpenHarmony/Expo Go 支持；RNOH 上游兼容不能外推为 Expo SDK 全量兼容"
+        ]
+      }
+    },
+    {
+      "id": "ionic",
+      "name": "Ionic Framework",
+      "type": "设计系统/跨端移动 UI 工具包",
+      "url": "https://ionicframework.com",
+      "repo": "https://github.com/ionic-team/ionic-framework",
+      "license": "MIT",
+      "platforms": [
+        "iOS",
+        "Android",
+        "Web/PWA（常经 Capacitor/Cordova 打包）"
+      ],
+      "tokenFormats": [
+        "CSS Custom Properties：全局 --ion-* 与组件级变量",
+        "Sass 主题源、iOS/MD 平台样式、深色与高对比度调色板；无 DTCG 导出"
+      ],
+      "reusable": [
+        "CSS 变量按平台与组件作用域覆盖的设计",
+        "iOS/Android 双模式视觉、深色/高对比度与安全区/移动交互模式",
+        "可作为 Web 技术栈进入多端的参考"
+      ],
+      "redistribution": "MIT：保留 Drifty Co. 版权与许可声明；Ionic 商标、品牌图标/示例素材不自动授权。实际原生打包依赖 Capacitor/Cordova 等的各自许可另审。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/ionic-team/ionic-framework；npm registry",
+        "stars": 52810,
+        "lastPushAt": "2026-12-15T04:44:26Z",
+        "archived": false,
+        "latestNpmVersion": "@ionic/core 9.1.0（MIT，2026-12-15 查询）"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/ionic-team/ionic-framework",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方 CSS Variables 文档",
+          "url": "https://ionicframework.com/docs/theming/css-variables",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/ionic-team/ionic-framework/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "二级 CSS 变量池与平台模式参考",
+        "priority": "P2",
+        "how": [
+          "可按需把 --ion-* 角色映射到 Hub 语义槽位；模板层借鉴其平台样式与状态规范，不依赖 Ionic 运行时"
+        ],
+        "caveats": [
+          "CSS 变量分散于组件且不是 DTCG；截至抓取日未核实 Ionic 官方 HarmonyOS 目标"
+        ]
+      }
+    },
+    {
+      "id": "ant-design-mobile",
+      "name": "Ant Design Mobile",
+      "type": "组件库（移动 Web/React）",
+      "url": "https://mobile.ant.design",
+      "repo": "https://github.com/ant-design/ant-design-mobile",
+      "license": "MIT（LICENSE.txt，Copyright Alipay.com）",
+      "platforms": [
+        "移动 Web（React）",
+        "可被 WebView/混合应用承载，非原生组件库"
+      ],
+      "tokenFormats": [
+        "CSS Variables（--adm-* 全局变量，官方主题指南）",
+        "无官方 DTCG/独立 JSON 令牌包；以运行时 CSS 变量为样式输入"
+      ],
+      "reusable": [
+        "语义化全局变量命名（品牌色、状态色、文字、边框、填充等）",
+        "移动表单、反馈、列表与操作组件的交互/状态模式",
+        "作为移动 H5 组件库的选型与令牌适配候选"
+      ],
+      "redistribution": "MIT：保留 Alipay.com 版权与许可声明，可商用、修改、再分发；不授予 Ant Design/Alipay 商标、标识、插画或字体。不得把 CSS 变量清单冒充官方 DTCG 文件。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/ant-design/ant-design-mobile；npm registry",
+        "stars": 12128,
+        "lastPushAt": "2026-11-30T08:49:54Z",
+        "archived": false,
+        "latestNpmVersion": "antd-mobile 5.43.0（MIT，2026-12-15 查询）"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/ant-design/ant-design-mobile",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方主题指南",
+          "url": "https://mobile.ant.design/zh/guide/theming/",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE.txt 原文",
+          "url": "https://raw.githubusercontent.com/ant-design/ant-design-mobile/master/LICENSE.txt",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "组件模式参考 + 二级主题输入，不作为核心令牌源",
+        "priority": "P2",
+        "how": [
+          "若用户项目已用 antd-mobile，可提供显式 CSS 变量适配器导入其公开变量；Hub 默认模板以自有语义槽位重新绘制"
+        ],
+        "caveats": [
+          "全局变量数量有限且非跨端中立格式；不从组件实现中批量抽取 recipe 代码"
+        ]
+      }
+    },
+    {
+      "id": "vant",
+      "name": "Vant",
+      "type": "组件库（移动 Web/Vue）",
+      "url": "https://vant.pro/vant/",
+      "repo": "https://github.com/youzan/vant",
+      "license": "MIT",
+      "platforms": [
+        "移动 Web（Vue 3）",
+        "H5/WebView 场景"
+      ],
+      "tokenFormats": [
+        "CSS Variables（--van-*，默认定义于 :root）",
+        "ConfigProvider 的 theme-vars JS 对象会转换为对应 CSS 变量；theme=“dark” 支持暗色；非 DTCG"
+      ],
+      "reusable": [
+        "组件级 CSS 变量分层与 :root 覆盖优先级经验",
+        "ConfigProvider 配置到 CSS 变量的映射模式",
+        "移动电商/表单/反馈等高频组件的交互状态作为模式参考"
+      ],
+      "redistribution": "MIT：保留 Youzan、Chen Jiahan 及其他贡献者版权与许可声明；Vant 名称与标识不作背书；示例图片/商标素材另核。仅参考变量架构不等于获准复制其完整主题。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/youzan/vant；npm registry",
+        "stars": 24437,
+        "lastPushAt": "2026-12-15T05:44:21Z",
+        "archived": false,
+        "latestNpmVersion": "vant 4.10.2（MIT，2026-12-15 查询）"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/youzan/vant",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "ConfigProvider 官方 README（主题/暗色）",
+          "url": "https://raw.githubusercontent.com/youzan/vant/main/packages/vant/src/config-provider/README.zh-CN.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/youzan/vant/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "二级 CSS 变量池；适合当 Vue/H5 端主题适配对象",
+        "priority": "P2",
+        "how": [
+          "若要支持现有 Vant 项目，提供可选导入器读取公开 --van-* 变量和用户 theme-vars；Hub 原创模板不直接搬组件"
+        ],
+        "caveats": [
+          "组件级变量多且随版本变动，不是平台中立令牌；需锁定版本并做差异快照"
+        ]
+      }
+    },
+    {
+      "id": "nutui",
+      "name": "NutUI（主仓 Vue）",
+      "type": "组件库（移动 Web/多端小程序）",
+      "url": "https://nutui.jd.com",
+      "repo": "https://github.com/jdf2e/nutui",
+      "license": "MIT（主仓 LICENSE，Copyright 2023 京东前端）；React 兄弟仓许可未确认，不包含在本条许可内",
+      "platforms": [
+        "移动 Web（Vue 3）",
+        "多端小程序（仓库描述；含 Taro 版本）",
+        "HarmonyOS：未核实到官方原生组件包；京东云开发者社区文章仅作为生态使用线索"
+      ],
+      "tokenFormats": [
+        "CSS Variables（--nut-*，默认定义于 :root，分基础变量与组件变量）",
+        "ConfigProvider theme-vars 覆盖与暗色模式；非 DTCG"
+      ],
+      "reusable": [
+        "基础变量→组件变量继承的令牌分层",
+        "ConfigProvider 动态主题/暗色模式接口约定",
+        "多端小程序构建的组件组织思路；仅作参考"
+      ],
+      "redistribution": "主仓 MIT：保留版权与许可声明；不得把主仓 MIT 自动套用于 jdf2e/nutui-react（根 LICENSE 未检出）或其他子包/素材。使用 Taro 或小程序生态还须遵守相应运行时与第三方许可。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/jdf2e/nutui；npm registry",
+        "stars": 6518,
+        "lastPushAt": "2026-12-03T13:22:04Z",
+        "archived": false,
+        "latestNpmVersion": "@nutui/nutui 4.3.16（MIT，2026-12-15 查询）",
+        "relatedRepoNote": "jdf2e/nutui-react：GitHub API license 为 null、常见根 LICENSE 路径 404（2026-12-15 检查），不纳入推荐。"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库（Vue，v4 分支）",
+          "url": "https://github.com/jdf2e/nutui",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "ConfigProvider 官方文档原文",
+          "url": "https://raw.githubusercontent.com/jdf2e/nutui/v4/src/packages/__VUE/configprovider/doc.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/jdf2e/nutui/v4/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "京东云开发者社区报道（仅生态线索，未取全文）",
+          "url": "https://developer.jdcloud.com/article/4447",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "二级 CSS 变量池；Vue/Taro 主题适配可用，React 版暂缓",
+        "priority": "P2",
+        "how": [
+          "仅针对主仓 MIT 代码做 --nut-* 变量适配与暗色映射；若涉及 HarmonyOS，明确标注为经 Taro/小程序路径且需逐组件实测"
+        ],
+        "caveats": [
+          "不得将 React 兄弟仓直接纳入目录模板源；JD Cloud 文章不是官方兼容性承诺"
+        ]
+      }
+    },
+    {
+      "id": "tdesign-mobile",
+      "name": "TDesign Mobile（Vue / React / 小程序）",
+      "type": "设计系统/移动组件库",
+      "url": "https://tdesign.tencent.com/mobile-vue/",
+      "repo": "https://github.com/Tencent/tdesign-mobile-vue",
+      "license": "MIT（tdesign-mobile-vue、tdesign-mobile-react、tdesign-common 的 LICENSE 均核验为 MIT）",
+      "platforms": [
+        "移动 Web：Vue 3（主仓）/ React（tdesign-mobile-react）",
+        "微信小程序 / Uniapp（tdesign-miniprogram 仓库描述）",
+        "HarmonyOS：未核实到 TDesign Mobile 官方原生适配"
+      ],
+      "tokenFormats": [
+        "CSS Variables（--td-*，官方主题文档：颜色、字体、圆角、阴影、尺寸五类 Design Token）",
+        "Less 变量与回退色值：tdesign-common/style/mobile/_variables.less、components/*/_var.less、theme/_dark.less 等",
+        "官方主题生成器可导出 CSS 文件；非 DTCG JSON"
+      ],
+      "reusable": [
+        "五类基础 token + 组件级 CSS 变量 + 暗色主题的可追溯开放源码",
+        "色阶（--td-brand/error/warning/success/gray）与组件语义映射，适合作为 Hub 移动令牌的第二优先适配源",
+        "Vue/React/小程序组件模式与多框架同步维护经验"
+      ],
+      "redistribution": "MIT：保留 TDesign 版权与许可声明；tdesign-common 作为移动仓子模块同为 MIT；第三方图片、图标、字体及品牌标识仍需单独核对。转换后的 Hub 令牌建议在元数据中保留来源仓库、提交与 MIT 声明。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/Tencent/tdesign-mobile-vue、/tdesign-mobile-react、/repos/tdesign-miniprogram；Connector get_repo tdesign-common；npm registry",
+        "stars": 443,
+        "lastPushAt": "2026-12-01T07:15:59Z",
+        "archived": false,
+        "related": {
+          "tdesign-mobile-react": {"stars": 115, "lastPushAt": "2026-12-01T08:05:11Z"},
+          "tdesign-miniprogram": {"stars": 1816, "lastPushAt": "2026-12-15T11:16:32Z"},
+          "tdesign-common": {"stars": 198, "repoUpdatedAt": "2026-12-14T00:06:04Z"}
+        },
+        "latestNpmVersion": "tdesign-mobile-vue 1.17.3；tdesign-mobile-react 1.0.1（均 MIT，2026-12-15 查询）"
+      },
+      "sources": [
+        {
+          "label": "tdesign-mobile-vue 仓库",
+          "url": "https://github.com/Tencent/tdesign-mobile-vue",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "tdesign-mobile-react 仓库",
+          "url": "https://github.com/Tencent/tdesign-mobile-react",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "tdesign-common 主题文档原文",
+          "url": "https://raw.githubusercontent.com/Tencent/tdesign-common/develop/docs/mobile/theme.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "tdesign-common 变量源文件",
+          "url": "https://github.com/Tencent/tdesign-common/blob/develop/style/mobile/_variables.less",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "tdesign-common LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/Tencent/tdesign-common/develop/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "最值得优先适配的中文移动开源令牌源之一",
+        "priority": "P1",
+        "how": [
+          "为 `style/mobile` 写只读解析器，提取 Less/CSS 变量声明、var() 回退值、组件前缀与暗色覆盖；输出 Hub 语义槽位和 DTCG 令牌集",
+          "在令牌目录中保留五类分组、组件级映射与 MIT 归属；UI 模板采用原创布局，仅借模式"
+        ],
+        "caveats": [
+          "Less 文件不等于 DTCG；解析 var() 嵌套、别名循环与主题覆盖顺序需测试",
+          "组件库源码变化快，应锁定 commit 并生成来源清单"
+        ]
+      }
+    },
+    {
+      "id": "arco-design-mobile",
+      "name": "Arco Design Mobile（React）",
+      "type": "组件库/设计系统（移动 H5）",
+      "url": "https://arco.design/mobile/react",
+      "repo": "https://github.com/arco-design/arco-design-mobile",
+      "license": "元数据冲突：仓库 LICENSE 为 MIT（ByteDance）；npm 包 @arco-design/mobile-react 的 license 字段为 ISC",
+      "platforms": [
+        "移动端 H5 / WebView（React；README 明确）"
+      ],
+      "tokenFormats": [
+        "生成式 token JSON：key → cssKey、desc、override、value、jsValue、staticValue、localeDesc（非 DTCG）",
+        "token 的 CSS Variables / Less / JS 生成产物；含 ~` 包裹的 pxtorem(8) 表达式、@getRem@、@global@ 等构建期占位"
+      ],
+      "reusable": [
+        "细粒度组件 token 元数据：CSS 变量名、静态值、中英文描述、覆盖来源",
+        "ContextProvider theme 属性在线替换 CSS 变量、监听系统暗色模式；50+ H5 组件的模式参考"
+      ],
+      "redistribution": "仓库 MIT 与 npm ISC 均为宽松许可但版权/许可声明措辞不同，且目前不能确定提取的 JSON 对外分发适用哪一份声明。在法务或上游书面确认前，只在内部评估，不将抽取数据作为公开模板包再分发；保留所有原始声明，不暗示 ByteDance/Arco 背书。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/arco-design/arco-design-mobile；npm registry 与包内 package.json",
+        "stars": 505,
+        "lastPushAt": "2026-11-20T08:00:54Z",
+        "archived": false,
+        "latestNpmVersion": "@arco-design/mobile-react 2.39.1（npm 元数据 license=ISC；仓库子包 package.json 同为 ISC，2026-12-15 查询）"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/arco-design/arco-design-mobile",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "仓库 LICENSE 原文（MIT）",
+          "url": "https://raw.githubusercontent.com/arco-design/arco-design-mobile/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "npm 包 package.json（license=ISC）",
+          "url": "https://raw.githubusercontent.com/arco-design/arco-design-mobile/main/packages/arcodesign/package.json",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "tokens JSON 源（约 392 KB）",
+          "url": "https://github.com/arco-design/arco-design-mobile/blob/main/packages/arcodesign/tokens/app/arcodesign/default/index.json",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "ContextProvider README（theme/暗色）",
+          "url": "https://raw.githubusercontent.com/arco-design/arco-design-mobile/main/packages/arcodesign/components/context-provider/README.md",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "技术上有价值的有条件候选；先解决许可证元数据冲突",
+        "priority": "P2",
+        "how": [
+          "仅借鉴其 token 元数据组织；如确需接入，先把 JSON 的静态值在构建期求值并与 Hub 语义槽位人工映射；对外发布前取得明确许可依据"
+        ],
+        "caveats": [
+          "许可不一致是发布阻断项；不可宣称“MIT 可直接再分发”而忽略 npm ISC",
+          "非 DTCG，存在混合引用与 pxtorem 表达式；未核实 HarmonyOS 原生适配"
+        ]
+      }
+    },
+    {
+      "id": "material-web",
+      "name": "Material Web（@material/web）",
+      "type": "设计系统/组件库（Web Components）",
+      "url": "https://material-web.dev",
+      "repo": "https://github.com/material-components/material-web",
+      "license": "Apache-2.0",
+      "platforms": [
+        "Web（Lit/Web Components）",
+        "可嵌入移动 WebView；非原生移动组件"
+      ],
+      "tokenFormats": [
+        "CSS Custom Properties：Reference（--md-ref-*）→ System（--md-sys-*）→ Component（--md-comp-*）层级",
+        "tokens/ 下的 SCSS 令牌源及 tokens/versions 自动生成版本；官方警告 versions 可能在任意版本破坏兼容"
+      ],
+      "reusable": [
+        "当前最接近可直接导入的成熟开放移动设计令牌数据（色、字、形、动效、状态、组件）",
+        "Reference→System→Component 的引用链与按组件/作用域覆盖主题的模型",
+        "可访问性与组件状态规范；适合作为 Hub 默认 M3 风格预设和 DTCG 映射基座"
+      ],
+      "redistribution": "Apache-2.0：保留许可证及版权/NOTICE（如有），修改文件显著标注，遵守专利终止条款；Material/Google 商标与品牌素材不在许可范围。MWC 当前维护模式可能停止更新，应固定版本并保留原始声明；自动生成的 versions 令牌可能破坏兼容。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/material-components/material-web；npm registry；官方 README",
+        "stars": 11543,
+        "lastPushAt": "2026-12-14T23:47:39Z",
+        "archived": false,
+        "latestNpmVersion": "@material/web 2.5.0（Apache-2.0，2026-12-15 查询）",
+        "statusNote": "README 明示 MWC is in maintenance mode pending new maintainers；活跃提交不等于有新增维护者或长期路线承诺。"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/material-components/material-web",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（维护模式声明）",
+          "url": "https://raw.githubusercontent.com/material-components/material-web/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "Theming 文档（令牌层级与 CSS 变量）",
+          "url": "https://raw.githubusercontent.com/material-components/material-web/main/docs/theming/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "tokens/versions/README（版本变动警告）",
+          "url": "https://raw.githubusercontent.com/material-components/material-web/main/tokens/versions/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/material-components/material-web/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "最值得优先集成的开放 CSS 令牌数据；需锁定快照与适配器",
+        "priority": "P0",
+        "how": [
+          "针对固定版本（本次观察 npm 2.5.0）生成只读快照：解析 tokens/ 的变量、别名、层级与主题覆盖，输出 DTCG + Hub 语义槽位",
+          "把原始令牌值作为可选 Material 预设，而不是取代用户品牌的强制值；保留 Apache-2.0 NOTICE/来源"
+        ],
+        "caveats": [
+          "CSS 自定义属性不是 DTCG，需要处理 var() 引用、单位、颜色空间和主题选择器",
+          "项目处于维护模式且 versions 可破坏性变动；必须 pin 精确版本并准备内部维护分支/替代策略"
+        ]
+      }
+    },
+    {
+      "id": "style-dictionary",
+      "name": "Style Dictionary",
+      "type": "令牌管线（构建引擎）",
+      "url": "https://styledictionary.com",
+      "repo": "https://github.com/style-dictionary/style-dictionary",
+      "license": "Apache-2.0",
+      "platforms": [
+        "Node.js CLI 与 JavaScript API（跨平台构建工具，不直接渲染移动 UI）"
+      ],
+      "tokenFormats": [
+        "输入：DTCG（$value/$type/$description）与传统 Style Dictionary 格式（value/type/comment）；同一实例不可混用（官方文档）",
+        "支持 JSON、JSONC、JSON5、ES Modules 与自定义解析器",
+        "输出：CSS、SCSS、JS、HTML、iOS、Android 等多端产物，可通过 transforms/formats/actions 扩展"
+      ],
+      "reusable": [
+        "令牌解析、深度合并、别名求值、类型转换、格式化与多平台输出的成熟管线",
+        "可直接作为 Hub 的编译后端候选，或参考其 transform/preprocessor/format 插件架构自研"
+      ],
+      "redistribution": "Apache-2.0：分发代码或修改版本时保留许可证、版权/NOTICE（如有），修改文件须标注，遵守专利终止条款；通过 CLI/API 调用不改变用户令牌与输出文件的权属。若要内嵌进闭源核心，保留 NOTICE 与许可证文本并法务复核。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/style-dictionary/style-dictionary；npm registry",
+        "stars": 4943,
+        "lastPushAt": "2026-11-03T21:21:01Z",
+        "archived": false,
+        "latestNpmVersion": "style-dictionary 5.8.0（Apache-2.0，2026-12-15 查询）"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/style-dictionary/style-dictionary",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方 Design Tokens 文档（输入格式/DTCG）",
+          "url": "https://styledictionary.com/info/tokens/",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（构建与输出定位）",
+          "url": "https://raw.githubusercontent.com/style-dictionary/style-dictionary/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/style-dictionary/style-dictionary/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "首选的设计引擎能力之一，建议作为 Hub 令牌编译内核候选",
+        "priority": "P0",
+        "how": [
+          "Hub 统一以 DTCG 存储，再通过 Style Dictionary 的解析/转换/格式钩子输出 CSS Variables、SCSS、JS/TS theme、Android XML、iOS Swift 等；对 mobile 设计令牌约定（单位、字体、阴影、状态）做显式映射",
+          "通过锁版本的可选依赖调用 CLI/Node API，记录版本、配置和输入哈希；保持编译输出可重复"
+        ],
+        "caveats": [
+          "不是即用型 UI 组件库，不提供品牌级令牌数据；仓库自带示例/素材不应误当产品令牌",
+          "DTCG 与 legacy 不可在同一实例混用（本次抓取文档说明）；需在导入层归一化并测试别名、循环引用与主题"
+        ]
+      }
+    },
+    {
+      "id": "tokens-studio",
+      "name": "Tokens Studio for Figma",
+      "type": "令牌管线/设计工具插件",
+      "url": "https://tokens.studio",
+      "repo": "https://github.com/tokens-studio/figma-plugin",
+      "license": "MIT（插件仓库 LICENSE.md）；付费/专业版功能与云服务受单独条款约束，不在该代码许可内",
+      "platforms": [
+        "Figma 插件",
+        "JSON/本地文件、Git 等同步工作流（官方 README）"
+      ],
+      "tokenFormats": [
+        "Tokens Studio legacy JSON（默认；自有结构）",
+        "W3C DTCG JSON（$value/$type/$description），插件内可切换并转换格式",
+        "支持别名、token sets/主题等设计；主题等部分能力标注 pro"
+      ],
+      "reusable": [
+        "用户/团队自有令牌的 DTCG 导出作为 Hub 导入来源",
+        "多集合、主题、别名与插件设置模型的产品设计灵感",
+        "与 sd-transforms + Style Dictionary 衔接的标准路径"
+      ],
+      "redistribution": "插件仓库 MIT 须保留 Jan Six 与贡献者声明；不得把专业版/云服务/付费文档、品牌图片或插件市场素材视为 MIT。用户导出的令牌文件取决于用户项目自身权属；Hub 不应随包分发第三方付费模板或未授权主题数据。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/tokens-studio/figma-plugin",
+        "stars": 1638,
+        "lastPushAt": "2026-12-14T07:55:37Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/tokens-studio/figma-plugin",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（JSON 令牌与同步）",
+          "url": "https://raw.githubusercontent.com/tokens-studio/figma-plugin/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE.md 原文",
+          "url": "https://raw.githubusercontent.com/tokens-studio/figma-plugin/main/LICENSE.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方 Token Format 文档（legacy 与 DTCG）",
+          "url": "https://docs.tokens.studio/manage-settings/token-format",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "值得优先支持的令牌交换入口，不是移动 UI 库",
+        "priority": "P1",
+        "how": [
+          "把 Tokens Studio 的 W3C DTCG 导出列为导入格式，映射集合/主题/别名；legacy 导出仅在必要时经官方格式转换或 sd-transforms 预处理",
+          "不嵌入 Figma 插件或复制其付费模板；以格式兼容而非功能复刻为边界"
+        ],
+        "caveats": [
+          "官方文档仍称部分 DTCG 类型为未来支持，且列出已知差异；不要假设所有 legacy 特性无损往返",
+          "legacy 和 DTCG 都属于 Tokens Studio 生态格式，不是设计系统本体"
+        ]
+      }
+    },
+    {
+      "id": "tokens-studio-sd-transforms",
+      "name": "SD-Transforms（Tokens Studio）",
+      "type": "令牌管线（转换插件）",
+      "url": "https://github.com/tokens-studio/sd-transforms",
+      "repo": "https://github.com/tokens-studio/sd-transforms",
+      "license": "MIT（Copyright (c) 2023 Hyma BV）",
+      "platforms": [
+        "Node.js；作为 Style Dictionary 的自定义 transforms/preprocessor 使用"
+      ],
+      "tokenFormats": [
+        "读取 Tokens Studio 导出令牌（legacy 或 DTCG 预处理）",
+        "转换为 Style Dictionary/DTCG 可用的类型、引用和变换；不是独立令牌存储"
+      ],
+      "reusable": [
+        "Tokens Studio 特有类型到 DTCG/SD 的映射与预处理代码",
+        "对复合类型（typography、boxShadow 等）转换边界的参考"
+      ],
+      "redistribution": "MIT：保留 Hyma BV 版权与许可声明；其依赖包、Style Dictionary 本体与 Tokens Studio 插件分别遵循各自许可。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/tokens-studio/sd-transforms；npm registry",
+        "stars": 252,
+        "lastPushAt": "2025-12-10T09:42:27Z",
+        "archived": false,
+        "latestNpmVersion": "@tokens-studio/sd-transforms 2.0.3（MIT，2026-12-15 查询）"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/tokens-studio/sd-transforms",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/tokens-studio/sd-transforms/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "Tokens Studio 官方集成说明",
+          "url": "https://docs.tokens.studio/manage-settings/token-format",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "有 Tokens Studio legacy 输入时再引入的专用适配器",
+        "priority": "P2",
+        "how": [
+          "仅当 Hub 要兼容 Tokens Studio legacy 导出时作为 Style Dictionary 插件；标准 DTCG 流程可不需要"
+        ],
+        "caveats": [
+          "最近推送时间为 2025-12-10，更新频率低于核心 Style Dictionary；需固定版本并测试新版 DTCG 行为"
+        ]
+      }
+    },
+    {
+      "id": "penpot",
+      "name": "Penpot",
+      "type": "设计引擎（开源设计平台）",
+      "url": "https://penpot.app",
+      "repo": "https://github.com/penpot/penpot",
+      "license": "MPL-2.0",
+      "platforms": [
+        "Web/自托管设计平台",
+        "插件/API 生态",
+        "令牌文件可跨工具交换"
+      ],
+      "tokenFormats": [
+        "W3C DTCG JSON（$value/$type/$description）",
+        "单 JSON、多文件目录或 ZIP 导入/导出；支持 token sets、主题组/多维主题、别名、数值表达式；$themes.json/$metadata.json 用于多文件配置",
+        "导出的是用户自己的令牌内容，不是 Penpot 提供的品牌令牌包"
+      ],
+      "reusable": [
+        "作为上游设计源：导出 DTCG JSON/ZIP 供 Hub 读取",
+        "集合/主题组/多维主题（模式、品牌、对比度、平台）建模参考",
+        "开放设计工具集成与往返验证的候选"
+      ],
+      "redistribution": "MPL-2.0 是文件级弱 copyleft：修改并分发 Penpot 的 Covered Software 须保留 MPL、公开对应修改源码；独立插件/通过 API 或导出文件集成通常可保持自身许可，但需按实际架构法务复核。Penpot 名称、Logo、示例设计素材不自动授权。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/penpot/penpot",
+        "stars": 63497,
+        "lastPushAt": "2026-12-15T11:25:48Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/penpot/penpot",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/penpot/penpot/develop/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方 Design Tokens 文档原文（DTCG、导入导出、主题）",
+          "url": "https://raw.githubusercontent.com/penpot/penpot/develop/docs/user-guide/design-systems/design-tokens.njk",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "Design Tokens 产品页",
+          "url": "https://penpot.app/collaboration/design-tokens",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "优先的开放设计引擎/令牌交换外部工具，非移动模板源",
+        "priority": "P1",
+        "how": [
+          "只在边界交换自有 DTCG 文件：接收用户从 Penpot 导出的 JSON/ZIP，或生成 DTCG 供其导入；保留 set/theme 元数据",
+          "借鉴其多维主题组合与别名/表达式处理；不复制 Penpot UI 或内置图标/插画"
+        ],
+        "caveats": [
+          "文档称插件访问 tokens API 仍 coming soon，不能把它当作当前稳定接口；优先走文件",
+          "MPL-2.0 合规需按部署/修改方式评估；不要将 Penpot 源码直接并入闭源 Hub 核心"
+        ]
+      }
+    },
+    {
+      "id": "shopify-restyle",
+      "name": "Shopify Restyle",
+      "type": "设计引擎（React Native 主题/样式系统）",
+      "url": "https://shopify.github.io/restyle/",
+      "repo": "https://github.com/Shopify/restyle",
+      "license": "MIT（LICENSE.md，Copyright 2020-present Shopify Inc.）",
+      "platforms": [
+        "React Native（TypeScript）；README 提供 Expo install 用法"
+      ],
+      "tokenFormats": [
+        "TypeScript/JavaScript theme 对象（colors、spacing 等约束）+ 组件 variant/样式 API",
+        "非 DTCG；主题通过代码类型约束"
+      ],
+      "reusable": [
+        "类型约束的 theme 设计：用 TypeScript 对颜色、间距等主题键做强约束",
+        "组件 variants 与主题消费模式，适合作为 Hub 生成 RN recipe/ThemeProvider 代码的运行时灵感"
+      ],
+      "redistribution": "MIT：保留 Shopify 版权与许可声明；不得暗示 Shopify 背书，示例品牌素材另核。由 Hub 输出独立的 theme/recipe 代码不构成复制 Restyle。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/Shopify/restyle",
+        "stars": 3423,
+        "lastPushAt": "2026-09-29T14:31:41Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/Shopify/restyle",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（主题化定位、安装）",
+          "url": "https://raw.githubusercontent.com/Shopify/restyle/master/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE.md 原文",
+          "url": "https://raw.githubusercontent.com/Shopify/restyle/master/LICENSE.md",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "RN 运行时主题编译的参考能力，非令牌数据源",
+        "priority": "P2",
+        "how": [
+          "由 Hub 的 DTCG 主题生成带类型约束的 RN theme/recipe；若用户运行时采用 Restyle，再按 MIT 引入依赖"
+        ],
+        "caveats": [
+          "它是构建 UI 库的主题基础设施，不提供完整品牌设计系统；切勿宣称 DTCG 原生支持"
+        ]
+      }
+    },
+    {
+      "id": "uni-app",
+      "name": "uni-app / uni-app x（DCloud）",
+      "type": "设计引擎/跨端应用框架",
+      "url": "https://uniapp.dcloud.net.cn",
+      "repo": "https://github.com/dcloudio/uni-app",
+      "license": "Apache-2.0（仓库 LICENSE 原文）",
+      "platforms": [
+        "iOS",
+        "Android",
+        "Web/H5",
+        "多端小程序",
+        "HarmonyOS（官方教程：HBuilderX 4.24+ 可运行到鸿蒙，鸿蒙侧仅支持 Vue3）"
+      ],
+      "tokenFormats": [
+        "Vue/CSS/uni.scss 等源码层样式与主题变量；未核实内置 DTCG 令牌导出"
+      ],
+      "reusable": [
+        "多端同源代码组织与跨端交付能力矩阵",
+        "官方 HarmonyOS 适配约束、构建流水线与环境要求，可作 Design Hub 平台能力标签与检查清单的来源"
+      ],
+      "redistribution": "仓库代码为 Apache-2.0，须保留许可/NOTICE 与修改声明；HBuilderX、DevEco Studio、uniCloud 等独立产品/服务不因仓库 Apache-2.0 自动开源或授权。模板中的品牌素材另核。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/dcloudio/uni-app；官方文档",
+        "stars": 41704,
+        "lastPushAt": "2026-12-15T11:12:30Z",
+        "archived": false,
+        "defaultBranch": "uni-app-x"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/dcloudio/uni-app",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/dcloudio/uni-app/uni-app-x/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方鸿蒙运行与发行文档",
+          "url": "https://uniapp.dcloud.net.cn/tutorial/harmony/runbuild.html",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "HarmonyOS 跨端能力验证的官方证据源；不是设计令牌源",
+        "priority": "P2",
+        "how": [
+          "把 HarmonyOS 作为可验证交付目标加入 Hub 的跨端检查清单，但标注工具链依赖与 Vue3/API 版本限制"
+        ],
+        "caveats": [
+          "仓库开源不等于 HBuilderX 或 HarmonyOS SDK 开源；不得把平台能力宣传为可一键导出无依赖工程"
+        ]
+      }
+    },
+    {
+      "id": "taro",
+      "name": "Taro（含 HarmonyOS 平台支持）",
+      "type": "设计引擎/跨端应用框架",
+      "url": "https://docs.taro.zone",
+      "repo": "https://github.com/NervJS/taro",
+      "license": "MIT（根 LICENSE 原文，Copyright 2018 O2Team；GitHub API 因附加第三方声明识别为 NOASSERTION）",
+      "platforms": [
+        "微信/京东/支付宝/百度/字节跳动/QQ 等小程序",
+        "H5/Web",
+        "React Native（生态）",
+        "HarmonyOS（官方文档：Taro v4.1.0+ 支持）"
+      ],
+      "tokenFormats": [
+        "CSS/SCSS/Less 等样式源码、Taro 配置与主题变量；无统一 DTCG 导出"
+      ],
+      "reusable": [
+        "跨端目标/插件架构与 HarmonyOS 适配模式（仓库含 taro-platform-harmony、harmony-cpp、harmony-hybrid 等源码目录）",
+        "作为 NutUI 等组件库可能经 Taro 进入鸿蒙的宿主背景，仅作能力参考"
+      ],
+      "redistribution": "根 LICENSE 为 MIT，并要求保留其列出的第三方代码声明（如 Stencil MIT、WeUI MIT、intersection-observer Apache-2.0 等）；复制整个仓库或相关目录时逐项合规。仅引用兼容性事实不嵌入代码可避免大部分义务。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/NervJS/taro；Git Connector search_code；官方文档索引",
+        "stars": 37784,
+        "lastPushAt": "2026-12-15T11:13:57Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/NervJS/taro",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文（MIT + 第三方声明）",
+          "url": "https://raw.githubusercontent.com/NervJS/taro/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方 HarmonyOS 初始化流程与结构文档",
+          "url": "https://docs.taro.zone/docs/harmony/",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "官方 Harmony-CPP 插件文档",
+          "url": "https://docs.taro.zone/docs/harmony/c-api",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "HarmonyOS 跨端能力的官方文档证据；不是设计系统",
+        "priority": "P2",
+        "how": [
+          "用于 Hub 跨端能力目录/交付前检查，登记 Taro v4.1.0+ 与具体插件模式；不打包 Taro 源码入设计规范核心"
+        ],
+        "caveats": [
+          "不同 HarmonyOS 输出形态（ets/hybrid/cpp）能力与限制不同，需按项目技术选型验证；不能用其 MIT 推断组件库/插件的许可"
+        ]
+      }
+    },
+    {
+      "id": "kuiklyui",
+      "name": "KuiklyUI（Tencent Kuikly）",
+      "type": "设计引擎/跨端 UI 框架",
+      "url": "https://framework.tds.qq.com/",
+      "repo": "https://github.com/Tencent-TDS/KuiklyUI",
+      "license": "KuiklyUI License（自定义源码可用许可 + 第三方组件混合许可；GitHub API 标为 NOASSERTION，不是 Apache-2.0）",
+      "platforms": [
+        "Android",
+        "iOS",
+        "HarmonyOS（README 列为已支持；系统要求 HarmonyOS Next 5.0.0(12)+）",
+        "Web（Beta）",
+        "小程序（Beta）",
+        "macOS（Alpha）"
+      ],
+      "tokenFormats": [
+        "Kotlin DSL 与 Compose DSL 的样式/组件代码；未核实 DTCG 或标准令牌文件"
+      ],
+      "reusable": [
+        "KMP 一套 Kotlin 代码覆盖多端、原生渲染与自研 DSL 的引擎能力参照",
+        "可作为 HarmonyOS 跨端框架可行性的官方 README 证据",
+        "不建议复用其代码或视觉素材进入 Hub 核心"
+      ],
+      "redistribution": "自定义 KuiklyUI License：允许使用、复制、修改、合并、发布、分发、再许可及销售，但须保留版权与许可声明；且未经腾讯事先书面同意，不得为增加或启用动态代码加载/热更新能力而修改、扩展或创造衍生作品。附带的第三方组件按各自许可。非标准宽松开源许可，须法务审查。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub Connector get_repo（未取得 pushed_at）与原始 README/LICENSE",
+        "stars": 3667,
+        "forks": 333,
+        "repoUpdatedAt": "2026-12-15T06:31:59Z",
+        "lastPushAt": null,
+        "note": "updated_at 仅作近期活动参考，不等同最后提交时间。"
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/Tencent-TDS/KuiklyUI",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（支持平台、HarmonyOS 系统要求）",
+          "url": "https://raw.githubusercontent.com/Tencent-TDS/KuiklyUI/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文（含动态代码加载限制）",
+          "url": "https://raw.githubusercontent.com/Tencent-TDS/KuiklyUI/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "仅作为引擎能力与 HarmonyOS 适配证据；不建议代码级接入",
+        "priority": "P3",
+        "how": [
+          "在跨端矩阵登记为“适用于需要 KMP 原生渲染的团队”，同时展示自定义许可注意事项；Hub 不复制其框架/模板代码"
+        ],
+        "caveats": [
+          "网络文章或旧标签可能误称 Apache-2.0；以仓库 LICENSE 原文为准",
+          "热更新限制与团队动态交付能力可能相关，须在采购/合作前确认"
+        ]
+      }
+    },
+    {
+      "id": "cpf-flutter",
+      "name": "Flutter for OpenHarmony（CPF-Flutter 社区适配）",
+      "type": "设计引擎/平台适配 SDK",
+      "url": "https://gitcode.com/CPF-Flutter/flutter_flutter",
+      "repo": "https://gitcode.com/CPF-Flutter/flutter_flutter",
+      "license": "BSD-3-Clause（CPF-Flutter 仓库 LICENSE 原文：Copyright 2014 The Flutter Authors；旧 Gitee openharmony-sig API 曾标 BSD-3-Clause-Clear，以迁移后新仓为准）",
+      "platforms": [
+        "OpenHarmony（鸿蒙化）",
+        "上游 Flutter Android/iOS/Web/桌面能力源于同源代码，但 OpenHarmony 需专用适配 SDK 与产物"
+      ],
+      "tokenFormats": [
+        "沿用上游 Flutter 的 Dart ThemeData/ColorScheme/CupertinoThemeData；无 DTCG 导出"
+      ],
+      "reusable": [
+        "跨端技术选型中可验证的 Flutter → OpenHarmony 路径",
+        "README 给出的稳定产物版本、分支策略与平台迁移注意事项",
+        "仅作平台能力与兼容性目录，不作令牌源"
+      ],
+      "redistribution": "新仓 LICENSE 为 BSD-3-Clause 风格（保留版权声明、条件、免责声明；不得以 Google 名义背书）。项目由独立社区维护并声明与 Google 无隶属或背书关系；使用 Flutter/Dart 名称还受商标说明约束，旧仓/三方插件各有许可须逐项审查。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "AtomGit CPF-Flutter 仓库与迁移 Wiki 页面（2026-12-15 抓取）、原始 README",
+        "stars": 1359,
+        "lastPushAt": null,
+        "note": "Star 数取自 AtomGit 页面；未取得最近提交时间。README 稳定版表列出 2026-09-30 的 3.41.9+ohos-1.0.2、3.35.7+ohos-1.0.5、3.27.4+ohos-1.0.9 等 Windows/macOS/Linux 产物；Gitee 旧 openharmony-sig 元数据已过时（last push 2025-05-07），不应作为当前活跃度依据。"
+      },
+      "sources": [
+        {
+          "label": "迁移后的 README（迁移公告、稳定版本、构建命令）",
+          "url": "https://raw.gitcode.com/CPF-Flutter/flutter_flutter/raw/oh-3.27.4-dev/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "迁移后 oh-3.41.9-release LICENSE",
+          "url": "https://raw.gitcode.com/CPF-Flutter/flutter_flutter/raw/oh-3.41.9-release/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "CPF-Flutter 组织/仓库页面",
+          "url": "https://atomgit.com/CPF-Flutter/flutter_flutter",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "社区迁移公告 Wiki",
+          "url": "https://atomgit.com/CPF-Flutter/flutter_flutter/wiki/Flutter%20%e9%b8%bf%e8%92%99%e5%8c%96%e4%bb%93%e5%ba%93%e8%bf%81%e7%a7%bb%e5%85%ac%e5%91%8a%ef%bc%9a%e5%85%a8%e6%96%b0%20CPF-Flutter%20%e7%bb%84%e7%bb%87%e4%b8%8a%e7%ba%bf.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "旧 Gitee 仓库（仅用于识别元数据漂移）",
+          "url": "https://gitee.com/openharmony-sig/flutter_flutter",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "Flutter OpenHarmony 适配的当前可验证入口；社区维护而非 Google 官方支持",
+        "priority": "P1（仅平台能力标签）",
+        "how": [
+          "Design Hub 跨端矩阵将 Flutter 的 HarmonyOS 适配标注为“CPF-Flutter 独立适配，需使用专用 SDK/版本线”，并链接当前 GitCode/AtomGit 仓库而不是旧 Gitee 地址"
+        ],
+        "caveats": [
+          "迁移后由社区维护，需持续跟踪分支/稳定 tag 与主仓差异；不要笼统写“Flutter 官方已支持鸿蒙”",
+          "仅解决运行平台，不提供 HarmonyOS 专属设计令牌/原生组件自动映射"
+        ]
+      }
+    },
+    {
+      "id": "rnoh",
+      "name": "React Native for OpenHarmony（RNOH）",
+      "type": "设计引擎/平台适配 SDK",
+      "url": "https://atomgit.com/CPF-RN/ohos_react_native",
+      "repo": "https://atomgit.com/CPF-RN/ohos_react_native",
+      "license": "MIT（LICENSE：Copyright (c) 2024 Huawei Technologies Co., Ltd.；npm 包元数据亦为 MIT）",
+      "platforms": [
+        "OpenHarmony（鸿蒙）",
+        "宿主为 React Native；不等同于上游官方新增 OpenHarmony 目标"
+      ],
+      "tokenFormats": [
+        "沿用 React Native JS/TS 样式与主题对象；无 DTCG"
+      ],
+      "reusable": [
+        "React Native 生态进入 OpenHarmony 的已发布适配证据（0.86-main 分支、npm 0.86.2、华为开发者论坛发布说明）",
+        "原生桥接/Fabric 支持与稳定版本管理经验；只作平台能力目录"
+      ],
+      "redistribution": "MIT：保留 Huawei Technologies 版权与许可声明；仓库内第三方组件与原生依赖各自许可；不授予 Huawei/OpenHarmony 商标或官方背书。发行时同时遵守 OpenHarmony/DevEco/三方库条款。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "AtomGit 仓库页面与原始 README/LICENSE；npm registry；华为开发者论坛",
+        "stars": 462,
+        "forks": 554,
+        "lastPushAt": null,
+        "latestNpmVersion": "@react-native-oh/react-native-harmony 0.86.2（MIT，2026-12-15 查询）",
+        "note": "AtomGit 页面显示 0.86-main 分支、Star 462、Fork 554、约 6.26 K commits；无法从抓取页取得精确最后提交时间。README 仍建议生产采用 0.82-stable，而 npm latest 与论坛已到 0.86，版本建议存在时差，接入前查稳定版本识别文档。"
+      },
+      "sources": [
+        {
+          "label": "RNOH README（0.86-main）",
+          "url": "https://raw.gitcode.com/CPF-RN/ohos_react_native/raw/0.86-main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "RNOH LICENSE（0.86-main）",
+          "url": "https://raw.gitcode.com/CPF-RN/ohos_react_native/raw/0.86-main/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "AtomGit 仓库页面",
+          "url": "https://atomgit.com/CPF-RN/ohos_react_native/tree/0.86-main",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "华为开发者论坛：RNOH 0.86 正式版发布",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0203232210812778140?fid=0109140870620153026",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "React Native → OpenHarmony 的可验证适配路径；不等同 Expo 全量兼容",
+        "priority": "P2（仅平台能力标签）",
+        "how": [
+          "在跨端矩阵把 RN 的 OpenHarmony 支持标注为 RNOH 适配项目，列出稳定 dist-tag、三方库兼容表和 RN 版本对齐要求；不将其写成上游 RN 官方支持"
+        ],
+        "caveats": [
+          "Expo SDK/Expo Go 是否支持 RNOH 未获官方证据；模板中的原生模块与第三方 UI 库须逐个适配验证",
+          "README 推荐生产版本与 npm latest 口径不一致，选型时以官方稳定版本识别文档和项目测试为准"
+        ]
+      }
+    },
+    {
+      "id": "expo-examples",
+      "name": "Expo Examples",
+      "type": "模板库/示例库",
+      "url": "https://github.com/expo/examples",
+      "repo": "https://github.com/expo/examples",
+      "license": "MIT（LICENSE，Copyright 2026-present 650 Industries, Inc.）",
+      "platforms": [
+        "Expo/React Native 示例：Android、iOS、Web，具体随示例依赖而定"
+      ],
+      "tokenFormats": [
+        "各示例的 JS/TS 样式和配置对象，不构成统一令牌集"
+      ],
+      "reusable": [
+        "官方示例集合与 create-expo --example 入口，适合核对 Expo Router 生态集成方式",
+        "README 点名 with-router-ai、with-router-menus 示例（已抓取页确认）；可用于借鉴路由/菜单/集成的架构模式"
+      ],
+      "redistribution": "仓库整体 MIT 须保留 650 Industries 声明；各示例引入的第三方 SDK、API 密钥、商标、字体、图片与演示内容不自动受 MIT 覆盖。不复制完整示例界面或品牌素材；复用片段前查其目录声明。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/expo/examples",
+        "stars": 3768,
+        "lastPushAt": "2026-11-16T11:53:13Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/expo/examples",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（使用方式与示例名）",
+          "url": "https://raw.githubusercontent.com/expo/examples/master/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/expo/examples/master/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "仅作模板架构参考，不整库搬运",
+        "priority": "P2",
+        "how": [
+          "以链接/出处标注引用具体示例；Hub 原创 React Native/Web 模板原型中的路由与状态流可从这些示例获得启发，但复刻前逐目录核对"
+        ],
+        "caveats": [
+          "示例不是一套完整跨端设计系统；API 与 SDK 版本更新快，代码可能过时"
+        ]
+      }
+    },
+    {
+      "id": "flutter-samples",
+      "name": "Flutter Samples",
+      "type": "模板库/示例库",
+      "url": "https://github.com/flutter/samples",
+      "repo": "https://github.com/flutter/samples",
+      "license": "逐文件混合许可：根 LICENSE 含 BSD-3-Clause 风格 Chromium 条款、字体许可、Apache-2.0 等；GitHub API 识别为 NOASSERTION",
+      "platforms": [
+        "Flutter 示例：Android、iOS、Web、桌面，按示例而异"
+      ],
+      "tokenFormats": [
+        "Dart 主题与样式代码示例，非统一 DTCG 数据"
+      ],
+      "reusable": [
+        "官方 README 索引的 cupertino_gallery、material_3_demo、platform_design、form_app、navigation_and_routing、compass_app、veggie_seasons 等示例",
+        "特别适合借鉴 platform_design 的跨平台复用+平台惯用式、Material 3 动态主题、表单/导航结构"
+      ],
+      "redistribution": "根 LICENSE 不是单一 BSD 文本，并包含额外字体许可与 Apache-2.0 等；具体示例或资产可能另有声明。不得批量复制仓库或字体/插画进 Hub；只吸收设计模式、原创重写界面与代码。若复制任何片段，须逐文件核验并保留适用声明。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/flutter/samples",
+        "stars": 19294,
+        "lastPushAt": "2026-12-07T20:04:01Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/flutter/samples",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（示例索引）",
+          "url": "https://raw.githubusercontent.com/flutter/samples/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文（混合文本）",
+          "url": "https://raw.githubusercontent.com/flutter/samples/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "只借鉴模式，不纳入代码/素材再分发白名单",
+        "priority": "P2",
+        "how": [
+          "在模板目录的 references 中记录 platform_design、material_3_demo 等作为设计依据；Hub 模板全部原创重画、原创文案与组件"
+        ],
+        "caveats": [
+          "混合许可与演示资源复杂，不适合作为批量模板抓取源；README 提到当前通常不新增 samples，维护以修 bugs/改进为主"
+        ]
+      }
+    },
+    {
+      "id": "ionic-starters",
+      "name": "Ionic Starter Templates",
+      "type": "模板库/入门套件",
+      "url": "https://github.com/ionic-team/starters",
+      "repo": "https://github.com/ionic-team/starters",
+      "license": "MIT（LICENSE，Copyright 2017 Ionic）",
+      "platforms": [
+        "官方 starter 覆盖 Angular、React、Vue 等（README 表）；本检查重点看 react-vite",
+        "经 Ionic/Capacitor 工具链可发布 iOS、Android、Web/PWA"
+      ],
+      "tokenFormats": [
+        "starter 内 CSS/SCSS 主题变量、TSX/Vue 模板与配置；非 DTCG"
+      ],
+      "reusable": [
+        "react-vite/official 下已核实存在 blank、list、sidemenu、tabs 目录：blank 起步、list 列表→ViewMessage 详情、sidemenu 侧栏、tabs 底部导航",
+        "列表-详情、标签页壳、侧栏与空白起步的页面拆分方式"
+      ],
+      "redistribution": "仓库 MIT 须保留 Ionic 版权与许可声明；starter 引用的 Ionic 商标、Ionicons、主题资源、第三方包各按自身许可。建议借鉴信息架构并在 Hub 原创实现，不整目录复制主题或素材。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/ionic-team/starters；codeload main 归档目录实测",
+        "stars": 483,
+        "lastPushAt": "2026-12-15T09:37:29Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/ionic-team/starters",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（starter 类型矩阵）",
+          "url": "https://raw.githubusercontent.com/ionic-team/starters/main/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/ionic-team/starters/main/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "react-vite/official 目录（列表-详情、tabs、sidemenu 证据）",
+          "url": "https://github.com/ionic-team/starters/tree/main/react-vite/official",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "值得借鉴的成熟导航壳模板集，MIT 清晰",
+        "priority": "P2",
+        "how": [
+          "在 Hub 模板目录中把 tabs/list/sidemenu/blank 映射到首页 Tabs、列表详情、设置/导航抽屉、空白起步等原创模板；只继承信息架构，不复制 Ionic 视觉资产"
+        ],
+        "caveats": [
+          "starter 依赖版本变化快，需按锁定 commit 查看；legacy 模板（Ionic1/AngularJS 等）不纳入参考范围"
+        ]
+      }
+    },
+    {
+      "id": "obytes-rn-starter",
+      "name": "React Native Template Obytes",
+      "type": "模板库/入门套件",
+      "url": "https://starter.obytes.com",
+      "repo": "https://github.com/obytes/react-native-template-obytes",
+      "license": "MIT（LICENSE，Copyright 2021 Obytes）",
+      "platforms": [
+        "React Native / Expo（TypeScript、Expo Router、NativeWind/TailwindCSS）",
+        "Android、iOS、Web 随 Expo 支持范围"
+      ],
+      "tokenFormats": [
+        "TypeScript/NativeWind/Tailwind 配置与样式对象；非 DTCG"
+      ],
+      "reusable": [
+        "已实测存在 src/app/onboarding.tsx、login.tsx、settings.tsx 与主界面 (app)/index.tsx：可借鉴 onboarding→登录→主界面→设置流程与路由分组",
+        "features/auth、features/onboarding、features/settings 的按功能分层（含 login-form、theme-item、settings-item），README 描述 Zustand + MMKV 持久化 auth 流程",
+        "作为原创 onboarding/sign-in/settings 模板的流程参考，不复制界面/插画/品牌"
+      ],
+      "redistribution": "根仓库 MIT 须保留 Obytes 声明；第三方依赖、NativeWind/Tailwind 配置、Expo 服务、示例品牌与图片可能另有许可或商标限制。应自行重写模板与令牌，不把 starter 整体或其标识作为 Hub 模板再分发。",
+      "maintenance": {
+        "checkedAt": "2026-12-15",
+        "source": "GitHub REST API GET /repos/obytes/react-native-template-obytes；codeload master 归档目录实测",
+        "stars": 4394,
+        "lastPushAt": "2026-10-08T18:10:32Z",
+        "archived": false
+      },
+      "sources": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/obytes/react-native-template-obytes",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "README（技术栈、Auth、主题等关键特性）",
+          "url": "https://raw.githubusercontent.com/obytes/react-native-template-obytes/master/README.md",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "LICENSE 原文",
+          "url": "https://raw.githubusercontent.com/obytes/react-native-template-obytes/master/LICENSE",
+          "checkedAt": "2026-12-15"
+        },
+        {
+          "label": "src/app 目录（屏幕/流程证据）",
+          "url": "https://github.com/obytes/react-native-template-obytes/tree/master/src/app",
+          "checkedAt": "2026-12-15"
+        }
+      ],
+      "integration": {
+        "verdict": "最值得借鉴的 RN 入门流程模板模式，MIT 清晰",
+        "priority": "P1（仅模式借鉴）",
+        "how": [
+          "把 onboarding、login、主界面、settings 的屏幕顺序与状态门槛抽象为 Hub 模板 recipe；用 Hub 自有令牌、组件、原创插画和文案重新实现",
+          "需要 RN 工程侧示例时，可单独评估按 MIT 复用少量结构代码并保留声明；不要复制品牌视觉"
+        ],
+        "caveats": [
+          "Obytes 是其自身品牌模板；Hub 不得使用其名称/Logo 作为模板名或暗示合作",
+          "未核实该 starter 对 RNOH/OpenHarmony 的兼容性；Expo 上游支持范围不自动扩展"
+        ]
+      }
+    }
+  ],
+  "portableTokenSets": [
+    {
+      "id": "material-web-css-tokens",
+      "name": "Material Web / Material 3 Design Tokens（CSS 变量层级）",
+      "license": "Apache-2.0",
+      "format": "CSS Custom Properties：--md-ref-* → --md-sys-* → --md-comp-*；源仓 tokens/ 含 SCSS 源与 versions 自动生成快照",
+      "url": "https://github.com/material-components/material-web/tree/main/tokens",
+      "notes": "首选导入候选。官方 theming 文档确认三级令牌层级；本次查看 npm 2.5.0。tokens/versions 自动生成且官方警告可随时破坏性变更，必须锁定精确版本/commit，解析 var() 别名并做快照差异。项目处于等待新维护者的维护模式，Hub 应保留内部可维护副本与 Apache-2.0 声明。"
+    },
+    {
+      "id": "material-dynamic-color-schemes",
+      "name": "Material Color Utilities 动态配色方案（HCT/tonal palettes/schemes）",
+      "license": "Apache-2.0",
+      "format": "库 API 生成的色调调色板与 Color Scheme 色值（ARGB/Scheme 对象）；需适配为 DTCG color tokens",
+      "url": "https://github.com/material-foundation/material-color-utilities",
+      "notes": "不是静态设计令牌文件，而是开放算法生成器：输入 seed/contrast/dark 等得到角色化颜色。建议由 Hub 输出 DTCG 并保留源算法版本；不是完整排版/间距令牌集，不默认绑定 Material 品牌。"
+    },
+    {
+      "id": "tdesign-mobile-variables",
+      "name": "TDesign Mobile / tdesign-common Design Tokens（Less + CSS Variables）",
+      "license": "MIT",
+      "format": "Less 变量（@brand-color-* 等）映射 CSS Variables（--td-*）；含组件级 _var.less、_global.less、theme/_dark.less 等；主题生成器可导出 CSS",
+      "url": "https://github.com/Tencent/tdesign-common/tree/develop/style/mobile",
+      "notes": "建议优先适配的中文移动令牌源。官方主题文档明确五类：颜色、字体、圆角、阴影、尺寸。不是 DTCG，需要解析 Less/var() 回退值、全局/组件层级与暗色覆盖。保留 MIT 声明和源提交；当前移动仓以子模块引用，主要令牌内容在 tdesign-common。"
+    },
+    {
+      "id": "arco-mobile-token-json",
+      "name": "Arco Design Mobile 生成式 token 元数据（内部格式 JSON）",
+      "license": "仓储 LICENSE 标 MIT；npm 包及子包 package.json 标 ISC，元数据冲突未解决",
+      "format": "JSON 对象表：每个 token 含 cssKey、desc、override、value、jsValue、staticValue、localeDesc；值可为颜色、pxtorem 或 @global@/@getRem@ 引用，非 DTCG",
+      "url": "https://github.com/arco-design/arco-design-mobile/blob/main/packages/arcodesign/tokens/app/arcodesign/default/index.json",
+      "notes": "技术价值高（细粒度组件变量、静态值、CSS key、双语描述），但仅建议在许可澄清前作内部研究/人工映射。需先做构建期表达式求值并剔除内部私有结构；对外再分发前取得法务/上游确认。"
+    }
+  ],
+  "templateIdeas": [
+    {
+      "id": "onboarding-value-steps",
+      "name": "新用户上手三步曲（Onboarding）",
+      "patterns": [
+        "1 个价值主张 → 2–3 个能力页 → 开始使用；全程可跳过且记住已完成状态",
+        "进度点/步骤文本双编码，可关闭动效并支持读屏朗读当前步骤",
+        "大插画区用原创几何/品牌色块，不照搬任何 starter 的封面图"
+      ],
+      "references": ["obytes-rn-starter", "flutter", "expo-examples"],
+      "notes": "借鉴 Obytes 的 onboarding 路由与完成门槛、Flutter 的移动端触控/自适应思路。必须原创文案、插画、图标、颜色与布局比例；不取用 Obytes 的 cover 组件、品牌名或截图。"
+    },
+    {
+      "id": "sign-in-otp-accessible",
+      "name": "登录 / 验证码与密码登录（Sign-in）",
+      "patterns": [
+        "手机号/邮箱 + 验证码或密码两种方式，清晰的字段 label、输入类型与自动填充提示",
+        "发送验证码倒计时、提交 loading、错误就近显示并与输入框关联；成功后的状态恢复由模板状态机描述",
+        "第三方登录用中性占位，接入真实品牌时由用户方另行取得授权"
+      ],
+      "references": ["obytes-rn-starter", "ant-design-mobile", "vant", "nutui"],
+      "notes": "借鉴 Obytes 的 auth 流程分层及表单校验思路；视觉与错误文案全部原创。不要复制任何厂商登录页、第三方品牌按钮或插画。"
+    },
+    {
+      "id": "home-bottom-tabs",
+      "name": "首页底部标签导航（Home Tabs）",
+      "patterns": [
+        "底部 3–5 个顶层目的地，每 tab 保持独立返回栈；再次点击当前 tab 回到根并滚动到顶部",
+        "图标+标签，选中态同时用颜色与形状/字重表达；尊重系统字体缩放与安全区",
+        "内容区支持首屏骨架、下拉刷新与空列表引导（均为原创组件）"
+      ],
+      "references": ["ionic-starters", "flutter", "tdesign-mobile", "material-web"],
+      "notes": "Ionic react-vite official/tabs 可验证多 tab 壳；借鉴导航信息架构与 Material/Flutter 的平台自适应原则，底部栏规格由 Hub 令牌原创定义。"
+    },
+    {
+      "id": "list-detail-adaptive",
+      "name": "可筛选列表 → 详情（List–Detail）",
+      "patterns": [
+        "手机窄屏：列表 push 到全屏详情；宽屏/平板可切换为双栏主从布局",
+        "列表项含标题、摘要、状态标签与时间；搜索/筛选/排序作为可清除的 chips 或底部面板",
+        "详情保留返回路径、操作栏与相关项；加载失败支持局部重试，不丢失列表滚动位置"
+      ],
+      "references": ["ionic-starters", "flutter-samples", "tdesign-mobile", "arco-design-mobile"],
+      "notes": "Ionic starters 的 list starter 已核实含 Home 列表与 ViewMessage 详情；TDesign/Arco 仅作组件变量与状态覆盖参考。Hub 需自行设计数据卡片、密度与双栏断点，不复制任何示例数据/图标。"
+    },
+    {
+      "id": "settings-account",
+      "name": "设置中心（Settings）",
+      "patterns": [
+        "账号摘要 → 通用（主题/语言/通知）→ 隐私与安全 → 关于；分组小标题与说明文字齐全",
+        "行尾 chevron / switch / value 三类 affordance；破坏性操作二次确认并使用错误色语义",
+        "每个开关与选中态有读屏名称和状态，不单靠颜色区分"
+      ],
+      "references": ["obytes-rn-starter", "vant", "material-web"],
+      "notes": "Obytes 实测存在 settings 路由及 theme-item/settings-item，可借鉴列表组织；文字、图标、开关造型和分隔策略原创，不复制其 theme-item 代码或界面。"
+    },
+    {
+      "id": "bottom-sheet-actions",
+      "name": "底部动作面板与半屏弹层（Bottom Sheet）",
+      "patterns": [
+        "触发按钮 → 遮罩 → 可拖拽/可点按关闭的半屏；返回键/读屏可达",
+        "标题+说明+纵向动作组（主操作、次操作、取消、破坏性操作）的分层；危险动作与普通动作间距明确",
+        "跟随安全区与键盘；极窄屏/大字号允许内容滚动，焦点限制在弹层内并返回触发点"
+      ],
+      "references": ["arco-design-mobile", "flutter", "vant", "material-web"],
+      "notes": "只借鉴 action sheet / popup / Cupertino modal 的交互范式；手柄、圆角、动效曲线用 Hub 令牌原创，不复用 Arco/Flutter 的样式代码或截图。"
+    },
+    {
+      "id": "checkout-steps",
+      "name": "移动结账台（Checkout）",
+      "patterns": [
+        "步骤条/标题 → 地址 → 商品清单 → 金额明细 → 支付方式 → 吸底主 CTA",
+        "覆盖编辑地址、优惠码校验中/成功/失败、库存/价格变化提示、重复提交防护与支付结果页",
+        "金额使用等宽数字/对齐，主按钮固定底部但为键盘与错误摘要留出空间；不内置任何真实支付/钱包商标"
+      ],
+      "references": ["ant-design-mobile", "vant", "nutui", "material-web"],
+      "notes": "参考中文移动组件库常见的提交栏/表单/清单模式，仅提取信息层级、状态与校验时机。支付品牌、商品图片、价格数据和结账页视觉全部由 Hub 原创或用中性占位，不复制电商素材。"
+    },
+    {
+      "id": "feedback-inline-transient",
+      "name": "反馈系统：加载 / 轻提示 / 表单校验",
+      "patterns": [
+        "按钮内 loading 与内容区 skeleton/spinner 区分；超过 400ms 再显示延迟指示器的阈值仅作可调设计参数",
+        "toast 用于非阻塞结果，banner 用于持续状态，dialog 用于必须确认的阻塞决策；不同时堆叠多种反馈",
+        "错误文案说明原因与下一步；读屏 live region 播报，动效遵循减弱动态偏好"
+      ],
+      "references": ["material-web", "flutter", "tdesign-mobile", "vant"],
+      "notes": "吸收 Material/Flutter/TDesign 的反馈分层与状态规范，文案、组件尺寸、动效和配色全部原创。不要搬运示例插画或图标字体。"
+    },
+    {
+      "id": "empty-error-recovery",
+      "name": "空状态 / 错误态 / 无权限态（State & Recovery）",
+      "patterns": [
+        "空：解释这里会出现什么 + 一个创建/探索动作；错误：说明范围 + 重试；无权限：说明所需权限 + 安全替代路径",
+        "区分首次为空、筛选无结果、离线、服务器错误、部分失败；保留用户已输入内容",
+        "统一插画 slot 与文案槽位，用 Hub 原创小型线稿/色块，每屏只给一个主行动"
+      ],
+      "references": ["material-web", "tdesign-mobile", "arco-design-mobile", "flutter"],
+      "notes": "模式来自通用移动设计原则与组件库状态清单；八个状态的原型布局、文案、原创图形由 Hub 自建。不复制 Empty/Result 组件自带的插画、品牌字符或图标。"
+    },
+    {
+      "id": "forms-validation-keyboard",
+      "name": "跨端表单与校验（Forms）",
+      "patterns": [
+        "输入类型、输入模式、自动填充与清除按钮；每个字段有持久 label，不只用 placeholder",
+        "onBlur 或提交时校验；错误文字与控件通过无障碍属性关联，错误摘要可跳转到首个问题字段",
+        "软键盘类型避让、滚动到焦点、提交防连点；Android/iOS 键盘确认键语义一致"
+      ],
+      "references": ["ant-design-mobile", "nutui", "flutter-samples", "obytes-rn-starter"],
+      "notes": "Flutter form_app/官方表单示例提供模式背景，Obytes/TDesign 提供校验与字段组织灵感；所有输入控件规格与示例填写数据原创，不用任何真实个人信息。"
+    },
+    {
+      "id": "adaptive-platform-idiom",
+      "name": "一套任务，两套平台惯用式（Adaptive）",
+      "patterns": [
+        "同一信息架构在 iOS 采用 Cupertino 风格导航/选择器/页面转场，在 Android 采用 Material 3 顶部栏/波纹/组件形态",
+        "共享语义令牌与内容模型；平台层仅覆盖排版、图标、导航、转场及触控反馈，不复制两套业务逻辑",
+        "harmony 适配另列为构建目标，不自动假定拥有与 iOS/Android 相同的原生视觉组件"
+      ],
+      "references": ["flutter", "flutter-samples", "ionic", "cpf-flutter"],
+      "notes": "取自 Flutter samples 的 platform_design 与 Ionic 平台模式思路；这是最值得原创实现的差异化模板。严禁复制 Apple/Google 专有图标字体、插画或系统截图。"
+    },
+    {
+      "id": "theme-brand-studio",
+      "name": "品牌与主题切换工作台（Theme Studio）",
+      "patterns": [
+        "选择 seed/品牌色 → 自动生成 Light/Dark/高对比角色预览 → 编辑语义槽位（不直接改组件色）",
+        "组件样例卡展示 Button、Input、Card、Toast、Tab 在默认/hover-focus-pressed-disabled/error 的令牌消费",
+        "导出 DTCG/CSS/RN 主题，展示对比度警告、减弱动效与来源/许可证元数据"
+      ],
+      "references": ["material-color-utilities", "material-theme-builder", "material-web", "tdesign-mobile", "ionic"],
+      "notes": "Hub 的核心增值模板：吸收 Material 动态配色流程、TDesign/Ionic 变量覆盖与主题矩阵；UI 布局与命名原创，不复制 Theme Builder/Material 品牌界面或素材。"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "rec-01",
+      "priority": "P0",
+      "title": "以 Style Dictionary 作为 Hub 令牌编译内核的首选候选",
+      "detail": "Hub 内部以 DTCG 为契约，调用或参考 Style Dictionary 5.x 的解析、别名求值、transform 与 format 管线，输出 CSS Variables、SCSS、JS/TS、Android XML、iOS 等跨端产物。用锁版本的可选依赖或本地 CLI 接入，保存配置与输入哈希；避免把其示例素材当设计令牌。",
+      "projects": ["style-dictionary", "tokens-studio-sd-transforms"]
+    },
+    {
+      "id": "rec-02",
+      "priority": "P0",
+      "title": "优先接入两类真正开放的令牌数据：Material Web CSS Tokens 与 TDesign Mobile Variables",
+      "detail": "Material Web 提供最完整的 Reference→System→Component 层级，Apache-2.0 清晰；TDesign common 提供中文移动组件语境的五类基础令牌、组件变量、暗色覆盖，MIT 清晰。分别编写只读解析器与语义槽位映射，固定版本/commit，保留声明；Arco JSON 有技术价值但许可冲突未解，不进入首批公开再分发包。",
+      "projects": ["material-web", "tdesign-mobile", "arco-design-mobile"]
+    },
+    {
+      "id": "rec-03",
+      "priority": "P0",
+      "title": "把 Material Color Utilities 作为主题生成引擎，而非一套强制视觉",
+      "detail": "以 HCT 动态配色、对比度与色调调色板能力实现 Hub 的 seed→roles 生成，输出 DTCG 颜色令牌和 light/dark/high-contrast 预览。保留 Apache-2.0 合规，不把 Material 品牌/默认字体/图标当成可随意复制素材。",
+      "projects": ["material-color-utilities", "material-theme-builder", "material-web"]
+    },
+    {
+      "id": "rec-04",
+      "priority": "P0",
+      "title": "建立 DTCG 交换层，兼容 Tokens Studio DTCG 导出与 Penpot JSON/ZIP",
+      "detail": "导入时保留 token sets、主题组合、别名与描述；对 Tokens Studio legacy 仅作可选预处理（sd-transforms），不把 legacy JSON 当 DTCG。Penpot 通过文件或独立插件边界集成，MPL-2.0 不扩散到 Hub 自有代码。Hub 自有令牌契约应成为唯一真源。",
+      "projects": ["tokens-studio", "tokens-studio-sd-transforms", "penpot", "style-dictionary"]
+    },
+    {
+      "id": "rec-05",
+      "priority": "P1",
+      "title": "原始令牌之外，优先原创实现十二个移动模板 recipe",
+      "detail": "先做 onboarding、sign-in、home tabs、list-detail、settings、bottom sheet、checkout、feedback、empty/error、forms、adaptive platform、theme studio。流程参考 Obytes（MIT，已核实 onboarding/login/settings 路由）、Ionic starters（MIT，已核实 tabs/list/sidemenu/blank）；Flutter samples 只用于 platform_design/Material 3 模式，不批量复制其混合许可素材。",
+      "projects": ["obytes-rn-starter", "ionic-starters", "flutter-samples", "expo-examples", "flutter"]
+    },
+    {
+      "id": "rec-06",
+      "priority": "P1",
+      "title": "跨端目录必须把“上游支持”与“独立社区适配”分开标注",
+      "detail": "截至 2026-12-15 可验证的 HarmonyOS 路径：Flutter 经独立社区 CPF-Flutter（非 Google 上游）；React Native 经 CPF-RN RNOH（非上游官方目标，且不能外推 Expo）；uni-app 官方文档 HBuilderX 4.24+、Vue3；Taro 官方文档 v4.1.0+；KuiklyUI README 声明支持 HarmonyOS Next 5.0.0(12)+。不要把 Ant Design Mobile、Vant、NutUI（主仓）、TDesign Mobile、Arco Mobile、Material Web、Ionic 记为官方原生 HarmonyOS 适配；NutUI 的生态文章只作线索。",
+      "projects": ["cpf-flutter", "rnoh", "uni-app", "taro", "kuiklyui", "nutui"]
+    },
+    {
+      "id": "rec-07",
+      "priority": "P2",
+      "title": "React Native 主题输出借鉴 Restyle 的类型约束，Ionic/Vant/AntD/NutUI 仅作二级适配输入",
+      "detail": "Hub 自有 DTCG 可编译为带类型约束的 RN theme/variants；对已有 Ionic、Vant、Ant Design Mobile、NutUI 项目，提供显式、可审计的 CSS 变量导入器与版本快照即可，不必把这些组件库代码或视觉作为模板底座。",
+      "projects": ["shopify-restyle", "ionic", "vant", "ant-design-mobile", "nutui"]
+    }
+  ],
+  "licenseRisks": [
+    {
+      "id": "risk-01",
+      "severity": "高（发布阻断）",
+      "projects": ["arco-design-mobile"],
+      "finding": "仓库根 LICENSE 为 MIT，但 npm 包 @arco-design/mobile-react 2.39.1 的元数据与仓库子包 package.json 均写 ISC；许可声明不一致，不能确定对外分发抽取的 token JSON 应随附哪份声明。",
+      "action": "在解决前仅内部评估、不放入公开可下载令牌包；向上游/法务确认适用许可，保留仓库与 npm 两处证据，不凭徽章或 README 自行判定。"
+    },
+    {
+      "id": "risk-02",
+      "severity": "高（若修改用于动态加载/热更新）",
+      "projects": ["kuiklyui"],
+      "finding": "KuiklyUI 不是常见 Apache-2.0/MIT，而是自定义 KuiklyUI License：允许广泛使用但未经腾讯书面同意，不得为添加或启用动态代码加载/实时更新能力而修改、扩展或创造衍生作品；还夹带多类第三方许可。",
+      "action": "Design Hub 只把它登记为跨端引擎/HarmonyOS 能力证据，不复制其代码或模板；任何分发或涉及动态交付的改造须法务审查并取得必要许可。"
+    },
+    {
+      "id": "risk-03",
+      "severity": "中–高（批量抓取风险）",
+      "projects": ["flutter-samples"],
+      "finding": "GitHub API 返回 NOASSERTION；根 LICENSE 含 BSD-3-Clause 风格 Chromium 条款之外还有字体许可、Apache-2.0 等混合内容。不同示例/素材的许可不尽相同。",
+      "action": "不把该库整体标为 BSD，也不批量复制示例源码、字体或插画；仅吸收设计模式，若使用任何文件逐目录确认许可并保留声明。"
+    },
+    {
+      "id": "risk-04",
+      "severity": "中（混合第三方声明）",
+      "projects": ["taro"],
+      "finding": "根 LICENSE 为 MIT，但附加声明列出 Stencil MIT、WeUI MIT、Apache-2.0 intersection-observer 等嵌入代码；GitHub API 识别为 NOASSERTION 并不等于无许可。",
+      "action": "只在能力矩阵引用 Taro；如复制整个仓库或相关源码目录，逐项保留第三方声明并履行 Apache-2.0 相应义务。"
+    },
+    {
+      "id": "risk-05",
+      "severity": "中（许可元数据不一致）",
+      "projects": ["cpf-flutter"],
+      "finding": "旧 Gitee openharmony-sig 仓库 API 标为 BSD-3-Clause-Clear 且默认分支/last push 陈旧；迁移后 CPF-Flutter 仓库 LICENSE 原文为标准 BSD-3-Clause 风格。继续引用旧仓可能许可标签与维护信息均失真。",
+      "action": "以迁移后的 CPF-Flutter/flutter_flutter 及其 LICENSE 为准，保留仓库迁移公告链接；不使用“Apache/MIT/Google 官方背书”等错误表述，接入前复核目标分支/产物的 LICENSE。"
+    },
+    {
+      "id": "risk-06",
+      "severity": "中–高（许可证未明）",
+      "projects": ["nutui"],
+      "finding": "主仓 jdf2e/nutui（Vue）为 MIT，但 React 兄弟仓 jdf2e/nutui-react 在 GitHub API 的 license 为 null，常见根 LICENSE 路径未检出。不能把一个仓库的 MIT 自动延伸至另一个仓库。",
+      "action": "NutUI 仅将主仓纳入调研/适配候选；React 版本在取得明确上游许可前不进入目录、不作为模板源、不复制其源码或样式。"
+    },
+    {
+      "id": "risk-07",
+      "severity": "中（付费/服务边界）",
+      "projects": ["tokens-studio", "expo"],
+      "finding": "Tokens Studio 插件仓库代码为 MIT，但官方文档标注部分功能为 pro，另有 Studio/云服务等独立产品；Expo 仓库 MIT 而部分依赖为 BSD 等，EAS 是托管服务。代码许可不等于整个商业服务、付费功能或全部依赖许可。",
+      "action": "只使用代码许可明确的部分与用户自有数据；在 BOM 标明服务/付费功能不随开源许可提供，接入 EAS/Pro 需另审服务条款；不嵌入未授权付费内容。"
+    },
+    {
+      "id": "risk-08",
+      "severity": "中（copyleft 合规）",
+      "projects": ["penpot"],
+      "finding": "Penpot 采用 MPL-2.0，按文件级 copyleft 对修改和分发 Covered Software 有源码提供等义务，不是 MIT/Apache；用户创建的令牌文件与 Penpot 源码许可不同。",
+      "action": "优先以文件导入导出或独立插件边界集成，不把 Penpot 源码粘入闭源 Hub 核心；如修改/自托管分发须履行 MPL 源码与声明义务，由法务确认。"
+    },
+    {
+      "id": "risk-09",
+      "severity": "中（归属与商标）",
+      "projects": ["style-dictionary", "material-web", "material-color-utilities", "material-theme-builder", "uni-app", "rnoh", "cpf-flutter"],
+      "finding": "Apache-2.0/BSD/MIT 均要求保留适用版权、许可与其他声明（Apache 还涉及 NOTICE、修改标注与专利终止条款）；所有许可均不自动授予 Google、Material、Tencent、Huawei、DCloud、Ionic 等商标、Logo、字体、图标、插画或背书权。",
+      "action": "建立第三方声明清单（名称、版本/提交、URL、许可、用途、是否修改），随可再分发包保留 LICENSE/NOTICE；模板只用原创图形、字体需另核授权、名称只作事实性指称。本报告是工程调研，不替代法务意见。"
+    },
+    {
+      "id": "risk-10",
+      "severity": "低–中（素材与输出归属）",
+      "projects": ["obytes-rn-starter", "expo-examples", "ionic-starters", "flutter"],
+      "finding": "starter/仓库的整体 MIT 通常覆盖代码，但示例品牌、Logo、插画、截图、第三方图标字体、SDK 或模板封面可能另有商标/版权/服务条款；Cupertino 仿 iOS 风格也不代表可使用 Apple 专有素材或获得 Apple 背书。",
+      "action": "Design Hub 模板只借鉴信息架构与模式，重新设计布局、文案、图形、图标与配色；不复制屏幕截图、starter 封面、字体文件和品牌标识，接入真实品牌图标时由用户提供授权或使用许可清晰的图标库并单独记录。"
+    }
+  ]
+}

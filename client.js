@@ -21,6 +21,7 @@ window.__ModuleLoader__.load({
     const NS = 'designHub'
     const PANEL_ID = 'design-hub'
     const CATALOG_URL = '/design-hub/catalog'
+    const MOBILE_URL = '/design-hub/mobile'
     const BRIDGE_URL = '/design-hub/bridge'
     const WORKBENCH_URL = '/design-hub/workbench'
     const WORKBENCH_ARTIFACT_URL = '/design-hub/workbench/artifact'
@@ -68,6 +69,31 @@ window.__ModuleLoader__.load({
       'tab.compare': '对比',
       'tab.workbench': '工作台',
       'tab.assets': '资产库',
+      'tab.mobile': '移动规范',
+      'mobile.title': '移动设计规范',
+      'mobile.subtitle': 'iOS、Android、HarmonyOS 的交互规则、设计引擎与带来源的分层令牌；模板为 Design Hub 原创流程规格。',
+      'mobile.loading': '加载移动规范中…',
+      'mobile.loadFailed': '移动规范加载失败',
+      'mobile.platforms': '平台',
+      'mobile.templates': '交互模板',
+      'mobile.tokens': '令牌包',
+      'mobile.rules': '交互规则',
+      'mobile.engines': '设计引擎',
+      'mobile.sources': '来源与许可',
+      'mobile.unconfirmed': '未确认项',
+      'mobile.reviewed': '复核日期',
+      'mobile.packVersion': '令牌包版本',
+      'mobile.coreCoverage': '12 语义槽',
+      'mobile.selectTemplate': '选择一个模板查看页面、状态与平台适配',
+      'mobile.templateFor': '当前平台适配',
+      'mobile.copyJson': '复制规范 JSON',
+      'mobile.copyToken': '令牌',
+      'mobile.copyValue': '值 / 暗色',
+      'mobile.copyStatus': '证据',
+      'mobile.copySource': '来源',
+      'mobile.evidenceOfficial': '官方来源',
+      'mobile.evidenceAdapter': 'Design Hub 适配',
+      'mobile.none': '无',
       'assets.title': '全局资产库',
       'assets.subtitle': '跨工作区的内容寻址资产；项目只保存引用，不复制大文件。',
       'assets.search': '搜索标题、描述、标签',
@@ -477,6 +503,31 @@ window.__ModuleLoader__.load({
       'tab.compare': 'Compare',
       'tab.workbench': 'Workbench',
       'tab.assets': 'Assets',
+      'tab.mobile': 'Mobile',
+      'mobile.title': 'Mobile design standards',
+      'mobile.subtitle': 'Interaction rules, design engines and sourced token packs for iOS, Android and HarmonyOS, plus original Design Hub flow templates.',
+      'mobile.loading': 'Loading mobile standards…',
+      'mobile.loadFailed': 'Failed to load mobile standards',
+      'mobile.platforms': 'Platforms',
+      'mobile.templates': 'Interaction templates',
+      'mobile.tokens': 'Token pack',
+      'mobile.rules': 'Interaction rules',
+      'mobile.engines': 'Design engines',
+      'mobile.sources': 'Sources & license',
+      'mobile.unconfirmed': 'Unconfirmed items',
+      'mobile.reviewed': 'Reviewed',
+      'mobile.packVersion': 'Pack version',
+      'mobile.coreCoverage': '12 core slots',
+      'mobile.selectTemplate': 'Pick a template to inspect screens, states and platform adaptation',
+      'mobile.templateFor': 'Adaptation for this platform',
+      'mobile.copyJson': 'Copy standards JSON',
+      'mobile.copyToken': 'Token',
+      'mobile.copyValue': 'Value / dark',
+      'mobile.copyStatus': 'Evidence',
+      'mobile.copySource': 'Source',
+      'mobile.evidenceOfficial': 'Official source',
+      'mobile.evidenceAdapter': 'Design Hub adapter',
+      'mobile.none': 'None',
       'assets.title': 'Global assets',
       'assets.subtitle': 'Content-addressed assets across workspaces; projects keep references, not copies.',
       'assets.search': 'Search title, description, tags',
@@ -5581,6 +5632,173 @@ window.__ModuleLoader__.load({
       ])
     }
 
+    function MobileView(props) {
+      const t = props.t
+      const [state, setState] = useState({ status: 'loading', data: null, error: '' })
+      const [platformId, setPlatformId] = useState('')
+      const [profile, setProfile] = useState({ status: 'idle', data: null, error: '' })
+      const [templateId, setTemplateId] = useState('')
+      const [template, setTemplate] = useState({ status: 'idle', data: null, error: '' })
+      const [nonce, setNonce] = useState(0)
+
+      useEffect(function () {
+        let active = true
+        setState({ status: 'loading', data: null, error: '' })
+        fetch(MOBILE_URL, { headers: { accept: 'application/json' } })
+          .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body } }) })
+          .then(function (result) {
+            if (!active) return
+            if (result.ok && result.body && result.body.ok === true) setState({ status: 'ready', data: result.body, error: '' })
+            else setState({ status: 'error', data: null, error: String(result.body && result.body.error ? result.body.error : 'HTTP') })
+          })
+          .catch(function (error) { if (active) setState({ status: 'error', data: null, error: String(error && error.message ? error.message : error) }) })
+        return function () { active = false }
+      }, [nonce])
+
+      const platforms = state.data === null ? [] : arrayOf(state.data.platforms)
+      const templates = state.data === null ? [] : arrayOf(state.data.templates)
+      const activeId = platformId !== '' ? platformId : (platforms.length > 0 ? platforms[0].id : '')
+
+      useEffect(function () {
+        if (activeId === '') return undefined
+        let active = true
+        setProfile({ status: 'loading', data: null, error: '' })
+        fetch(MOBILE_URL + '?platformId=' + encodeURIComponent(activeId), { headers: { accept: 'application/json' } })
+          .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body } }) })
+          .then(function (result) {
+            if (!active) return
+            if (result.ok && result.body && result.body.ok === true) setProfile({ status: 'ready', data: result.body.profile, error: '' })
+            else setProfile({ status: 'error', data: null, error: String(result.body && result.body.error ? result.body.error : 'HTTP') })
+          })
+          .catch(function (error) { if (active) setProfile({ status: 'error', data: null, error: String(error && error.message ? error.message : error) }) })
+        return function () { active = false }
+      }, [activeId, nonce])
+
+      useEffect(function () {
+        if (activeId === '' || templateId === '') {
+          setTemplate({ status: 'idle', data: null, error: '' })
+          return undefined
+        }
+        let active = true
+        setTemplate({ status: 'loading', data: null, error: '' })
+        const params = new URLSearchParams({ platformId: activeId, templateId: templateId })
+        fetch(MOBILE_URL + '?' + params.toString(), { headers: { accept: 'application/json' } })
+          .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body } }) })
+          .then(function (result) {
+            if (!active) return
+            if (result.ok && result.body && result.body.ok === true) setTemplate({ status: 'ready', data: result.body, error: '' })
+            else setTemplate({ status: 'error', data: null, error: String(result.body && result.body.error ? result.body.error : 'HTTP') })
+          })
+          .catch(function (error) { if (active) setTemplate({ status: 'error', data: null, error: String(error && error.message ? error.message : error) }) })
+        return function () { active = false }
+      }, [activeId, templateId, nonce])
+
+      function copyJson() {
+        const text = JSON.stringify(profile.data === null ? state.data : profile.data, null, 2)
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(function () { if (typeof props.onNotify === 'function') props.onNotify('ok', t('toast.copyOk')) }, function () { if (typeof props.onNotify === 'function') props.onNotify('warn', t('toast.copyFail')) })
+          }
+        } catch (error) { /* clipboard may be unavailable */ }
+      }
+
+      if (state.status === 'loading') {
+        return h('div', { className: 'dsh-dh-emptybox' }, [
+          h('div', { key: 's', className: 'dsh-dh-spinner' }),
+          h('p', { key: 't', className: 'dsh-dh-sub' }, t('mobile.loading')),
+        ])
+      }
+      if (state.status === 'error') {
+        return h('div', { className: 'dsh-dh-view' }, [
+          h(SectionTitle, { key: 'title', title: t('mobile.title'), hint: t('mobile.subtitle') }),
+          h('div', { key: 'err', className: 'dsh-dh-emptybox' }, [
+            h('h2', { key: 't', className: 'dsh-dh-h2' }, t('mobile.loadFailed')),
+            h('p', { key: 'm', className: 'dsh-dh-muted' }, state.error),
+            h(Button, { key: 'r', kind: 'primary', icon: 'refresh', onClick: function () { setNonce(nonce + 1) } }, t('common.retry')),
+          ]),
+        ])
+      }
+
+      const p = profile.data
+      const tokens = p === null ? [] : arrayOf(p.tokens)
+      const rules = p === null ? [] : arrayOf(p.interactions)
+      const engines = p === null ? [] : arrayOf(p.engineDetails)
+      const sources = p === null ? [] : arrayOf(p.sources)
+      const unconfirmed = p === null ? [] : arrayOf(p.unconfirmed)
+      const tpl = template.data === null || template.data === undefined ? null : template.data.template
+      const adaptation = template.data === null || template.data === undefined ? null : template.data.platformAdaptation
+
+      return h('div', { className: 'dsh-dh-view dsh-dh-mobileview' }, [
+        h('div', { key: 'head', className: 'dsh-dh-toolbar' }, [
+          h(SectionTitle, { key: 'title', title: t('mobile.title'), hint: t('mobile.subtitle') }),
+          h(Button, { key: 'copy', size: 'sm', icon: 'copy', onClick: copyJson }, t('mobile.copyJson')),
+        ]),
+        h('div', { key: 'platforms', className: 'dsh-dh-mobileplatforms' }, platforms.map(function (item) {
+          return h(Button, { key: item.id, size: 'sm', kind: activeId === item.id ? 'primary' : 'ghost', pressed: activeId === item.id, onClick: function () { setPlatformId(item.id); setTemplateId('') } }, item.shortName || item.name)
+        })),
+        state.data === null ? null : h('div', { key: 'packmeta', className: 'dsh-dh-mobilenote' }, t('mobile.packVersion') + ' · ' + state.data.packVersion),
+        profile.status === 'loading' ? h('div', { key: 'ploading', className: 'dsh-dh-empty' }, t('mobile.loading')) : null,
+        profile.status === 'error' ? h('div', { key: 'perror', className: 'dsh-dh-empty' }, t('mobile.loadFailed') + ' · ' + profile.error) : null,
+        p === null ? null : h('div', { key: 'profile', className: 'dsh-dh-mobilegrid' }, [
+          h('div', { key: 'overview', className: 'dsh-dh-sysmeta' }, [
+            h('strong', { key: 'n' }, p.name),
+            h('span', { key: 'o' }, p.overview),
+            h('span', { key: 'v' }, p.vendor + ' · ' + p.version + ' · ' + t('mobile.reviewed') + ' ' + p.reviewedAt),
+            h('span', { key: 'c' }, t('mobile.coreCoverage') + ' · ' + p.coreConfidence + ' · ' + p.coreNote),
+            h('span', { key: 'l' }, p.license),
+          ]),
+          h('div', { key: 'engines', className: 'dsh-dh-sysmeta' }, [
+            h('strong', { key: 'h' }, t('mobile.engines')),
+            ...engines.map(function (engine) { return h('span', { key: engine.id }, engine.name + ' · ' + engine.license + ' — ' + engine.summary) }),
+          ]),
+        ]),
+        p === null ? null : h('div', { key: 'tokens-h', className: 'dsh-dh-sectiontitle' }, [h('span', { key: 't' }, t('mobile.tokens') + ' · ' + tokens.length)]),
+        p === null ? null : h('div', { key: 'tokens', className: 'dsh-dh-tablewrap' }, [
+          h('table', { key: 'table', className: 'dsh-dh-table' }, [
+            h('thead', { key: 'thead' }, h('tr', { key: 'r' }, [t('mobile.copyToken'), t('mobile.copyValue'), t('mobile.copyStatus'), t('mobile.copySource')].map(function (label) { return h('th', { key: label }, label) }))),
+            h('tbody', { key: 'tbody' }, tokens.map(function (token) {
+              return h('tr', { key: token.id }, [
+                h('td', { key: 't' }, [h('code', { key: 'id' }, token.id), h('div', { key: 'l', className: 'dsh-dh-mobilenote' }, token.label || '')]),
+                h('td', { key: 'v' }, [h('code', { key: 'val' }, String(token.value)), token.darkValue === undefined || token.darkValue === null ? null : h('div', { key: 'dark', className: 'dsh-dh-mobilenote' }, 'dark · ' + String(token.darkValue))]),
+                h('td', { key: 's' }, token.status === 'adapter' ? t('mobile.evidenceAdapter') : t('mobile.evidenceOfficial')),
+                h('td', { key: 's2' }, arrayOf(token.sourceIds).join(', ') + (token.note === undefined ? '' : ' · ' + token.note)),
+              ])
+            })),
+          ]),
+        ]),
+        p === null ? null : h('div', { key: 'rules', className: 'dsh-dh-sysmeta' }, [
+          h('strong', { key: 'h' }, t('mobile.rules')),
+          ...rules.map(function (rule) { return h('span', { key: rule.id }, rule.title + ' — ' + rule.rule + (rule.value ? '（' + rule.value + '）' : '')) }),
+        ]),
+        p === null ? null : h('div', { key: 'sources', className: 'dsh-dh-sysmeta' }, [
+          h('strong', { key: 'h' }, t('mobile.sources')),
+          ...sources.map(function (source) { return h('a', { key: source.id, href: source.url, target: '_blank', rel: 'noreferrer', style: { color: C.brand, fontSize: 11.5 } }, source.title + ' · ' + source.type + ' · ' + source.accessedAt) }),
+          ...(unconfirmed.length === 0 ? [] : [h('strong', { key: 'uh' }, t('mobile.unconfirmed')), ...unconfirmed.map(function (item, index) { return h('span', { key: 'u' + index }, item.topic + ' — ' + item.note) })]),
+        ]),
+        h('div', { key: 'templates-h', className: 'dsh-dh-sectiontitle' }, [h('span', { key: 't' }, t('mobile.templates')), h('span', { key: 'h', className: 'dsh-dh-sectionhint' }, t('mobile.selectTemplate'))]),
+        h('div', { key: 'templates', className: 'dsh-dh-mobileplatforms' }, templates.map(function (item) {
+          return h(Button, { key: item.id, size: 'xs', kind: templateId === item.id ? 'primary' : 'ghost', pressed: templateId === item.id, onClick: function () { setTemplateId(item.id) }, title: item.summary }, item.name)
+        })),
+        templateId === '' ? null : template.status === 'loading' ? h('div', { key: 'tload', className: 'dsh-dh-empty' }, t('mobile.loading')) : template.status === 'error' ? h('div', { key: 'terr', className: 'dsh-dh-empty' }, template.error) : tpl === null ? null : h('div', { key: 'tpl', className: 'dsh-dh-sysmeta' }, [
+          h('strong', { key: 'n' }, tpl.name),
+          h('span', { key: 's' }, tpl.summary),
+          ...tpl.screens.map(function (screen) {
+            return h('div', { key: screen.id }, [
+              h('strong', { key: 'sn', style: { fontSize: 11.5 } }, screen.name),
+              h('div', { key: 'sg', className: 'dsh-dh-mobilenote' }, screen.goal),
+              ...screen.sections.map(function (section) { return h('div', { key: section.name, className: 'dsh-dh-mobilenote' }, section.name + '：' + section.components.join(' / ') + ' · ' + section.states.join(', ')) }),
+            ])
+          }),
+          h('span', { key: 'a11y' }, 'A11y · ' + tpl.a11y.join(' / ')),
+          adaptation === null || adaptation === undefined ? null : h('div', { key: 'adapt' }, [
+            h('strong', { key: 'ah' }, t('mobile.templateFor') + ' · ' + adaptation.platformId),
+            h('div', { key: 'an', className: 'dsh-dh-mobilenote' }, adaptation.note),
+            ...arrayOf(adaptation.resolvedTokens).map(function (token) { return h('div', { key: token.id, className: 'dsh-dh-mobilenote' }, token.id + ' = ' + (token.value === null ? t('mobile.none') : String(token.value)) + ' · ' + token.status) }),
+          ]),
+        ]),
+      ])
+    }
+
     function Panel(props) {
       const t = props.t
       const [tick, setTick] = useState(0)
@@ -5920,6 +6138,7 @@ window.__ModuleLoader__.load({
         { id: 'systems', label: t('tab.systems'), count: systems.length },
         { id: 'engines', label: t('tab.engines'), count: engines.length },
         { id: 'bridge', label: t('tab.bridge') },
+        { id: 'mobile', label: t('tab.mobile') },
         { id: 'workbench', label: t('tab.workbench'), count: workbench.data === null ? undefined : arrayOf(workbench.data.artifacts).length },
         { id: 'assets', label: t('tab.assets') },
         { id: 'prototype', label: t('tab.prototype') },
@@ -5967,6 +6186,8 @@ window.__ModuleLoader__.load({
           notify: notify,
           initialSystemId: systems.some(function (entry) { return entry.id === bridgeSeed }) ? bridgeSeed : (systems[0] === undefined ? '' : systems[0].id),
         })
+      } else if (tab === 'mobile') {
+        body = h(MobileView, { key: 'mobile', t: t, onNotify: notify })
       } else if (tab === 'engineering') {
         const engineeringProject = workbenchProject !== '' ? workbenchProject : (workbench.data !== null && typeof workbench.data.project === 'string' ? workbench.data.project : '')
         body = h(EngineeringView, {
@@ -6186,6 +6407,10 @@ window.__ModuleLoader__.load({
       '.dsh-dh-tab:focus-visible,.dsh-dh-segbtn:focus-visible,.dsh-dh-filetab:focus-visible,.dsh-dh-chipbtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
       '.dsh-dh-empty{padding:26px 16px;text-align:center;font-size:12px;color:var(--dsw-alias-label-secondary);border:1px dashed var(--dsw-alias-border-l1);border-radius:12px}',
       '.dsh-dh-emptybox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:54px 20px;border:1px dashed var(--dsw-alias-border-l1);border-radius:14px;text-align:center}',
+      '.dsh-dh-mobileplatforms{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+      '.dsh-dh-mobilegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}',
+      '.dsh-dh-mobilenote{font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary);white-space:pre-wrap}',
+      '.dsh-dh-mobileview code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}',
       '.dsh-dh-emptyicon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary)}',
       '.dsh-dh-h2{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}',
       '.dsh-dh-muted{color:var(--dsw-alias-label-secondary);font-size:11.5px}',
@@ -6727,8 +6952,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale'],
       apply: apply,
-      __internals: { Panel: Panel, SystemsView: SystemsView, DetailView: DetailView, EnginesView: EnginesView, BridgeView: BridgeView, CompareView: CompareView, WorkbenchView: WorkbenchView, PrototypeView: PrototypeView },
+      __internals: { Panel: Panel, SystemsView: SystemsView, DetailView: DetailView, EnginesView: EnginesView, BridgeView: BridgeView, CompareView: CompareView, WorkbenchView: WorkbenchView, PrototypeView: PrototypeView, MobileView: MobileView },
     }
   },
 })
-

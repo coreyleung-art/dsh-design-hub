@@ -1,0 +1,35 @@
+# Design Mobile
+
+移动端设计规范与令牌模块：把 iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的交互规则、设计引擎与分层令牌接入 Design Hub 的同一套工作流。
+
+## 何时使用
+
+- 要做 iOS、Android、HarmonyOS 原生或跨端移动界面，需要平台手势、触控区、导航、权限、字体与无障碍规则；
+- 需要三端令牌、平台差异对比，或希望把移动令牌包导出为 Swift / Android XML / ArkTS / CSS / DTCG；
+- 需要从原创移动模板（引导、登录、首页导航、列表详情、设置、底部弹层、结算、反馈态）开始写 PageSpec。
+
+## 流程
+
+1. 先 `design_context({ action: 'get' })` 继承项目品牌、系统与例外。
+2. 发现能力：`design_mobile({ action: 'list' })`；读取平台规范：`design_mobile({ action: 'profile', platformId: 'ios' | 'android' | 'harmonyos' })`。
+3. 令牌：
+   - 需要完整平台包：`design_mobile({ action: 'tokens', platformId, brand? })`。返回 `tokens` / `dark`（12 语义槽，可直接交给 `design_export`）以及 `mobileTokens`（完整 DTCG 分层令牌包）与 `flat`。品牌色只覆盖浅色 `color.brand`，暗色保留平台基线并需复核对比度。
+   - 只要 12 语义槽的现有导出：把返回的 `{ ...tokens, dark }` 交给 `design_export({ tokens, prefix, targets: ['css','json','swift','android'] })`。
+   - 需要可落地文件：`design_mobile({ action: 'export', platformId, targets: ['json','css','swift','android','harmony'], prefix })`。
+4. 模板：`design_mobile({ action: 'templates' })` 看目录；`design_mobile({ action: 'template', platformId, templateId })` 获取页面、区块、组件、状态、令牌解析与平台适配说明。模板是原创流程规格，不包含专有截图、图标或字体文件。
+5. 对比：`design_mobile({ action: 'compare', platformIds: ['ios','android','harmonyos'] })` 用于发现平台差异，**不是**把同一套圆角、字号或触控尺寸硬套三端。
+6. 把移动规范接入原有流程：`design_catalog` 中 `ios` / `material3` / `harmonyos` 系统记录可参与 `design_plan({ platformId, ... })` 选型；实现后用 `design_validate` 与 `design_gate` 验收并留存证据。
+
+## 证据与边界
+
+- 令牌的 `status` 区分 `official` / `official-source`（可追溯到官方来源）与 `adapter`（官方没有单一固定令牌时，Design Hub 为 12 语义槽互通提供的可替换基线）。**不要把 adapter 值称为平台强制规定。**
+- 安全区、运行时边距等以平台 API 的运行时值为准；数据中的 `layout.*` 规则与未确认项（`unconfirmed`）不得写成固定设备常量。
+- 官方文档与品牌资源受各自许可约束；本插件只整合可引用的事实、映射与原创模板，不再分发 Apple、Google、华为的专有字体、图标、截图或 UI Kit 文件。
+- 颜色、字体、圆角等生成结果是基线，落地前需替换品牌值并用真实设备/模拟器检查深浅色、大字号、无障碍与平台版本。
+
+## 工具
+
+- `design_mobile`：`list` / `profile` / `tokens` / `templates` / `template` / `compare` / `export`。
+- `design_export`：消费 `design_mobile` 返回的 12 语义槽令牌。
+- `design_plan` / `design_catalog`：平台化选型与计划。
+- `design_prototype` / `design_evidence` / `design_gate`：原型、证据与验收。

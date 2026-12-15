@@ -1,0 +1,73 @@
+# 版本、发布与本地同步维护手册
+
+本手册约束 Design Hub 后续每次升级：代码、线上仓库、本地安装与升级日志必须一起收口。
+
+## 1. 当前仓库与本地安装关系
+
+- 工作副本：`D:\C盘备份\_gitee_scan\gh_dsh-design-hub`（profile 通过 `link:` 直接引用这个目录）。
+- 主远端 `origin`：`https://github.com/coreyleung-art/dsh-design-hub`。
+- Gitee 镜像 `gitee`：`https://gitee.com/coreyleung/dsh-design-hub`（2026-12-15 经授权创建为私有镜像，`main` 随发布同步）。
+- 本机 profile：`C:\Users\Administrator\.dsh\profiles\desktop`；其 `node_modules\dsh-design-hub` 指向上述工作副本。因此版本文件更新后，**本地包文件立即是新版**，但 DSH 已加载的 Host 模块需要重载/重启后才能暴露新工具。
+- 稳定 CLI：`~\.dsh\design-hub\design-hub.cmd`；Host 端点写入 `~\.dsh\design-hub\cli-endpoint.json`。
+
+未经维护者明确决定，不要改写 Git 历史、强制推送或删除历史版本；优先追加提交或回滚提交。
+
+## 2. 一次升级的标准流程
+
+1. **同步并检查工作区**：`git status`、`git fetch origin`（含 Gitee 时也检查其 `main`）。若远端已前进，先合并而不是覆盖。
+2. **实现升级**：数据更新优先改 `lib/mobile-data.js`、`lib/mobile-templates.js` 与相关来源说明；不要直接搬运专有字体、图标、截图、Figma Kit 或 SDK。官方值/适配值必须继续区分 `official` / `official-source` / `adapter`，并更新 `reviewedAt`。
+3. **测试**：`node scripts/verify.mjs`。默认运行全部确定性测试，并显式跳过依赖真实浏览器的视觉证据测试；可用 `node scripts/verify.mjs --browser` 在具备可用 Chrome/Edge 的环境强制启用。视频帧测试在 ffmpeg 或测试素材缺失时自动跳过。
+4. **准备版本**：把本版本 Markdown 变更说明写入临时文件，然后：
+
+   ```powershell
+   node scripts/release.mjs prepare 2.32.0 --notes-file .\release-notes.md
+   ```
+
+   该命令只更新 `package.json`、`index.js` 的 `CLI_VERSION`、`lib/plugin-registry.js` 的 design-hub 版本与 `CHANGELOG.md`，不会自动提交。
+5. **检查并合并到 main**：审阅 `git diff`，确保 `verify` 通过，把发布提交合并到 `main`（可在功能分支提交后 `git switch main; git merge --ff-only <branch>`）。
+6. **发布与同步**：在 `main` 上执行：
+
+   ```powershell
+   node scripts/release.mjs publish
+   ```
+
+   它会依次：运行 `verify` → 提交未提交的发布改动 → 推送 `origin main` → 若存在 `gitee` remote 则推送 `gitee main` → 检查本地 profile 安装版本与当前运行 Host → 写入本地升级日志。
+7. **让运行态生效**：如果日志显示 `runtimeReloadRequired: true` 或 Host 版本仍是旧版，请在 DSH 中重载插件/重启桌面应用（不要在工作进程中热改模块）。重载后运行：
+
+   ```powershell
+   & "$env:USERPROFILE\.dsh\design-hub\design-hub.cmd" entry
+   & "$env:USERPROFILE\.dsh\design-hub\design-hub.cmd" mobile action=list
+   node scripts/release.mjs status
+   ```
+
+   确认 Host 工具数含 `design_mobile`、CLI 显示新版本，再关闭本轮升级。
+8. **失败处理**：若 push 失败，提交仍留在本地；`publish` 返回非零并写 `publish-push-failed` 日志。恢复网络/凭据后重新运行 `publish`（幂等：无新改动时不会重复提交，会重试推送）。若 verify 失败，不会提交或推送。
+
+> 当前 `release:publish` 只在 `main` 分支运行。可用 `node scripts/release.mjs status` 随时查看版本、分支、远端是否脱敏、本地安装版本与运行 Host 状态。
+
+## 3. 版本与日志位置
+
+| 内容 | 位置 |
+|---|---|
+| 版本号（三处同步） | `package.json`、`index.js` 的 `CLI_VERSION`、`lib/plugin-registry.js` 的 design-hub 条目 |
+| 版本变更日志（仓库内） | `CHANGELOG.md` |
+| 本地升级审计（每次 publish 追加一行 JSON） | `~\.dsh\design-hub\upgrade-log.jsonl` |
+| 测试与结构核验 | `node scripts/verify.mjs`（可加 `--json`） |
+| 本地 profile 解析检查 | `node scripts/release.mjs status` |
+| 移动规范与来源 | `docs/mobile-design-research.md`、`docs/mobile-research/`、`lib/mobile-data.js` |
+
+`upgrade-log.jsonl` 记录时间、事件、版本、提交、各远端推送结果、测试结果、本地安装版本与运行 Host 版本；不记录任何访问令牌或带凭据的 URL。`CHANGELOG.md` 随发布提交进入两个远端。
+
+## 4. 凭据、远端与 npm
+
+- Gitee 推送时才从环境变量 `GITEE_TOKEN` 或 Connector Hub 凭据库读取令牌，只在子进程参数内存中用于 Basic Auth，不写入 Git remote、配置、仓库或日志。`GITEE_USERNAME` 可覆盖账号，默认从远端 URL 解析。
+- 不要把令牌写进 remote URL、README、测试夹具或提交信息。`verify` 会对常见凭据形态做基础筛查，但上线前仍应使用平台密钥扫描。
+- 当前 npm 包名为 `dsh-design-hub`，审计时 `npm view dsh-design-hub` 返回 404，GitHub workflow 只在推送 `v*` 标签时尝试发布。**普通升级只推 `main`，不要随手打标签**；待 npm 可信发布配置和包名可用后，再单独走发布工单。
+- Gitee 镜像为私有；GitHub 为公开源仓库。如果未来调整可见性或创建组织仓库，应同步更新本节与 remote 配置。
+
+## 5. 回滚与数据更新
+
+- **回滚发布**：`git revert <commit>` 后重新走 `verify → publish`，不要 `reset --hard` 强推。
+- **更新移动规范快照**：先在 `docs/mobile-research/` 更新对应报告/JSON 与访问日期，再更新整理脚本或 `lib/mobile-data.js`，运行 `node tests/mobile.test.mjs` 与 `node scripts/verify.mjs`。来源缺失、`sourceIds` 断链或模板令牌无法解析都会导致数据校验失败。
+- **零依赖原则**：当前移动模块不需要新增运行时 npm 依赖；Style Dictionary、Material Color Utilities 等只作为后续可选编译后端，不应为了“看起来齐全”把整套第三方源码拷进仓库。
+- **验收证据**：涉及界面改动的升级，除自动化测试外应在 DSH Web 面板的「移动规范」页做一次人工检查（三端切换、令牌状态标识、模板详情）。若浏览器证据测试因环境不可用而跳过，应在发布说明中如实写明，不把跳过当作通过。

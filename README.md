@@ -4,8 +4,8 @@
 
 Design Hub 把三件事放进同一个 DSH 插件：
 
-1. **设计知识**：19 个设计系统 × 13 个设计引擎，12 个语义槽位，8 个页面配方，可执行验收标准；
-2. **设计能力**：9 个全局技能（新增 `design-hub-cli`，原有 `design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video`）与 19 个全局工具，任何 Agent 都能按需加载；
+1. **设计知识**：21 个设计系统 × 22 个设计引擎，12 个语义槽位，8 个页面配方，3 个移动平台令牌包（iOS / Android / HarmonyOS）与 8 个原创移动交互模板，可执行验收标准；
+2. **设计能力**：10 个全局技能（`design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video` / `design-hub-cli` / `design-mobile`）与 20 个全局工具，任何 Agent 都能按需加载；
 3. **设计过程**：项目记忆、Artifact / Run 索引、批注、缩略图、方案画布、平面/印前预检、3D 资产审阅/转台/交互查看/Blender PBR、视频交付预检、官方右侧栏预览、验收与交付卡。
 
 它不替代 Figma、ComfyUI 或组件库，而是把**选型 → 令牌 → 页面规格 → 生成/实现 → 文稿归集 → 评审 → 验收**串成一条可复用的流程。
@@ -15,9 +15,9 @@ Design Hub 把三件事放进同一个 DSH 插件：
 
 **Design Hub 是 DSH 的设计能力层与项目设计工作台：让任意智能体按同一套设计系统、令牌与验收标准完成选型、生成、归集、评审和交付。**
 
-- 对智能体：8 个全局技能 + 14 个工具，按需加载，不靠记忆编造设计系统、令牌、印刷参数、3D 预算或视频交付规则；
+- 对智能体：10 个全局技能 + 20 个工具，按需加载，不靠记忆编造设计系统、令牌、移动平台规范、印刷参数、3D 预算或视频交付规则；
 - 对项目：品牌、系统、例外、Artifact、Run、批注与评审结论可跨会话延续；
-- 对前端：12 个语义槽位 → 5 种契约格式，附源令牌映射与可执行验收；
+- 对前端：12 个语义槽位 → 5 种契约格式，另有移动端完整分层令牌包 → DTCG / CSS / Swift / Android XML / HarmonyOS ArkTS 导出，附源令牌映射与可执行验收；
 - 对协作：复用官方 `present` / 右侧栏预览，不重复造预览器。
 
 ## 适合谁 / 不适合谁
@@ -46,7 +46,7 @@ Design Hub 把三件事放进同一个 DSH 插件：
 
 本插件把这些知识与过程收进一个面板、五个工作区：
 
-1. **设计系统**：19 个系统 × 13 个引擎，可按框架、许可、角色筛选，查看令牌模型、令牌层、令牌格式、组件规模与前端契合度。
+1. **设计系统**：21 个系统 × 22 个引擎，可按框架、许可、角色筛选，查看令牌模型、令牌层、令牌格式、组件规模与前端契合度。
 2. **设计引擎**：按角色查看输入 → 输出，区分设计工具、令牌管线、代码生成与文档协作。
 3. **桥接工作台**：把 12 个语义槽位（颜色 / 圆角 / 间距 / 字体 / 字号 / 阴影 / 动效）导出为
    - DTCG JSON（W3C 设计令牌格式）
@@ -76,13 +76,14 @@ plugin_manager(action: "install_bundle", target: "C:\\Users\\LENOVO\\Documents\\
 
 ## 给智能体：全局设计能力层
 
-安装后，插件在全局技能层注册八个技能，所有智能体都能看到并按需加载，无需修改每个 Agent 的提示词：
+安装后，插件在全局技能层注册十个技能，所有智能体都能看到并按需加载，无需修改每个 Agent 的提示词：
 
 | 技能 | 何时用 | 产出 |
 |---|---|---|
 | `design-master` | 从零设计/改造页面、组件、设计系统 | DesignDecision + PageSpec + ReviewReport |
 | `design-review` | 只评审现有页面/组件/截图/代码 | 带 ruleId/where/fix 的 ReviewReport |
 | `design-tokens` | 令牌、主题、品牌色、暗色、换肤、多端导出 | 12 槽位契约 + 迁移建议 |
+| `design-mobile` | iOS / Android / HarmonyOS 交互规范、设计引擎、移动令牌与模板 | 带来源/证据状态的移动规范、12 槽投影、多端文件与 8 个模板 |
 | `design-a11y` | 无障碍专项审计与修复 | WCAG 问题清单 + 修复顺序 |
 | `design-workbench` | 文稿归集、ComfyUI/外部引擎过程记录 | Artifact/Run 索引 + 谱系 |
 
@@ -130,6 +131,25 @@ plugin_manager(action: "install_bundle", target: "C:\\Users\\LENOVO\\Documents\\
 `design_export` 把令牌编译成 CSS 变量、SCSS、ESM、JSON、Swift、Android XML；纯函数、无外部构建依赖。
 `design_tokens` 与 `design_export` 都接受 DTCG、扁平键值、Tokens Studio 导出和 Figma Variables JSON；
 Figma 的 RGBA 颜色、Light/Dark modes、Tokens Studio 的 `global/dark` sets 与 `{alias}` 会被自动归一化。
+
+## 移动端规范、令牌与模板（v2.31）
+
+`design_mobile` 把 iOS（Apple HIG）、Android（Material 3 / Expressive）、HarmonyOS（HarmonyOS Design / ArkUI）的公开规范整理成可重复调用的模块；Web 面板新增「移动规范」页，`design_plan({ platformId })` 会优先选择对应平台并生成平台化 PageSpec。
+
+```js
+design_mobile({ action: 'list' })
+design_mobile({ action: 'profile', platformId: 'ios' })
+design_mobile({ action: 'tokens', platformId: 'android', brand: '#14532d' })
+design_mobile({ action: 'template', platformId: 'harmonyos', templateId: 'checkout' })
+design_mobile({ action: 'compare', platformIds: ['ios', 'android', 'harmonyos'] })
+design_mobile({ action: 'export', platformId: 'ios', targets: ['json','css','swift','android','harmony'] })
+```
+
+- **令牌包**：iOS 63 项、Android 115 项、HarmonyOS 63 项；每项带 `sourceIds` 与 `official` / `official-source` / `adapter` 证据状态，不把适配基线说成官方规范。`tokens/dark` 是可交给 `design_export` 的 12 语义槽投影，`mobileTokens` 是完整 DTCG 分层包。
+- **导出**：完整移动包可导出 DTCG JSON、CSS（预览 px）、Swift 常量、Android `values` / `values-night` XML、HarmonyOS ArkTS `DesignTokens.ets` 与 `color.json` 深浅色资源。
+- **模板库**：`onboarding` / `sign-in` / `home-tabs` / `list-detail` / `settings` / `bottom-sheet` / `checkout` / `feedback-states` 共 8 个原创流程规格；带页面/区块/状态、令牌解析、无障碍、三端适配与验收，不复制任何专有字体、图标、截图或 UI Kit 文件。
+- **调研与边界**：完整中文调研见 [移动端设计调研](docs/mobile-design-research.md)，逐项来源见 [docs/mobile-research](docs/mobile-research/)；重点未确认/冲突项（例如 HarmonyOS 页面背景色与现行浮层阴影、Android Figma Kit 许可、iOS 无统一动效时长）均显式记录。
+- **维护**：`node scripts/verify.mjs` 核验目录/数据/测试；`docs/MAINTENANCE.md` 与 `scripts/release.mjs` 约定版本、线上仓库、本地链接安装与 `~/.dsh/design-hub/upgrade-log.jsonl` 升级日志的闭环。
 
 ## 全局资产库（P0）
 
@@ -417,7 +437,7 @@ artifact | system | engine | run | token | component | note
 - 令牌 / 组件 / 页面之间的依赖
 - 手工备注节点
 
-「系统图谱」按钮会用当前 catalog 生成 19 个 system + 13 个 engine 节点，并按架构图布局连出兼容边。Agent 可用：
+「系统图谱」按钮会用当前 catalog 生成 21 个 system + 22 个 engine 节点，并按架构图布局连出兼容边。Agent 可用：
 
 ```js
 design_board({ action: 'buildCatalog' })
@@ -762,14 +782,20 @@ design-hub/
 ├─ tests/canvas.test.mjs # 36 项画布/布局/分组/图示/领域节点/语义边检查
 ├─ tests/client.test.mjs # 45 项工作台/画布/3D 查看器/视频装配检查
 ├─ tests/skills.test.mjs # 54 项全局技能/提示检查
+├─ tests/mobile.test.mjs # 135 项移动令牌/模板/导出/数据校验
 ├─ tests/evals.test.mjs  # 21 项基准评分检查
 ├─ tests/routes.mjs      # 41 项 HTTP 路由与同源检查
+├─ scripts/verify.mjs    # 一键核验版本/目录/数据/确定性测试
+├─ scripts/release.mjs   # 版本准备、双远端推送与本地升级日志
 └─ README.md
 ```
 
 ## 测试
 
 ```powershell
+node scripts/verify.mjs
+# 或运行单个文件，例如：
+node tests/mobile.test.mjs
 node tests/smoke.mjs
 node tests/validator.test.mjs
 node tests/plan.test.mjs
@@ -787,40 +813,41 @@ node tests/comfyui.test.mjs
 node tests/canvas.test.mjs
 node tests/client.test.mjs
 node tests/skills.test.mjs
+node tests/mobile.test.mjs
 node tests/evals.test.mjs
 node tests/routes.mjs
 ```
 
-覆盖：目录/桥接/14 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
+覆盖：目录/桥接/20 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
 6 个 brief 的计划与 100 分评分、令牌导入/缺口/暗色/非语义、Tokens Studio/Figma 适配、
-多端导出、项目记忆读写/reset、Artifact/Run 索引、批注、缩略图、平面/印前预检、3D 资产审阅/贴图/材质/转台、视频解析/预检、designHub service、画布/布局/分组/图示/领域节点/语义边/Inspector/Frame 编辑/PNG/HTML 导出、ComfyUI submit/status/collect、Blender 检测/脚本/状态、工作台前端装配/3D 查看器/视频播放、全局技能注册/路由/提示、路由与同源检查。
+多端导出、项目记忆读写/reset、Artifact/Run 索引、批注、缩略图、平面/印前预检、3D 资产审阅/贴图/材质/转台、视频解析/预检、designHub service、画布/布局/分组/图示/领域节点/语义边/Inspector/Frame 编辑/PNG/HTML 导出、ComfyUI submit/status/collect、Blender 检测/脚本/状态、工作台前端装配/3D 查看器/视频播放、移动三端规范/令牌/模板/导出、全局技能注册/路由/提示、路由与同源检查。
 
 ## 说明
 
 - 目录是**设计系统选型与令牌交接**入口；插件同时提供全局能力层、项目记忆、文稿/运行索引、批注与验收，不替代 Figma、ComfyUI 或各系统官方文档。
 - 映射表刻意保留「建议」属性：生成结果是带来源注释的基线，不是品牌最终值。
 - 验收器是确定性的：同一输入同一结果；它不能替代人眼对“美”的判断，但能守住可执行的底线。
-- `design-master` 等八个技能是全局 runtime skill；插件卸载或禁用时随之移除。
+- `design-master` 等十个技能是全局 runtime skill；插件卸载或禁用时随之移除。
 - HTTP 接口默认只读；`design_context` 写 `.design-hub/context.json`，`design_artifact`/`design_run`、批注与工作台状态接口写 `.design-hub/workbench/manifest.json`（0600，普通 JSON，可审阅）；`design_board`/画布接口写 `.design-hub/workbench/canvases/*.json`。
 - 官方右侧栏预览只在文件位于当前 Session 工作区且 `sidebarRight` 可用时启用；否则回退新标签。
 - 缩略图缓存依赖 Windows PowerShell + System.Drawing；非 Windows 或生成失败时回退原图。
 
 ## 下一步
 
-- 全局能力层已落地：8 个技能 + 全局提示 + 14 个工具；
+- 全局能力层已落地：10 个技能 + 全局提示 + 20 个工具；移动规范模块 v2.31 已接入设计目录、计划、令牌、模板、Web 面板与发布维护脚本；
 - Artifact/Run 索引、ComfyUI adapter、Client Gallery、批注、缩略图缓存、方案画布、官方右侧栏预览已落地；
 - 画布 P0/P1 已做 Artifact 节点、平移缩放、拖拽、自动布局、分组 Frame、Frame 手动编辑、多选/框选、PNG/HTML 导出；多用户协作、自由手绘、组件/Frame 编辑未做；
 - ComfyUI 的真实 workflow 节点校验、队列取消语义仍需在真实实例上验收；
 - 可选：设计模式预设（把 `design-master` + 工具 + 风格技能组合成一个会话模式），不阻塞全局复用；
-- 真实 Style Dictionary 构建管线；Figma REST 拉取（当前支持导出 JSON 导入）；
+- 可选接入真实 Style Dictionary 构建管线（当前 `design_mobile` 为零依赖内置导出）；Figma REST 拉取（当前支持导出 JSON 导入）；
 - 视觉回归与截图评审；更多行业配方与基准 brief。
 
 ## CLI 与技能包
 
-- `bin/design-hub.mjs`：19 个工具的本地 CLI，命令与 Agent 工具共用实现；
-- `skills/*.md`：9 个技能的便携副本，含 `design-hub-cli`；
+- `bin/design-hub.mjs`：20 个工具的本地 CLI，命令与 Agent 工具共用实现；
+- `skills/*.md`：10 个技能的便携副本，含 `design-hub-cli` 与 `design-mobile`；
 - Host 注册路由时写入 `~/.dsh/design-hub/cli-endpoint.json`，CLI 自动发现地址；
-- 详细用法见 `docs/design-hub-cli.md`。
+- 详细用法见 `skills/design-hub-cli.md` 与 `ENTRY.md`。
 
 ```bash
 design-hub tools
@@ -830,4 +857,4 @@ design-hub skill show design-hub-cli
 
 ## 统一入口
 
-任何会话先运行 `design-hub entry`，或阅读 `ENTRY.md`；它列出 19 个工具、9 个技能、CLI 端点与稳定启动器。
+任何会话先运行 `design-hub entry`，或阅读 `ENTRY.md`；它列出 20 个工具、10 个技能、CLI 端点与稳定启动器。

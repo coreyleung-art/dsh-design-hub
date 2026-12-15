@@ -1,10 +1,16 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.30.0",
+  "version": "2.31.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
     "design-hub": "./bin/design-hub.mjs"
+  },
+  "scripts": {
+    "test": "node scripts/verify.mjs",
+    "verify": "node scripts/verify.mjs",
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:publish": "node scripts/release.mjs publish"
   },
   "exports": {
     ".": "./index.js",
@@ -26,6 +32,9 @@
     "lib/recipes.js",
     "lib/plan.js",
     "lib/tokens.js",
+    "lib/mobile.js",
+    "lib/mobile-data.js",
+    "lib/mobile-templates.js",
     "lib/adapters.js",
     "lib/export.js",
     "lib/context.js",
@@ -58,6 +67,10 @@
     "tests/*.mjs",
     "locale/*.json",
     "icon.svg",
+    "CHANGELOG.md",
+    "docs/*.md",
+    "docs/mobile-research/*.md",
+    "scripts/*.mjs",
     "README.md"
   ],
   "dsh": {
@@ -81,7 +94,11 @@
     "design",
     "design-system",
     "tokens",
-    "ui"
+    "ui",
+    "mobile",
+    "ios",
+    "android",
+    "harmonyos"
   ],
   "repository": {
     "type": "git",
