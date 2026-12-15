@@ -1,4 +1,4 @@
-# 设计中枢 · Design Hub
+# 设计中心 · Design Hub
 
 > 给智能体的设计能力层，给项目的设计工作台。
 
@@ -70,7 +70,7 @@ Design Hub 把三件事放进同一个 DSH 插件：
 plugin_manager(action: "install_bundle", target: "C:\\Users\\YOUR_USERNAME\\Documents\\deepseek-harness\\default-workspace\\design-hub")
 ```
 
-安装后左侧栏出现「设计中枢」图标。若页面未出现，刷新一次 Web 页面；首次安装本地 bundle 若提示
+安装后左侧栏出现「设计中心」图标。若页面未出现，刷新一次 Web 页面；首次安装本地 bundle 若提示
 `restart-required`，刷新后仍未出现时再重启 DSH。
 卸载：`plugin_manager(action: "remove_bundle", target: "dsh-design-hub")`。
 

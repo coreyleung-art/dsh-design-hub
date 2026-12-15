@@ -2,6 +2,14 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.35.1] - 2026-12-15
+
+### Changed
+
+- 将插件中文显示名统一从「设计中枢」改为「**设计中心**」，避免与 DeepSeek Harness 的「中枢」模块在听觉和语音识别中混淆：侧栏导航标签、面板主标题、`locale/zh.json` 元数据标题、插件自注册表显示名、设计目录工具描述、CLI 技能描述、README / ENTRY / 验收与移动调研文档全部同步。
+- 英文界面与英文品牌文案保持 **Design Hub**；内部标识保持稳定不变：npm 包名 `dsh-design-hub`、插件 id `design-hub`、CLI 命令 `design-hub`、全部 `design_*` 工具名、路由 `/design-hub/*` 与技能 id 均未改动，不影响已有配置、调用与历史数据。
+- 新增 `tests/brand-name.test.mjs`（11 项检查）：锁定中文导航/面板/locale 标题为「设计中心」、英文品牌仍为 Design Hub、内部包名与注册表显示名、并阻止客户端/入口/技能/主要文档残留「设计中枢」。
+
 ## [2.35.0] - 2026-12-15
 
 ### Added

@@ -1,6 +1,6 @@
 # HarmonyOS / HarmonyOS NEXT 设计规范、设计引擎与设计资源调研报告
 
-> 项目：设计中枢移动端规范升级（Design Hub）　调研员：research-harmony  
+> 项目：设计中心移动端规范升级（Design Hub）　调研员：research-harmony  
 > 访问日期：2026-12-15（Asia/Shanghai）　生成时间：2026-12-15T19:36:18+08:00  
 > 机器可读交付：[harmony.json](./harmony.json)（合法 JSON；含 199 个令牌条目、38 个来源、7 个引擎/框架、34 条交互规则、8 个原创模板、14 项未确认/冲突项）。本报告与 JSON 配套，逐条原始名、原始值、单位、范围、证据、再分发判定以 JSON 为准。
 

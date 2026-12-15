@@ -166,7 +166,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.35.0'
+const CLI_VERSION = '2.35.1'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -267,7 +267,7 @@ function catalogDefinition() {
   return {
     name: 'design_catalog',
     description:
-      '检索设计中枢的设计系统与设计引擎目录。默认返回紧凑记录（id/名称/许可/框架/契合度/令牌格式/角色），' +
+      '检索设计中心的设计系统与设计引擎目录。默认返回紧凑记录（id/名称/许可/框架/契合度/令牌格式/角色），' +
       '适合先选型；传 id 或 view:"detail" 获取完整记录（令牌模型、层级、组件规模、映射置信度、仓库等）。' +
       '这是 design-master 工作流的第 2 步：先用它选出系统，再交给 design_bridge。',
     parameters: {

@@ -2,7 +2,7 @@
 
 - **平台**：Android / Material 3（Material You，含 Material 3 Expressive）
 - **调研日期**：2026-12-15（Asia/Shanghai；JSON `generatedAt` 为 UTC 时间戳）
-- **工作目录**：设计中枢移动规范升级的工作区（路径从略）
+- **工作目录**：设计中心移动规范升级的工作区（路径从略）
 - **配套机器可读文件**：`research/android.json`（已通过 `node` 的 `JSON.parse` / `require` 校验）
 - **数据规模**：110 个来源、275 个拟整合令牌（color 50、typography 122、motion 50、spacing 18、shape 10、elevation 6、state 8、layout 8、accessibility 3）、8 个原创模板、18 条交互规则、8 个引擎/工具条目、8 组许可说明、7 个未确认项。
 

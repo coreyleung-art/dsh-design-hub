@@ -51,9 +51,9 @@ window.__ModuleLoader__.load({
     const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace'
 
     const ZH = {
-      'nav.title': '设计中枢',
+      'nav.title': '设计中心',
       'panel.kicker': 'DESIGN HUB',
-      'panel.title': '设计中枢',
+      'panel.title': '设计中心',
       'panel.subtitle': '设计能力层 × 设计工作台：选型、令牌、页面规格、验收、文稿、画布与运行记录。',
       'panel.refresh': '刷新目录',
       'panel.refreshing': '刷新中…',

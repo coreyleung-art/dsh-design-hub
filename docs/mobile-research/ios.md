@@ -1,6 +1,6 @@
 # Apple iOS 设计规范与可复用设计资源调研报告
 
-> **项目**：设计中枢移动规范升级 · iOS 调研  
+> **项目**：设计中心移动规范升级 · iOS 调研  
 > **授权写入范围**：仅 `research/ios.md`、`research/ios.json`  
 > **调研/访问日期**：2026-12-15（Asia/Shanghai）  
 > **机器可读产物**：[research/ios.json](research/ios.json)（78 个令牌对象、34 条交互规则、10 个原创模板、52 条来源、17 条未确认登记）  

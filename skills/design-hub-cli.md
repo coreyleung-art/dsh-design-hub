@@ -1,7 +1,7 @@
 ---
 name: design-hub-cli
-description: "Design Hub CLI：在任意会话/终端里调用设计中枢的目录、选型、令牌、验收、文稿、原型、画布、资产与多域审阅；用 design-hub tools 发现命令，用 key=value 或 JSON 传参。"
-whenToUse: "当其他会话或脚本需要在不加载 design_* 工具的情况下调用设计中枢，或需要把设计能力接进 CI、批处理、外部 Agent 时使用；直接做当前会话的 UI 设计仍优先用 design-master 等工具。"
+description: "Design Hub CLI：在任意会话/终端里调用设计中心的目录、选型、令牌、验收、文稿、原型、画布、资产与多域审阅；用 design-hub tools 发现命令，用 key=value 或 JSON 传参。"
+whenToUse: "当其他会话或脚本需要在不加载 design_* 工具的情况下调用设计中心，或需要把设计能力接进 CI、批处理、外部 Agent 时使用；直接做当前会话的 UI 设计仍优先用 design-master 等工具。"
 ---
 
 # Design Hub CLI
