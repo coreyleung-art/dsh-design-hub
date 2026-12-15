@@ -62,6 +62,7 @@ check('overview all recipe ids', manifest.modules.recipes.every((item) => overvi
 check('overview category labels', ['输入与操作', '选择控件', '反馈与浮层', '结构与手势', '手势动作'].every((label) => overview.includes(label)))
 check('overview includes guardrails', overview.includes('## 护栏') && overview.includes('design_validate 有 error 不得交付') && overview.includes('design_gate'))
 check('overview next calls', overview.includes('section: "modules"') && overview.includes('category: "gesture"') && overview.includes('design-hub entry'))
+check('overview MCP commands', overview.includes('design-hub mcp --print-config') && overview.includes('design-hub-mcp --tools core') && overview.includes('9 个高频工具'))
 check('overview routes', overview.includes('## 按目标直接走') && overview.includes('移动规范 / 三端模板 / 部件库 / 手势模块') && overview.includes('平面 / 海报 / 印刷 / 印前预检') && overview.includes('3D 资产审阅 / 转台 / Blender 渲染') && overview.includes('视频 / 动效 / 字幕 / 关键帧审阅'))
 
 // Section filtering.
@@ -77,6 +78,7 @@ const workflowsText = renderEntry(buildDesignEntry({ section: 'workflows' }))
 check('workflows section', workflowsText.includes('从 brief 到可验收页面') && workflowsText.includes('移动规范 / 样板 / 部件与手势库') && workflowsText.includes('design_gate({ action: "qa"') && !workflowsText.includes('## 工具速查'))
 const commandsText = renderEntry(buildDesignEntry({ section: 'commands' }))
 check('commands section', commandsText.includes('design-hub entry --json') && commandsText.includes('design-hub mobile action=kit platformId=ios') && commandsText.includes('design_entry({ section: "modules" })'))
+check('commands section MCP', commandsText.includes('design-hub mcp --print-config --tools core') && commandsText.includes('design-hub-mcp --tools core'))
 const guardrailsText = renderEntry(buildDesignEntry({ section: 'guardrails' }))
 check('guardrails section', guardrailsText.includes('official / official-source 与 adapter') && guardrailsText.includes('移动样板/部件库是原创 HTML 演示起点') && !guardrailsText.includes('## 工具速查'))
 const allText = renderEntry(buildDesignEntry({ section: 'all' }))
@@ -122,14 +124,17 @@ check('mobile list existing fields intact', mobileList.platforms.length === 3 &&
 
 // Runtime prompt and skill copies carry the entry guidance.
 check('system prompt entry-first', DESIGN_PROMPT_SECTION.text.includes('design_entry({})') && DESIGN_PROMPT_SECTION.text.includes('design_entry({ goal') && DESIGN_PROMPT_SECTION.text.includes('25 个部件/手势模块'))
+check('system prompt mentions MCP', DESIGN_PROMPT_SECTION.text.includes('design-hub mcp --print-config') && DESIGN_PROMPT_SECTION.text.includes('design-hub-mcp') && DESIGN_PROMPT_SECTION.text.includes('docs/mcp.md'))
 const master = DESIGN_SKILLS.find((skill) => skill.name === 'design-master')
 const cliSkill = DESIGN_SKILLS.find((skill) => skill.name === 'design-hub-cli')
 check('design-master skill description mentions entry', master.description.includes('design_entry') && master.whenToUse.includes('设计中心'))
 check('design-master embedded entry section', master.content.includes('## 进入后第一步（AI native 入口）') && master.content.includes('design_entry({})') && master.content.includes('21 个') && master.content.includes('25 个部件/手势模块'))
 check('design-master portable entry section', PORTABLE_MASTER.includes('## 进入后第一步（AI native 入口）') && PORTABLE_MASTER.includes("`design_entry({ section: 'modules' })`") && PORTABLE_MASTER.includes('`design_mobile`：iOS/Android/HarmonyOS'))
+check('design-master MCP routing', master.content.includes('design-hub-mcp') && master.content.includes('design-hub mcp --print-config') && PORTABLE_MASTER.includes('design-hub-mcp') && PORTABLE_MASTER.includes('docs/mcp.md'))
 check('design-master embedded tool list updated', master.content.includes('`design_entry`：AI 入口与能力地图') && master.content.includes('`design_mobile`：iOS/Android/HarmonyOS') && master.content.includes('`design_registry`：'))
 check('cli skill entry updated', CLI_SKILL_CONTENT.includes('21 个工具') && CLI_SKILL_CONTENT.includes('design-hub entry 移动端手势组件') && CLI_SKILL_CONTENT.includes('design_entry') && !CLI_SKILL_CONTENT.includes('20 个工具'))
 check('portable cli skill matches entry', PORTABLE_CLI.includes('21 个工具') && PORTABLE_CLI.includes('design-hub entry --json') && PORTABLE_CLI.includes('design-hub call design_entry section=modules'))
+check('cli skill includes MCP adapter', CLI_SKILL_CONTENT.includes('## MCP 适配器（stdio，给其他 AI 客户端）') && CLI_SKILL_CONTENT.includes('design-hub mcp --print-config --tools core') && CLI_SKILL_CONTENT.includes('2025-11-25') && PORTABLE_CLI.includes('## MCP 适配器（stdio，给其他 AI 客户端）') && PORTABLE_CLI.includes('docs/mcp.md'))
 check('design-mobile skill mentions list', DESIGN_SKILLS.find((skill) => skill.name === 'design-mobile').content.includes("design_entry({ goal: '移动端 …' })") && DESIGN_SKILLS.find((skill) => skill.name === 'design-mobile').content.includes('25 个部件/手势模块'))
 
 console.log('design-hub AI entry: ' + String(checks) + ' checks passed')

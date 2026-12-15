@@ -1,0 +1,1774 @@
+{
+  "schemaVersion": 1,
+  "serverName": "design-hub",
+  "generatedBy": "scripts/build-mcp-manifest.mjs",
+  "toolCount": 21,
+  "tools": [
+    {
+      "name": "design_entry",
+      "description": "设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 21 个工具速查、10 个技能、当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + 21 个设计系统 / 22 个设计引擎、常用工作流、护栏与下钻调用。传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "description": "可选：自然语言目标，例如“给移动端做一个手势组件”“做一张 A4 海报”“审阅这个 GLB 模型”。按关键词返回最相关路线（最多 3 条）与工具/模块。"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "tools",
+              "modules",
+              "routes",
+              "workflows",
+              "commands",
+              "guardrails",
+              "all"
+            ],
+            "description": "可选：overview（默认，能力地图总览）| tools（21 个工具）| modules（全部模块/配方/系统清单）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_catalog",
+      "description": "检索设计中心的设计系统与设计引擎目录。默认返回紧凑记录（id/名称/许可/框架/契合度/令牌格式/角色），适合先选型；传 id 或 view:\"detail\" 获取完整记录（令牌模型、层级、组件规模、映射置信度、仓库等）。这是 design-master 工作流的第 2 步：先用它选出系统，再交给 design_bridge。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "精确查询一个系统/引擎 id，例如 antd / element-plus / figma；返回完整记录"
+          },
+          "query": {
+            "type": "string",
+            "description": "搜索名称、厂商、标签、简介（大小写不敏感）"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "system",
+              "engine"
+            ],
+            "description": "只看设计系统或只看设计引擎"
+          },
+          "framework": {
+            "type": "string",
+            "description": "按框架过滤，例如 react / vue / web-components / flutter"
+          },
+          "role": {
+            "type": "string",
+            "description": "按设计引擎角色过滤：design-tool / token-pipeline / codegen / docs / test"
+          },
+          "license": {
+            "type": "string",
+            "enum": [
+              "open",
+              "commercial"
+            ],
+            "description": "按许可类型过滤"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "detail"
+            ],
+            "description": "compact（默认，省上下文）或 detail（完整字段）"
+          },
+          "facets": {
+            "type": "boolean",
+            "description": "是否返回分面统计，默认 true"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "每类最多返回多少条，默认 20"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_bridge",
+      "description": "把某个设计系统的语义令牌桥接为前端可直接消费的契约。按 12 个语义槽位（颜色/圆角/间距/字体/字号/阴影/动效）输出指定格式的代码文件、槽位到源令牌的映射表，以及从设计工具到前端消费的交接步骤。格式可选 dtcg（W3C JSON）、css（CSS 变量）、tailwind（Tailwind v4 @theme）、style-dictionary（SD 配置）与 ts（类型契约）。生成结果是带映射注释的基线，不替代品牌实际值。先用 design_catalog 找到 systemId。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "systemId": {
+            "type": "string",
+            "description": "设计系统 id，例如 antd / shadcn / element-plus / tailwind"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "dtcg",
+              "css",
+              "tailwind",
+              "style-dictionary",
+              "ts"
+            ],
+            "description": "输出格式，默认 css"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "CSS 变量前缀，默认 ds（仅允许 a-z / 0-9 / -）"
+          },
+          "naming": {
+            "type": "string",
+            "enum": [
+              "kebab",
+              "camel"
+            ],
+            "description": "令牌键命名，默认 kebab"
+          },
+          "dark": {
+            "type": "boolean",
+            "description": "是否同时输出暗色覆盖，默认 true"
+          },
+          "includeFiles": {
+            "type": "boolean",
+            "description": "是否返回代码文件，默认 true；只要映射时传 false"
+          },
+          "includeMapping": {
+            "type": "boolean",
+            "description": "是否返回槽位映射表，默认 true；只要文件时传 false"
+          }
+        },
+        "required": [
+          "systemId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_validate",
+      "description": "按 Design Hub 可执行设计标准验收令牌/CSS/标记。检查：对比度（WCAG AA）、模板品牌色未替换、缺少语义槽位、暗色不完整、字号过小、间距脱离 4px 网格、硬编码颜色、缺少可见焦点、缺少 reduced-motion、图片 alt、按钮可访问名称、非交互元素点击。返回 verdict/score/findings（ruleId、severity、where、expected、actual、fix）与 manual 清单。design-master 工作流的硬门槛：有 error 不得交付。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "令牌对象：DTCG 或扁平键值；可含 dark / darkTokens 或 $extensions.design-hub.dark"
+          },
+          "css": {
+            "type": "string",
+            "description": "要检查的 CSS（可含设计令牌与组件样式）"
+          },
+          "markup": {
+            "type": "string",
+            "description": "要检查的 HTML/JSX 片段"
+          },
+          "listRules": {
+            "type": "boolean",
+            "description": "只列出当前标准规则与 manual 清单，不执行检查"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_plan",
+      "description": "把一句 UI 需求变成可执行设计计划：推断页面配方与平台/框架，选择设计系统并给出理由与被拒方案，列出令牌覆盖、页面分区、组件、状态、无障碍、响应式与验收项，并给出下一步工具调用。适用于 design-master 工作流的第 2–4 步；比直接写代码更能保证选型与结构一致。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "brief": {
+            "type": "string",
+            "description": "一句需求，包含产品、用户、平台或交付形态"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ],
+            "description": "平台；不传则从 brief 推断"
+          },
+          "platformId": {
+            "type": "string",
+            "description": "移动目标平台：ios / android / harmonyos；不传则按 brief 推断（如 iOS、安卓、鸿蒙）"
+          },
+          "framework": {
+            "type": "string",
+            "description": "react / vue / svelte / angular / web-components / flutter / swiftui / uikit / jetpack-compose / arkui / arkts / react-native"
+          },
+          "systemId": {
+            "type": "string",
+            "description": "强制使用某个设计系统；不传则按契合度评分选择"
+          },
+          "recipe": {
+            "type": "string",
+            "description": "强制页面配方，例如 dashboard / settings-form / data-table / marketing-hero / mobile-checkout / empty-state / auth / pricing"
+          },
+          "brand": {
+            "type": "string",
+            "description": "品牌色（#RRGGBB）或品牌名；色值会写入 token 覆盖"
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "必须遵守的约束，例如“必须沿用现有 Element Plus”“无品牌资产”"
+          },
+          "density": {
+            "type": "string",
+            "enum": [
+              "comfortable",
+              "compact"
+            ],
+            "description": "信息密度，默认 comfortable"
+          },
+          "darkMode": {
+            "type": "boolean",
+            "description": "是否需要暗色主题"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "令牌变量前缀，默认 app"
+          }
+        },
+        "required": [
+          "brief"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_recipe",
+      "description": "查看页面/组件配方：分区、组件、状态、令牌、无障碍、响应式与验收清单。不传 id 时列出全部 8 个配方（dashboard / settings-form / data-table / marketing-hero / mobile-checkout / empty-state / auth / pricing）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "配方 id；不传则返回清单"
+          },
+          "list": {
+            "type": "boolean",
+            "description": "true 时只返回清单"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_tokens",
+      "description": "导入已有令牌（DTCG / 扁平键值 / Tokens Studio / Figma Variables JSON）并与选定的设计系统对比：12 个语义槽位覆盖、暗色覆盖、非语义令牌、目标系统的源令牌映射、以及 design_validate 的验收摘要。用于改造已有项目而不是从零新建。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "systemId": {
+            "type": "string",
+            "description": "目标设计系统 id，例如 antd / element-plus / tailwind"
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "令牌文档：DTCG、扁平键值、Tokens Studio 或 Figma Variables JSON"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "dtcg",
+              "tokens-studio",
+              "figma",
+              "flat"
+            ],
+            "description": "输入格式，默认 auto 自动识别"
+          }
+        },
+        "required": [
+          "systemId",
+          "tokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_mobile",
+      "description": "移动端设计规范与令牌模块：iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的官方交互规则、设计引擎、带来源与证据状态的分层令牌包、8 个原创移动交互模板；可生成与现有 12 语义槽互通的令牌，导出 DTCG、CSS、Swift、Android XML 与 ArkTS 文件，生成全部 8 个流程的三端可交互 HTML 样板（scaffold），并提供整合 20 个组件与交互模块的移动部件库（components / component / kit）。所有官方事实与 Design Hub 适配值分开标注，不包含专有字体、图标或截图。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "profile",
+              "tokens",
+              "templates",
+              "template",
+              "compare",
+              "export",
+              "scaffold",
+              "components",
+              "component",
+              "kit"
+            ],
+            "description": "默认 list；list / profile / tokens / templates / template / compare / export / scaffold / components / component / kit"
+          },
+          "platformId": {
+            "type": "string",
+            "description": "移动平台：ios / android / harmonyos（别名如 material3、hmos 也可）"
+          },
+          "platformIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "compare 的对比平台；默认 ios,android,harmonyos"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "模板 id：onboarding / sign-in / home-tabs / list-detail / settings / bottom-sheet / checkout / feedback-states；scaffold 全部支持"
+          },
+          "componentId": {
+            "type": "string",
+            "description": "components / component 的部件 id，如 buttons / text-field / otp-input / alert-dialog / swipe-actions 等 20 个"
+          },
+          "category": {
+            "type": "string",
+            "description": "components 分类过滤：input / selection / feedback / structure"
+          },
+          "query": {
+            "type": "string",
+            "description": "components 关键词过滤（名称、标签、简介、交互）"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "导出变量/资源前缀，默认平台 id"
+          },
+          "brand": {
+            "type": "string",
+            "description": "可选品牌色 #RRGGBB，仅覆盖 color.brand 浅色值；暗色保留平台基线并需复核对比度"
+          },
+          "dark": {
+            "type": "boolean",
+            "description": "tokens 是否返回暗色核心槽，默认 true；export 始终输出可用暗色值"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "json",
+                "css",
+                "swift",
+                "android",
+                "harmony"
+              ]
+            },
+            "description": "export 目标：json / css / swift / android / harmony；默认 [\"json\"]"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_context",
+      "description": "读写项目设计记忆（工作区 .design-hub/context.json）：已选设计系统、品牌值、令牌前缀/暗色、决策记录、已接受的标准例外与评审结论。新会话先 get 继承，不要重新发明；交付时 append 决策与评审，让下一个智能体接得上。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "set",
+              "append",
+              "reset"
+            ],
+            "description": "默认 get"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "set 的补丁：project、systemId、brand{primary,font,logo}、tokens{source,prefix,dark}"
+          },
+          "entry": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "append 的条目：kind=decision|exception|review，以及 title/summary/systemId、rule/reason、score/verdict"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_export",
+      "description": "把已导入/生成的令牌编译成多端产物：CSS 变量、SCSS、JavaScript ESM、JSON、Swift、Android XML。纯函数、无外部构建依赖；输入支持 DTCG、扁平、Tokens Studio 与 Figma Variables JSON。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "DTCG、扁平键值、Tokens Studio 或 Figma Variables JSON"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "变量前缀，默认 ds"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "dtcg",
+              "tokens-studio",
+              "figma",
+              "flat"
+            ],
+            "description": "输入格式，默认 auto"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "css",
+                "scss",
+                "js",
+                "json",
+                "swift",
+                "android"
+              ]
+            },
+            "description": "输出目标，默认 [\"css\"]"
+          }
+        },
+        "required": [
+          "tokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_artifact",
+      "description": "设计文稿索引（Host-only）：把图片/HTML/视频/PDF/代码/令牌登记到 .design-hub/workbench/manifest.json，记录标题、类型、状态、标签、Run 与生成谱系（prompt/seed/model/workflow）。不复制、不渲染文件；预览继续用官方右侧栏或 present 交付卡。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "list",
+              "get",
+              "update",
+              "archive",
+              "annotate",
+              "removeAnnotation"
+            ],
+            "description": "默认 add"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "id": {
+            "type": "string",
+            "description": "get/update/archive 的 artifact id"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "html",
+              "pdf",
+              "code",
+              "tokens",
+              "doc",
+              "model",
+              "other"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "单个文件路径（相对 projectPath 或绝对）"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "多个文件路径"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "mime": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "source": {
+            "type": "string",
+            "description": "upload / run / figma / screenshot / url / present / other"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "lineage": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "prompt、negativePrompt、seed、model、workflow、workflowHash、engine、params"
+          },
+          "design": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "systemId、decisionId、pageSpecId、tokens"
+          },
+          "print": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "印前：formatId、widthMm、heightMm、bleedMm、safeMm、dpi、colorSpace、icc、pages、fontsEmbedded、images"
+          },
+          "model3d": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "3D：format、bytes、meshes、vertices、triangles、materials、textures、animations、lods、units、bounds"
+          },
+          "video": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "视频：format、width、height、fps、duration、codec、bitrate、audioChannels、captions"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "candidate",
+              "approved",
+              "rejected",
+              "archived"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "annotation": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "批注：x/y 为 0–1 归一化坐标，text 必填，可选 w/h/author"
+          },
+          "annotationId": {
+            "type": "string",
+            "description": "removeAnnotation 的批注 id"
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "runId": {
+                "type": "string"
+              },
+              "tag": {
+                "type": "string"
+              },
+              "q": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "update 的补丁：title/kind/status/tags/notes/lineage/design/print/model3d/video/parentId"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_asset",
+      "description": "全局资产库（Host-only）：内容寻址 blob + SQLite/FTS5 索引 + 项目引用。支持 manifest / 本地 Evidence / Prototype 全量修订迁移、查询、读取、缩略图、集合、权利、项目批量链接、加入画布、完整性与导出；默认 import/import-local 是 dry-run。资产库 UI 在 Design Hub 的资产库 Tab；也可以经本地 CLI 调用同一套工具。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "import",
+              "import-local",
+              "query",
+              "get",
+              "link",
+              "link-all",
+              "unlink",
+              "verify",
+              "export",
+              "stats",
+              "collections",
+              "collection-create",
+              "collection-update",
+              "collection-delete",
+              "collection-add",
+              "collection-remove",
+              "rights",
+              "canvas",
+              "cleanup",
+              "provenance",
+              "compare",
+              "favorite",
+              "cover",
+              "gallery",
+              "model-register",
+              "model-list",
+              "model-scan"
+            ],
+            "description": "默认 stats"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "项目根目录；默认当前会话工作目录"
+          },
+          "from": {
+            "type": "string",
+            "description": "import：manifest 路径；默认 .design-hub/workbench/manifest.json"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "import/import-local：默认 true；确认后再设 false"
+          },
+          "id": {
+            "type": "string",
+            "description": "get/link/unlink/collection/rights 的 asset id"
+          },
+          "revisionId": {
+            "type": "string",
+            "description": "link：固定修订；默认当前修订"
+          },
+          "role": {
+            "type": "string",
+            "description": "link/link-all：项目内角色"
+          },
+          "localName": {
+            "type": "string",
+            "description": "link：项目内显示名"
+          },
+          "name": {
+            "type": "string",
+            "description": "集合名称"
+          },
+          "description": {
+            "type": "string",
+            "description": "集合描述"
+          },
+          "collection": {
+            "type": "string",
+            "description": "集合名称或 id；用于 collection-add/remove/update/delete"
+          },
+          "newName": {
+            "type": "string",
+            "description": "collection-update：新名称"
+          },
+          "boardId": {
+            "type": "string",
+            "description": "canvas：目标画布 id；默认最近画布"
+          },
+          "assetIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "canvas/collection-add：资产 id 列表"
+          },
+          "rights": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "rights：status/license/allowedUses/attribution/expiresAt"
+          },
+          "rightsStatus": {
+            "type": "string",
+            "description": "query：权利状态"
+          },
+          "text": {
+            "type": "string",
+            "description": "query：全文搜索"
+          },
+          "kind": {
+            "type": "string",
+            "description": "query：类型"
+          },
+          "status": {
+            "type": "string",
+            "description": "query：资产状态"
+          },
+          "compareId": {
+            "type": "string",
+            "description": "compare：第二张资产 id"
+          },
+          "favorite": {
+            "type": "boolean",
+            "description": "favorite/query：收藏"
+          },
+          "runId": {
+            "type": "string",
+            "description": "gallery/query：按 run 分组"
+          },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "model-scan：模型目录"
+          },
+          "modelPath": {
+            "type": "string",
+            "description": "model-register：模型路径"
+          },
+          "baseModel": {
+            "type": "string",
+            "description": "model-register：基础模型"
+          },
+          "modelType": {
+            "type": "string",
+            "description": "model-register：checkpoint/lora/vae/..."
+          },
+          "triggerWords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "model-register：触发词"
+          },
+          "preview": {
+            "type": "string",
+            "description": "model-register：预览图路径"
+          },
+          "license": {
+            "type": "string",
+            "description": "model-register：许可证"
+          },
+          "tag": {
+            "type": "string",
+            "description": "query：标签"
+          },
+          "project": {
+            "type": "string",
+            "description": "query：限定项目路径"
+          },
+          "limit": {
+            "type": "number",
+            "description": "query：1–100，默认 30"
+          },
+          "offset": {
+            "type": "number",
+            "description": "query：偏移"
+          },
+          "libraryRoot": {
+            "type": "string",
+            "description": "可选：覆盖全局库目录，仅用于管理/测试"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_prototype",
+      "description": "HTML 原型工作台（Host-only）：保存 HTML 方案与修订链，供 Design Hub 的 Prototype 标签页实时预览；支持整页写入、oldString/newString 定点修改、修订读取和点选反馈。预览在沙箱 iframe 中运行，不能读取 Harness 主页面或同源 API。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "apply",
+              "list",
+              "get",
+              "selection"
+            ],
+            "description": "默认 apply"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "id": {
+            "type": "string",
+            "description": "方案 id；apply 时不传则新建"
+          },
+          "name": {
+            "type": "string",
+            "description": "稳定名称；默认沿用 title"
+          },
+          "title": {
+            "type": "string",
+            "description": "显示名称"
+          },
+          "html": {
+            "type": "string",
+            "description": "整页 HTML；apply 时与 oldString/newString 二选一"
+          },
+          "oldString": {
+            "type": "string",
+            "description": "局部替换的旧片段，必须恰好匹配一次"
+          },
+          "newString": {
+            "type": "string",
+            "description": "局部替换的新片段"
+          },
+          "note": {
+            "type": "string",
+            "description": "本次修订备注"
+          },
+          "asNew": {
+            "type": "boolean",
+            "description": "即使传了 id 也创建新方案"
+          },
+          "revision": {
+            "type": "number",
+            "description": "get 的修订号；默认当前修订"
+          },
+          "includeHtml": {
+            "type": "boolean",
+            "description": "get 是否返回 HTML；默认 false"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_evidence",
+      "description": "插件内受限浏览器取证（Host-only）：用隔离 profile 的无头 Edge/Chrome 截取 design_prototype 的某个修订，外部 DNS 被阻断，只接受本插件生成的 HTML。截图保存到 .design-hub/evidence/，可作为 design_gate qa 的 evidence。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "capture",
+              "list"
+            ],
+            "description": "默认 capture"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "prototypeId": {
+            "type": "string",
+            "description": "capture：原型 id"
+          },
+          "revision": {
+            "type": "number",
+            "description": "capture：修订号；默认当前修订"
+          },
+          "width": {
+            "type": "number",
+            "description": "视口宽度，默认 1440"
+          },
+          "height": {
+            "type": "number",
+            "description": "视口高度，默认 1000"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_gate",
+      "description": "设计流程闸门（Host-only）：保存最小设计简报、恰好 3 个差异化方向、选定方向与 QA 结果。QA 必须所有检查 pass 且有证据才可通过；状态会给出 blockers。用于落实“没有视觉目标不构建、QA 不过不算完成”。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "status",
+              "brief",
+              "directions",
+              "select",
+              "qa"
+            ],
+            "description": "默认 status"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "goal": {
+            "type": "string",
+            "description": "brief：设计目标"
+          },
+          "user": {
+            "type": "string",
+            "description": "brief：用户/场景"
+          },
+          "constraints": {
+            "type": "string",
+            "description": "brief：限制与约束"
+          },
+          "visualTarget": {
+            "type": "boolean",
+            "description": "brief：是否已有视觉目标/参考"
+          },
+          "directions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "directions：恰好 3 个方向"
+          },
+          "selectedDirection": {
+            "type": "number",
+            "description": "directions：默认选中的方向索引"
+          },
+          "index": {
+            "type": "number",
+            "description": "select：方向索引 0–2"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "qa：检查项 id/status/note"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "qa：证据路径或可打开链接；留空时可用 prototypeId 自动截图"
+          },
+          "prototypeId": {
+            "type": "string",
+            "description": "qa：无 evidence 时自动截图的原型 id"
+          },
+          "revision": {
+            "type": "number",
+            "description": "qa：自动截图使用的修订号"
+          },
+          "width": {
+            "type": "number",
+            "description": "qa：自动截图视口宽度"
+          },
+          "height": {
+            "type": "number",
+            "description": "qa：自动截图视口高度"
+          },
+          "summary": {
+            "type": "string",
+            "description": "qa：结论摘要"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_graphic",
+      "description": "平面/印前能力：按海报、传单、社媒、画册、包装等格式给出成品尺寸、出血、安全区、DPI、色彩与页数，并对 print 元数据/图片有效 DPI 做确定性预检。不渲染 PDF、不做 ICC 转换；导出交给印厂或外部工具。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "formats",
+              "plan",
+              "preflight"
+            ],
+            "description": "默认 formats"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "formatId": {
+            "type": "string",
+            "description": "a2-poster / a3-poster / a4-flyer / business-card / social-square / social-story / a4-editorial / package-custom"
+          },
+          "usage": {
+            "type": "string",
+            "enum": [
+              "print",
+              "screen"
+            ]
+          },
+          "widthMm": {
+            "type": "number"
+          },
+          "heightMm": {
+            "type": "number"
+          },
+          "widthPx": {
+            "type": "number"
+          },
+          "heightPx": {
+            "type": "number"
+          },
+          "dpi": {
+            "type": "number"
+          },
+          "bleedMm": {
+            "type": "number"
+          },
+          "safeMm": {
+            "type": "number"
+          },
+          "colorSpace": {
+            "type": "string"
+          },
+          "icc": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "pdfx": {
+            "type": "boolean"
+          },
+          "fontsEmbedded": {
+            "type": "boolean"
+          },
+          "print": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "已有 print 元数据"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "widthPx": {
+                  "type": "number"
+                },
+                "heightPx": {
+                  "type": "number"
+                },
+                "placedWidthMm": {
+                  "type": "number"
+                },
+                "placedHeightMm": {
+                  "type": "number"
+                },
+                "targetDpi": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "artifactId": {
+            "type": "string",
+            "description": "preflight 时从 Artifact 读取 print 元数据"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_3d",
+      "description": "3D 资产审阅：解析 GLB/GLTF/OBJ/STL 的网格/三角面/材质/贴图/动画/LOD/单位元数据，做交接预检，生成四角度几何转台，并可用 Blender PBR 渲染多角度 PNG（自动登记 Run/Artifact）。不做 3D 建模；复杂场景交给 Blender 或专用工具。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "formats",
+              "inspect",
+              "preflight",
+              "snapshot",
+              "blender",
+              "render"
+            ],
+            "description": "默认 formats"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "path": {
+            "type": "string",
+            "description": "inspect/snapshot 的模型文件路径（相对 projectPath 或绝对）"
+          },
+          "filePath": {
+            "type": "string",
+            "description": "path 的别名"
+          },
+          "artifactId": {
+            "type": "string",
+            "description": "从 Artifact 读取模型文件或 model3d 元数据"
+          },
+          "model": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "preflight 的 model3d 元数据"
+          },
+          "out": {
+            "type": "string",
+            "description": "snapshot 输出路径（默认 .design-hub/workbench/previews/<name>-turntable.svg）"
+          },
+          "angles": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "snapshot 角度，默认 [0,90,180,270]"
+          },
+          "width": {
+            "type": "number",
+            "description": "snapshot 宽度，默认 960"
+          },
+          "height": {
+            "type": "number",
+            "description": "snapshot 高度，默认 300"
+          },
+          "outDir": {
+            "type": "string",
+            "description": "render 输出目录（默认 .design-hub/workbench/renders/<name>-pbr）"
+          },
+          "samples": {
+            "type": "number",
+            "description": "render 采样数，默认 48"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "eevee",
+              "cycles"
+            ],
+            "description": "render 引擎，默认 cycles"
+          },
+          "blenderPath": {
+            "type": "string",
+            "description": "Blender 可执行文件路径；默认自动探测"
+          },
+          "timeoutMs": {
+            "type": "number",
+            "description": "render 超时，默认 10 分钟"
+          },
+          "register": {
+            "type": "boolean",
+            "description": "render 成功后是否把 PNG 登记为 Artifact/Run，默认 true"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_video",
+      "description": "视频/动效审阅：读取 MP4/MOV 分辨率、帧率、时长、编码、音轨、字幕轨与码率，按横版/竖版/方图/4:5 交付预设做预检；可用 ffmpeg 抽取等距关键帧/首尾帧、检测黑帧，并按同一时间点做并排帧/SSIM 版本对比并登记报告；QA/批量预检/分支报告会自动增量刷新谱系画布；不转码、不剪辑、不烧字幕。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "formats",
+              "plan",
+              "inspect",
+              "preflight",
+              "frames",
+              "compare",
+              "compare-frames",
+              "subtitles",
+              "subtitle-qa",
+              "batch-preflight",
+              "report-history",
+              "report-compare",
+              "lineage-board",
+              "merge-lineage",
+              "merge-preview"
+            ],
+            "description": "默认 formats"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "path": {
+            "type": "string",
+            "description": "inspect/frames 的视频路径（相对 projectPath 或绝对）"
+          },
+          "filePath": {
+            "type": "string",
+            "description": "path 的别名"
+          },
+          "comparePath": {
+            "type": "string",
+            "description": "compare / compare-frames 的第二版视频路径"
+          },
+          "count": {
+            "type": "number",
+            "description": "frames/compare-frames 抽取帧数，默认 5，范围 2–12"
+          },
+          "trackIndex": {
+            "type": "number",
+            "description": "subtitles 导出第几条字幕轨，从 0 开始"
+          },
+          "formatIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "batch-preflight 的目标格式，默认 16:9 / 9:16 / 1:1"
+          },
+          "before": {
+            "type": "string",
+            "description": "report-compare 的基准报告 Artifact id"
+          },
+          "after": {
+            "type": "string",
+            "description": "report-compare 的对比报告 Artifact id"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "subtitle-qa/batch-preflight 的分支基点报告 Artifact id；省略则接同链路最新报告"
+          },
+          "register": {
+            "type": "boolean",
+            "description": "compare-frames/subtitle-qa/batch-preflight 是否登记报告 Artifact，默认 true"
+          },
+          "artifactId": {
+            "type": "string",
+            "description": "从 Artifact 读取视频文件或 video 元数据"
+          },
+          "video": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "preflight 的视频元数据"
+          },
+          "formatId": {
+            "type": "string",
+            "description": "landscape-1080p / landscape-4k / vertical-1080x1920 / square-1080 / portrait-1080x1350 / cinema-4k"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "fps": {
+            "type": "number"
+          },
+          "maxDuration": {
+            "type": "number"
+          },
+          "captions": {
+            "type": "boolean"
+          },
+          "audio": {
+            "type": "boolean"
+          },
+          "requireAudio": {
+            "type": "boolean"
+          },
+          "requireCaptions": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_run",
+      "description": "设计生成过程索引（Host-only）：记录 ComfyUI 等引擎的一次 Run（engine、status、input、logs、error、outputs），支持 submit / status / collect / cancel / retry，并新增 preflight（节点/模型/必填输入预检）、queue/history、lockfile、风险闸门、快照、命名 workflow 修订与模板变量。它不管理 Docker；输出预览仍用官方 present/右侧栏。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "submit",
+              "list",
+              "get",
+              "update",
+              "attach",
+              "status",
+              "collect",
+              "cancel",
+              "retry",
+              "preflight",
+              "queue",
+              "history",
+              "lock",
+              "policy",
+              "kill-switch",
+              "risk",
+              "snapshot",
+              "snapshots",
+              "restore",
+              "workflow-save",
+              "workflow-list",
+              "workflow-get",
+              "workflow-restore",
+              "template"
+            ],
+            "description": "默认 create"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "id": {
+            "type": "string",
+            "description": "get/update/attach/status/collect/cancel 的 run id"
+          },
+          "engine": {
+            "type": "string",
+            "description": "comfyui / figma / browser / manual / other"
+          },
+          "baseUrl": {
+            "type": "string",
+            "description": "ComfyUI 地址，默认 http://127.0.0.1:8188"
+          },
+          "allowRemote": {
+            "type": "boolean",
+            "description": "允许非本机 ComfyUI 地址；默认 false"
+          },
+          "workflow": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "ComfyUI API 格式 workflow 对象"
+          },
+          "workflowPath": {
+            "type": "string",
+            "description": "ComfyUI API 格式 workflow JSON 文件"
+          },
+          "overrides": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "按节点覆盖输入：{ \"6\": { \"text\": \"...\" } }"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "按 \"节点ID.输入名\" 覆盖：{ \"3.seed\": 42 }"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "prompt/workflow/params 等"
+          },
+          "logs": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "artifact id 列表"
+          },
+          "artifactIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "attach 的 artifact id 列表"
+          },
+          "snapshotId": {
+            "type": "string",
+            "description": "restore：快照 id"
+          },
+          "snapshotLabel": {
+            "type": "string",
+            "description": "snapshot：标签"
+          },
+          "killSwitch": {
+            "type": "boolean",
+            "description": "kill-switch：是否开启"
+          },
+          "reason": {
+            "type": "string",
+            "description": "kill-switch：原因"
+          },
+          "workflowId": {
+            "type": "string",
+            "description": "workflow-get/restore：命名 workflow id"
+          },
+          "revision": {
+            "type": "number",
+            "description": "workflow-get/restore：修订号"
+          },
+          "note": {
+            "type": "string",
+            "description": "workflow-save：修订备注"
+          },
+          "template": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "template：带 {{变量}} 的 workflow"
+          },
+          "objectInfo": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "preflight：离线 object_info（测试/缓存）"
+          },
+          "bindings": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "template：变量绑定"
+          },
+          "maxItems": {
+            "type": "number",
+            "description": "history：最多条数"
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "engine": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_board",
+      "description": "设计画布（Host-only）：在 .design-hub/workbench/canvases/ 下保存 Artifact 节点、连线和视口。节点只引用 artifactId，不复制文件；用于把本次生成稿放到无限画布上、按 Run/标签自动布局、连出谱系。预览继续用官方右侧栏；批注仍写在 Artifact 上。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "save",
+              "autoLayout",
+              "addNodes",
+              "addDomainNodes",
+              "buildCatalog",
+              "removeNode",
+              "connect",
+              "updateEdge",
+              "removeEdge",
+              "listArchives",
+              "restoreArchive",
+              "purgeArchives",
+              "branch",
+              "validateLinks"
+            ],
+            "description": "默认 create"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "id": {
+            "type": "string",
+            "description": "画布 id（get/save/autoLayout/addNodes/addDomainNodes/removeNode/connect）"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artifactIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "create/addNodes 要放上画布的 Artifact id"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "artifact",
+                    "system",
+                    "engine",
+                    "run",
+                    "token",
+                    "component",
+                    "note"
+                  ]
+                },
+                "artifactId": {
+                  "type": "string"
+                },
+                "refId": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "领域节点：system/engine/run/token/component/note；节点可引用 refId 或 artifactId"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "systemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "buildCatalog 只包含这些系统；省略则全部"
+          },
+          "engineIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "buildCatalog 只包含这些引擎；省略则全部"
+          },
+          "archiveIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "restoreArchive/purgeArchives 目标归档 id"
+          },
+          "olderThanDays": {
+            "type": "number",
+            "description": "purgeArchives 只清理早于 N 天的归档"
+          },
+          "maxNodes": {
+            "type": "number",
+            "description": "purgeArchives 只清理节点数不超过 N 的归档"
+          },
+          "keepLast": {
+            "type": "number",
+            "description": "purgeArchives 保留最近 N 个归档"
+          },
+          "board": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "save 的完整画布对象（id/title/nodes/edges/viewport）"
+          },
+          "nodeId": {
+            "type": "string",
+            "description": "removeNode 的节点 id"
+          },
+          "edgeId": {
+            "type": "string",
+            "description": "updateEdge/removeEdge 的边 id"
+          },
+          "from": {
+            "type": "string",
+            "description": "connect 的起点节点 id"
+          },
+          "to": {
+            "type": "string",
+            "description": "connect 的终点节点 id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "lineage",
+              "depends-on",
+              "contains",
+              "derived-from",
+              "validates",
+              "uses"
+            ],
+            "description": "边类型"
+          },
+          "label": {
+            "type": "string",
+            "description": "updateEdge 的边标签"
+          },
+          "groupBy": {
+            "type": "string",
+            "enum": [
+              "run",
+              "tag",
+              "kind"
+            ],
+            "description": "autoLayout 分组维度；省略则普通网格"
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "architecture",
+              "force",
+              "tree"
+            ],
+            "description": "图示布局：架构分层 / 力导向 / 树"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_registry",
+      "description": "插件能力登记与关联图：列出每个本地插件的层级、角色、能力、工具/技能与关联，校验登记完整性，写入 .design-hub/plugin-registry.json，并可生成 Plugin Capability Map 画布。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "get",
+              "validate",
+              "sync",
+              "board",
+              "pending",
+              "approve",
+              "reject",
+              "edit"
+            ],
+            "description": "默认 list"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "可选：项目根目录；默认当前会话工作目录"
+          },
+          "id": {
+            "type": "string",
+            "description": "get/approve/reject/edit 的插件 id"
+          },
+          "layer": {
+            "type": "string",
+            "description": "list 按层级过滤"
+          },
+          "role": {
+            "type": "string",
+            "description": "list 按角色过滤"
+          },
+          "status": {
+            "type": "string",
+            "description": "list 按状态过滤：pending / approved / rejected"
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "approve/reject/edit 的补丁：layer/role/domain/capabilities/tools/skills/associations/notes"
+          },
+          "installedPackages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "validate/sync 时的已安装 package 名；省略则只校验登记表自身"
+          },
+          "profilePath": {
+            "type": "string",
+            "description": "sync 的 profile package.json；默认 ~/.dsh/profiles/desktop/package.json"
+          },
+          "title": {
+            "type": "string",
+            "description": "board 画布标题，默认 Plugin Capability Map"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -16,6 +16,7 @@ whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、�
 - 想看全部模块清单 → `design_entry({ section: 'modules' })`；
 - 只做移动规范/样板/部件或手势 → 加载 `design-mobile`；只改令牌 → `design-tokens`；只审 UI → `design-review`；交付证据/资产 → `design-workbench`；
 - 在终端/CI → `design-hub entry [目标]` 或 `design-hub call design_entry section=modules`。
+- 外部 MCP 客户端（Claude Desktop / Claude Code / Codex / Cursor 等）→ 使用 `design-hub-mcp` stdio MCP 适配器；用 `design-hub mcp --print-config` 生成配置，`--tools core` 可只暴露 9 个高频工具（详见 `docs/mcp.md`）。
 
 不要靠猜工具名或模块是否存在：先 `design_entry` 或 `design_mobile({ action: 'list' })`，再执行。
 

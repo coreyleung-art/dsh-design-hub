@@ -12,6 +12,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildDesignEntry, renderEntry } from '../lib/entry.js'
+import { runMcpCommand } from '../lib/mcp-server.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -59,6 +60,7 @@ function usage() {
     '  design-hub call <tool> [json|key=value ...]',
     '  design-hub <别名> [json|key=value ...]',
     '  design-hub skill list|show <name>     查看随包技能文档',
+    '  design-hub mcp [选项]                 启动 stdio MCP 适配器（--print-config 输出客户端配置）',
     '  design-hub endpoint                   打印当前解析到的 Host 地址',
     '  design-hub doctor                     检查端点与工具',
     '',
@@ -235,6 +237,13 @@ function printEntry(endpoint, host, entry) {
 
 async function main() {
   const options = parseArguments(process.argv.slice(2))
+  if (options.rest[0] === 'mcp') {
+    const mcpArgs = options.rest.slice(1)
+    if (options.help) mcpArgs.unshift('--help')
+    if (options.url) mcpArgs.push('--url', options.url)
+    await runMcpCommand(mcpArgs, { env: process.env, stdin: process.stdin, stdout: process.stdout, stderr: process.stderr })
+    return
+  }
   if (options.help || options.rest.length === 0) {
     process.stdout.write(usage() + '\n')
     return

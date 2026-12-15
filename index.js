@@ -167,7 +167,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.36.1'
+const CLI_VERSION = '2.37.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -2700,6 +2700,26 @@ function serveWorkbenchFile(response, file, method, cacheControl) {
   stream.pipe(response)
 }
 
+/** Render a tool result into the same markdown/text an in-DSH model sees; MCP requests it with ?render=1. */
+function renderToolResult(definition, args, result) {
+  try {
+    const render = definition !== null && definition !== undefined && definition.output !== undefined ? definition.output.render : undefined
+    if (typeof render === 'function') {
+      const blocks = render(args, result)
+      if (typeof blocks === 'string') return blocks
+      if (Array.isArray(blocks)) {
+        const text = blocks.map((block) => typeof block === 'string' ? block : (block !== null && block !== undefined && typeof block.text === 'string' ? block.text : '')).filter((entry) => entry !== '').join('\n\n')
+        if (text !== '') return text
+      }
+    }
+  } catch (error) { /* fall back to JSON below */ }
+  return JSON.stringify(result, null, 2)
+}
+
+function wantsRenderedResult(requestUrl) {
+  return requestUrl !== null && requestUrl !== undefined && requestUrl.searchParams.get('render') === '1'
+}
+
 function createRouteHandler(options = {}) {
   const defaultProjectDir = typeof options.defaultProjectDir === 'string' && options.defaultProjectDir !== ''
     ? options.defaultProjectDir
@@ -2735,8 +2755,11 @@ function createRouteHandler(options = {}) {
         const definition = tools.get(name)
         if (definition === undefined) { sendJson(response, 404, { ok: false, error: '未知工具：' + name, tools: Array.from(tools.keys()).sort() }); return }
         try {
-          const result = await definition.execute(payload.args !== null && typeof payload.args === 'object' ? payload.args : {})
-          sendJson(response, 200, JSON.parse(JSON.stringify({ ok: true, tool: name, result })))
+          const args = payload.args !== null && typeof payload.args === 'object' ? payload.args : {}
+          const result = await definition.execute(args)
+          const body = { ok: true, tool: name, result }
+          if (wantsRenderedResult(requestUrl)) body.rendered = renderToolResult(definition, args, result)
+          sendJson(response, 200, JSON.parse(JSON.stringify(body)))
         } catch (error) {
           sendJson(response, 500, { ok: false, tool: name, error: String(error && error.message ? error.message : error) })
         }
@@ -3703,8 +3726,13 @@ function startCliServer(ctx, cliTools, warn) {
         const name = typeof payload.tool === 'string' ? payload.tool : ''
         const definition = cliTools.get(name)
         if (definition === undefined) { sendJson(response, 404, { ok: false, error: '未知工具：' + name, tools: Array.from(cliTools.keys()).sort() }); return }
-        const result = await definition.execute(payload.args !== null && typeof payload.args === 'object' ? payload.args : {})
-        sendJson(response, 200, JSON.parse(JSON.stringify({ ok: true, tool: name, result })))
+        let requestUrl = null
+        try { requestUrl = new URL(String(request.url || '/'), 'http://design-hub.local') } catch (error) { requestUrl = null }
+        const args = payload.args !== null && typeof payload.args === 'object' ? payload.args : {}
+        const result = await definition.execute(args)
+        const body = { ok: true, tool: name, result }
+        if (wantsRenderedResult(requestUrl)) body.rendered = renderToolResult(definition, args, result)
+        sendJson(response, 200, JSON.parse(JSON.stringify(body)))
       } catch (error) {
         try { sendJson(response, 500, { ok: false, error: String(error && error.message ? error.message : error) }) } catch (cause) { /* response may be closed */ }
       }
@@ -3738,6 +3766,49 @@ function startCliServer(ctx, cliTools, warn) {
     })
     return () => { try { server.close() } catch (error) { /* ignore */ } }
   }, 'design-hub: CLI server')
+}
+
+/** The single tool factory list shared by the Host CLI bridge and MCP descriptor generation. */
+function designHubToolFactories(ctx) {
+  return [
+    ['design_entry', () => entryDefinition()],
+    ['design_catalog', () => catalogDefinition()],
+    ['design_bridge', () => bridgeDefinition()],
+    ['design_validate', () => validateDefinition()],
+    ['design_plan', () => planDefinition()],
+    ['design_recipe', () => recipeDefinition()],
+    ['design_tokens', () => tokensDefinition()],
+    ['design_mobile', () => mobileDefinition()],
+    ['design_context', () => contextDefinition(ctx)],
+    ['design_export', () => exportDefinition()],
+    ['design_artifact', () => artifactDefinition(ctx)],
+    ['design_asset', () => assetDefinition(ctx)],
+    ['design_prototype', () => prototypeDefinition(ctx)],
+    ['design_evidence', () => evidenceDefinition(ctx)],
+    ['design_gate', () => gateDefinition(ctx)],
+    ['design_graphic', () => graphicDefinition(ctx)],
+    ['design_3d', () => model3dDefinition(ctx)],
+    ['design_video', () => videoDefinition(ctx)],
+    ['design_run', () => runDefinition(ctx)],
+    ['design_board', () => boardDefinition(ctx)],
+    ['design_registry', () => registryDefinition(ctx)],
+  ]
+}
+
+/**
+ * Build MCP tool descriptors (name / description / inputSchema) without
+ * executing anything. Used by scripts/build-mcp-manifest.mjs and tests so the
+ * MCP adapter can list tools without waiting for the Host to start.
+ */
+export function describeDesignHubTools(ctx = { get: () => undefined }) {
+  return designHubToolFactories(ctx).map(([name, factory]) => {
+    const definition = factory()
+    return {
+      name: definition.name || name,
+      description: definition.description || '',
+      inputSchema: definition.parameters || { type: 'object', properties: {}, additionalProperties: false },
+    }
+  })
 }
 
 export function apply(ctx) {
@@ -3794,29 +3865,7 @@ export function apply(ctx) {
   // CLI surface: the same tool definitions, exposed through a local JSON-RPC
   // route. This keeps the CLI and the agent tools on one implementation.
   const cliTools = new Map()
-  const cliFactories = [
-    ['design_entry', () => entryDefinition()],
-    ['design_catalog', () => catalogDefinition()],
-    ['design_bridge', () => bridgeDefinition()],
-    ['design_validate', () => validateDefinition()],
-    ['design_plan', () => planDefinition()],
-    ['design_recipe', () => recipeDefinition()],
-    ['design_tokens', () => tokensDefinition()],
-    ['design_mobile', () => mobileDefinition()],
-    ['design_context', () => contextDefinition(ctx)],
-    ['design_export', () => exportDefinition()],
-    ['design_artifact', () => artifactDefinition(ctx)],
-    ['design_asset', () => assetDefinition(ctx)],
-    ['design_prototype', () => prototypeDefinition(ctx)],
-    ['design_evidence', () => evidenceDefinition(ctx)],
-    ['design_gate', () => gateDefinition(ctx)],
-    ['design_graphic', () => graphicDefinition(ctx)],
-    ['design_3d', () => model3dDefinition(ctx)],
-    ['design_video', () => videoDefinition(ctx)],
-    ['design_run', () => runDefinition(ctx)],
-    ['design_board', () => boardDefinition(ctx)],
-    ['design_registry', () => registryDefinition(ctx)],
-  ]
+  const cliFactories = designHubToolFactories(ctx)
   for (const [name, factory] of cliFactories) {
     try { cliTools.set(name, factory()) } catch (error) { warn(ctx, name + ' CLI registration failed', error) }
   }

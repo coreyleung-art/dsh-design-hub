@@ -1,10 +1,11 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.36.1",
+  "version": "2.37.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
-    "design-hub": "./bin/design-hub.mjs"
+    "design-hub": "./bin/design-hub.mjs",
+    "design-hub-mcp": "./bin/design-hub-mcp.mjs"
   },
   "scripts": {
     "test": "node scripts/verify.mjs",
@@ -19,6 +20,7 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./cli": "./bin/design-hub.mjs",
+    "./mcp-server": "./lib/mcp-server.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -27,6 +29,8 @@
     "client.js",
     "bin/design-hub.mjs",
     "bin/design-hub.cmd",
+    "bin/design-hub-mcp.mjs",
+    "bin/design-hub-mcp.cmd",
     "ENTRY.md",
     "skills/*.md",
     "cordis.patch.yml",
@@ -74,6 +78,8 @@
     "lib/validate.js",
     "lib/skill.js",
     "lib/entry.js",
+    "lib/mcp-server.js",
+    "lib/mcp-tool-manifest.json",
     "tests/*.mjs",
     "locale/*.json",
     "icon.svg",

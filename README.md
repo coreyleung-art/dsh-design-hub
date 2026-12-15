@@ -21,6 +21,32 @@ design_entry({ section: 'modules' })           // 8 模板 + 8 流程样板 + 25
 
 CLI 同样可用：`design-hub entry`、`design-hub entry 移动端手势组件`、`design-hub entry --json`。完整的模块清单、工作流和下一步调用都在这一个入口里；`design_mobile({ action: 'list' })` 也直接列出模板、流程样板、25 个部件/手势模块与 5 个分类。
 
+### MCP 适配器（v2.37 · stdio · 给其他 AI 客户端）
+
+新增零依赖 stdio MCP server **`design-hub-mcp`**（或 `design-hub mcp`）：把 21 个 `design_*` 工具按标准 Model Context Protocol 暴露给 Claude Desktop、Claude Code、Codex、Cursor、其他支持 stdio MCP 的 AI 客户端与 DSH MCP client。`tools/list` 读取与真实 Host 定义同步的静态清单（Host 启动探测期间也可用），每次 `tools/call` 经本机回环端点调用运行中的设计中心 Host，与原生工具共用 `execute` 与权限，并返回**原生渲染文本**（如 `design_entry` 的中文路线、`design_mobile` 的模块目录）。
+
+```powershell
+design-hub mcp --print-config                 # 输出带绝对路径的 mcpServers JSON
+design-hub mcp --print-config --tools core    # 裁剪为 9 个高频工具，省上下文
+node "<设计中心包目录>/bin/design-hub-mcp.mjs" --help
+```
+
+```json
+{
+  "mcpServers": {
+    "design-hub": {
+      "command": "node",
+      "args": ["<设计中心包目录>/bin/design-hub-mcp.mjs"]
+    }
+  }
+}
+```
+
+- 工具集：默认 `all` 21 个；`core` 9 个高频工具；`entry` 只有 `design_entry`；或逗号分隔自定义名字。`--tools` 或 `DESIGN_HUB_MCP_TOOLS` 控制。
+- 协议：stdio 换行分隔 JSON-RPC 2.0，能力 `tools`；支持 `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05`（更新版本协商回 `2025-11-25`）；`initialize.instructions` 同样引导先调 `design_entry`。工具级 `ok:false` 转为 MCP `isError:true`，Host 故障返回 JSON-RPC 错误。
+- 要求：Node.js >= 20，且本机正在运行启用了设计中心的 DeepSeek Harness（Host 必须运行）；适配器只连本机回环地址，不监听端口、不保存凭据。Host 未运行时仍可从静态清单 `tools/list`，调用会返回明确错误；项目级工具建议显式传 `projectPath`。
+- 真实兼容验证：`@modelcontextprotocol/sdk 1.32.2` 与 DSH 内置 `@modelcontextprotocol/client 2.2.0` 均握手成功（协商 `2025-11-25`），`listTools` 21 个，`design_entry` / `design_mobile` 调用返回渲染文本；`tests/mcp.test.mjs` 86 项检查通过。完整配置、DSH YAML 示例、边界与排障见 [docs/mcp.md](docs/mcp.md)。
+
 ## 对外一句话
 
 **Design Hub 是 DSH 的设计能力层与项目设计工作台：让任意智能体按同一套设计系统、令牌与验收标准完成选型、生成、归集、评审和交付。**
@@ -896,6 +922,7 @@ node tests/routes.mjs
 ## CLI 与技能包
 
 - `bin/design-hub.mjs`：21 个工具的本地 CLI，命令与 Agent 工具共用实现；`design-hub entry [目标] [--json]` 调用同一份 `design_entry` 能力地图；
+- `bin/design-hub-mcp.mjs`：零依赖 stdio MCP 适配器（`design-hub-mcp` / `design-hub mcp`）；`lib/mcp-tool-manifest.json` 为与真实 Host 工具定义同步的静态描述清单，`node scripts/build-mcp-manifest.mjs` 重新生成，`tests/mcp.test.mjs` 强制同步；
 - `skills/*.md`：10 个技能的便携副本，含 `design-hub-cli` 与 `design-mobile`；
 - Host 注册路由时写入 `~/.dsh/design-hub/cli-endpoint.json`，CLI 自动发现地址；
 - 详细用法见 `skills/design-hub-cli.md` 与 `ENTRY.md`。
@@ -904,6 +931,7 @@ node tests/routes.mjs
 design-hub tools
 design-hub asset action=stats
 design-hub skill show design-hub-cli
+design-hub mcp --print-config --tools core
 ```
 
 ## 统一入口

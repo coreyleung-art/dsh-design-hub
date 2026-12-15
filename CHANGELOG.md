@@ -2,6 +2,38 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.37.0] - 2026-12-15
+
+### Added
+
+- **零依赖 stdio MCP 适配器**：新增 `design-hub-mcp`（npm bin 与 `bin/design-hub-mcp.mjs` / `.cmd`），以及 `design-hub mcp` CLI 子命令。它把设计中心全部 **21 个 `design_*` 工具**按标准 Model Context Protocol（stdio、换行分隔 JSON-RPC 2.0）暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等外部 AI 客户端；不需要安装任何第三方依赖。
+  - `tools/list` 读取 `lib/mcp-tool-manifest.json`（由 `scripts/build-mcp-manifest.mjs` 从真实 `describeDesignHubTools()` 定义生成，约 30KB，无 `outputSchema` 与本机路径）；Host 尚未启动/探测期间也能返回工具清单，Host 离线时 `tools/call` 返回明确的「设计中心 Host 不可用」错误。
+  - `tools/call` 经本机回环端点 `POST /design-hub/cli?render=1` 调用运行中的 Host，与原生工具/CLI 共用同一 `execute`、权限、项目记忆、校验、闸门；返回与原生工具相同的渲染文本（例如 `design_entry` 的中文路线、`design_mobile` 的模块目录），旧 Host 没有 `rendered` 时回退格式化 JSON。工具 `result.ok === false` 转 MCP `isError: true`；Host HTTP/网络错误转 JSON-RPC `-32603`；未知工具/非对象参数 `-32602`；未知方法 `-32601`；解析错误 `-32700` 且会话可继续；stdin 关闭时中止待处理请求并干净退出。
+  - 协议：`initialize` / `notifications/initialized` / `notifications/cancelled` / `ping` / `tools/list` / `tools/call`；能力 `{ tools: { listChanged: false } }`；`resources/list` 与 `prompts/list` 返回空数组；支持 `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05`，更新的客户端请求协商回 `2025-11-25`。
+  - `initialize.instructions` 同样以 `design_entry({})` / `design_entry({ goal })` 为第一入口，并提示项目级工具显式传 `projectPath`、Host 必须运行、遵循 validate/gate 护栏。
+  - **上下文效率**：`--tools all`（默认 21 个）/ `core`（9 个高频工具：design_entry、design_catalog、design_plan、design_mobile、design_tokens、design_validate、design_prototype、design_evidence、design_gate）/ `entry`（仅 design_entry）/ 逗号分隔自定义工具名；也可用环境变量 `DESIGN_HUB_MCP_TOOLS`；未知名称忽略并写 stderr，全部无效时回退 all 并警告。被裁剪的工具不会转发给 Host。
+  - 配置辅助：`design-hub mcp --print-config [--tools core]` 或 `design-hub-mcp --print-config` 输出带当前安装绝对路径、可直接合并的 `mcpServers` JSON；`--help` 给出选项、示例与前置条件。
+  - 安全与边界：只允许连接本机回环 Host（`127.0.0.1` / `localhost` / `::1`），拒绝远程 URL；不监听端口、不读取/保存凭据；DSH stdio 启动时清理凭据形状环境变量也不影响使用（端点来自 `~/.dsh/design-hub/cli-endpoint.json` 或显式 `--url`/`DESIGN_HUB_URL`）；单次调用默认 120 秒超时（`--timeout` / `DESIGN_HUB_MCP_TIMEOUT_MS`），支持 `notifications/cancelled` 中止发往 Host 的 HTTP 请求（Host 已开始的写操作不保证回滚）。
+- **Host CLI 渲染支持**：`/design-hub/cli` 与 `createRouteHandler` 的 CLI POST 在 `?render=1` 时额外返回 `rendered`（调用工具定义的 `output.render`，与原生模型看到的一致）；不传该参数时响应与原来完全一致，CLI `call`/`entry` 兼容旧行为。新增 `renderToolResult()` / `wantsRenderedResult()` 辅助。
+- **工具定义源整理**：`index.js` 抽出 `designHubToolFactories(ctx)` 与导出 `describeDesignHubTools(ctx)`，CLI 与 MCP 清单共用同一份工具工厂；无新增原生工具（仍 21 个），`design_entry` 能力地图不变（新增 MCP 命令提示与下钻项）。
+- **文档与入口**：新增 `docs/mcp.md`（配置、工具裁剪、协议/桥接行为、排障、验证记录、已知边界）；README / ENTRY / `skills/design-hub-cli.md` / `design-master` 技能（运行时内嵌副本与便携副本）/ 全局设计提示 / `design_entry` 命令清单更新为包含 MCP 接入；`docs/MAINTENANCE.md` 增加 MCP 清单再生成与测试维护规则；`lib/plugin-registry.js` 增加 `mcp-server` 等能力与关联；`scripts/verify.mjs` 将 MCP bin/模块/清单/文档/测试与能力纳入必需检查；`package.json` 增加 `design-hub-mcp` bin、`./mcp-server` export 与相关 files。
+
+### Changed / Verification
+
+- 新增 `tests/mcp.test.mjs`：**86 项检查**通过，覆盖静态清单与真实 21 工具定义逐项一致、工具配置集/白名单/未知项回退、参数解析、回环端点解析（flag/env/home/workspace 优先级、远程拒绝、缺失报错）、`--print-config`/`--help`（独立 bin 与 `design-hub mcp` 子命令）、协议单元行为（initialize 回显/未来版本回退、通知静默、ping、resources/prompts 空、非法请求/未知方法/未知工具/非对象参数）、真实 stdio 子进程 + 确定性 fake Host 的完整生命周期（21 工具清单、`render=1` 桥接、原生渲染文本、JSON 回退、`isError`、HTTP 错误、解析错误后恢复、干净退出）、`core` 环境裁剪与 `--tools entry,design_validate` 参数裁剪、Host 离线时静态 tools/list 与明确错误、package bin/files/exports 与注册表能力。
+- `tests/entry.test.mjs` 扩充到 **79 项检查**（增加 MCP 命令/提示/技能副本一致性检查）；全仓 `node scripts/verify.mjs`：**33 passed, 2 skipped（evidence 浏览器与 video 帧环境）, 0 failed**。
+- 真实 MCP 客户端验证：
+  - `@modelcontextprotocol/sdk 1.32.2`（profile 中可用副本）`StdioClientTransport` + `Client`：连接成功，`listTools` 21 个，`callTool` 的 `design_entry({goal})` 返回含 `drag-sort` 的路线文本，`design_mobile({action:'list'})` 返回含 25 个模块的目录文本，`design_recipe({id:'nope'})` 返回 `isError: true`。
+  - DSH 内置 `@modelcontextprotocol/client 2.2.0`（以 DSH 自带 Electron Node 运行的 Client/StdioClientTransport）：协商 `2025-11-25`，`serverInfo {name:'design-hub', title:'设计中心（Design Hub）', version:'2.36.1'}`，`listTools` 21 个，`callTool design_entry / design_mobile` 成功，stderr 为空。
+  - 运行中 Host：`design-hub/cli?render=1` 返回实际渲染文本（`design_entry({goal:'移动端拖拽排序手势组件'})` 为含 `drag-sort` 的 2955 字符路线；`design_mobile({action:'components',category:'gesture'})` 为含 `pull-refresh`、`long-press-menu` 的 966 字符模块目录）；Host 未运行场景由 fake Host/显式失联端点测试覆盖。
+- 既有 21 工具、AI 入口、移动/V2.35 手势回归、CLI 与技能测试保持通过；不新增运行时依赖、不改变插件 id/包名/路由，`/design-hub/cli` 仅在 `?render=1` 时增加 `rendered` 字段。
+
+### Limits
+
+- MCP 适配器仅支持 stdio，不内嵌 Host 也不提供 HTTP MCP 端点；必须先运行启用了设计中心的 DSH，远程机器无法直接连接回环端点。
+- 不支持 MCP resources / prompt templates / progress / listChanged / 结构化输出与图片块；结果为文本内容块。Host 运行中更新插件工具 schema 后需重连 MCP 客户端刷新 `tools/list`。
+- DSH 的 `toolCallTimeoutMs` 默认 60 秒，适配器默认 120 秒；以客户端更严格者为准，可在 DSH 配置中调大或使用 `--timeout`。
+
 ## [2.36.1] - 2026-12-15
 
 ### Fixed

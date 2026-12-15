@@ -1,7 +1,7 @@
 ---
 name: design-hub-cli
-description: "Design Hub CLI：在任意会话/终端里调用设计中心的目录、选型、令牌、验收、文稿、原型、画布、资产与多域审阅；用 design-hub tools 发现命令，用 key=value 或 JSON 传参。"
-whenToUse: "当其他会话或脚本需要在不加载 design_* 工具的情况下调用设计中心，或需要把设计能力接进 CI、批处理、外部 Agent 时使用；直接做当前会话的 UI 设计仍优先用 design-master 等工具。"
+description: "Design Hub CLI 与 MCP：在任意会话/终端/外部 AI 中调用设计中心的目录、选型、令牌、验收、文稿、原型、画布、资产与多域审阅；用 design-hub tools / design-hub entry 发现能力，用 key=value 或 JSON 传参，也可通过 design-hub-mcp（stdio MCP 适配器）接入 MCP 客户端。"
+whenToUse: "当其他会话、脚本、CI 或外部 AI 客户端需要在不加载原生 design_* 工具的情况下调用设计中心，或需要把设计能力接进 MCP 客户端时使用；直接做当前会话的 UI 设计仍优先用 design-master 等工具。"
 ---
 
 # Design Hub CLI
@@ -19,6 +19,22 @@ design-hub entry --json                # 机器可读能力地图（含 tools / 
 ```
 
 它输出当前端点、21 个工具、10 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、8 个页面配方、场景路由与护栏；完整说明见包内 `ENTRY.md`。
+
+## MCP 适配器（stdio，给其他 AI 客户端）
+
+设计中心同时提供零依赖 MCP server：`design-hub-mcp`（或 `design-hub mcp`）。它把 21 个工具通过标准 MCP stdio JSON-RPC 暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等；每次调用都桥接到本机运行中的 Design Hub Host，返回值与原生工具相同的渲染文本。
+
+```powershell
+design-hub mcp --print-config                 # 输出带绝对路径的 mcpServers JSON
+design-hub mcp --print-config --tools core    # 只暴露 9 个高频工具，省上下文
+node "<包目录>/bin/design-hub-mcp.mjs" --help  # 选项与配置说明
+```
+
+- 传输：stdio，换行分隔 JSON-RPC 2.0；协议版本 2025-11-25 / 2025-06-18 / 2025-03-26 / 2024-11-05（更新的请求协商回 2025-11-25）；`initialize` 的 `instructions` 同样引导先调 `design_entry`。
+- 工具裁剪：`--tools all|core|entry|name,name` 或 `DESIGN_HUB_MCP_TOOLS`；`core` 包含 `design_entry`、`design_catalog`、`design_plan`、`design_mobile`、`design_tokens`、`design_validate`、`design_prototype`、`design_evidence`、`design_gate`。
+- 前置条件：Node.js >= 20，且本机已启动启用了设计中心插件的 DeepSeek Harness（Host）。适配器只连接本机回环端点、不监听端口、不保存凭据；Host 未运行时 `tools/list` 仍可读静态清单，调用会返回明确错误。
+- 项目级工具（prototype/evidence/gate/artifact/asset/context/board）建议显式传 `projectPath`。结果是一个 text content block，不返回结构化图片块/资源；工具返回 `ok:false` 时 MCP `isError:true`。
+- DSH 原生的 `@deepseek-ai/dsh-mcp-client` 可用 `transport: stdio`、`command: node`、`args: ['<包目录>/bin/design-hub-mcp.mjs']`，21 个工具 schema 约 30KB，建议配置 `toolLoading: on-demand`；同 profile 已有原生设计工具时无需重复挂 MCP。详细配置见 `docs/mcp.md`。
 
 ## 发现与调用
 
