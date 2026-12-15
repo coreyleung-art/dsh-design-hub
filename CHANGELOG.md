@@ -14,7 +14,7 @@
 - 设计目录新增 `ios`、`harmonyos` 系统记录，并新增 SwiftUI、UIKit、Flutter Cupertino、Jetpack Compose Material 3、Material Theme Builder、Material Color Utilities、ArkUI、DevEco Studio、ArkUI-X 等设计引擎；`material3` 条目补充 Compose / 主题引擎信息。
 - 新增完整中文调研报告：`docs/mobile-design-research.md` 与 `docs/mobile-research/` 下 iOS、Android、HarmonyOS、跨端开源四份报告和机器可读 JSON。
 - 新增 `scripts/verify.mjs`、`scripts/release.mjs`、`docs/MAINTENANCE.md` 与 npm scripts，建立版本同步、确定性测试、双远端推送和本地升级日志的发布流程。
-- 新增 `tests/mobile.test.mjs`（135 项检查），并扩展 plan、skills、routes、client 测试覆盖平台化移动能力。
+- 新增 `tests/mobile.test.mjs`（147 项检查），并扩展 plan、skills、routes、client 测试覆盖平台化移动能力。
 
 ### Changed
 

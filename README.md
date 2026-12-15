@@ -782,7 +782,7 @@ design-hub/
 ├─ tests/canvas.test.mjs # 36 项画布/布局/分组/图示/领域节点/语义边检查
 ├─ tests/client.test.mjs # 45 项工作台/画布/3D 查看器/视频装配检查
 ├─ tests/skills.test.mjs # 54 项全局技能/提示检查
-├─ tests/mobile.test.mjs # 135 项移动令牌/模板/导出/数据校验
+├─ tests/mobile.test.mjs # 147 项移动令牌/模板/导出/数据校验
 ├─ tests/evals.test.mjs  # 21 项基准评分检查
 ├─ tests/routes.mjs      # 41 项 HTTP 路由与同源检查
 ├─ scripts/verify.mjs    # 一键核验版本/目录/数据/确定性测试
