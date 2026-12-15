@@ -6,7 +6,7 @@ whenToUse: "当其他会话或脚本需要在不加载 design_* 工具的情况�
 
 # Design Hub CLI
 
-把 Design Hub 的 19 个工具暴露为本地 CLI；CLI 与 Agent 工具共用同一套 Host 实现。
+把设计中心的 **21 个工具** 暴露为本地 CLI；CLI 与 Agent 工具共用同一套 Host 实现。AI 首次进入直接调 `design_entry`（Agent 工具）或下面的 `design-hub entry`（CLI），一次获取能力地图、工具索引与模块目录。
 
 ## 统一入口
 
@@ -14,14 +14,19 @@ whenToUse: "当其他会话或脚本需要在不加载 design_* 工具的情况�
 
 ```bash
 design-hub entry
+design-hub entry 移动端手势组件        # 按自然语言目标返回执行路线
+design-hub entry --json                # 机器可读能力地图（含 tools / modules / routes）
 ```
 
-它输出当前端点、19 个工具、9 个技能与领取方式；完整说明见包内 `ENTRY.md`。
+它输出当前端点、21 个工具、10 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、8 个页面配方、场景路由与护栏；完整说明见包内 `ENTRY.md`。
 
 ## 发现与调用
 
 ```bash
 design-hub tools
+design-hub call design_entry section=modules
+design-hub call design_entry goal="移动端手势组件"
+design-hub mobile action=components category=gesture
 design-hub catalog '{"query":"dashboard"}'
 design-hub validate --file audit.json
 design-hub asset action=stats
@@ -80,4 +85,3 @@ design-hub asset action=compare id=ast_a compareId=ast_b
 - 预览、截图、3D/视频渲染仍由 Design Hub 的 Web 面板/工具完成；
 - 写操作（artifact/prototype/asset/gate/board）与 Agent 工具权限一致；
 - 输出是 JSON，失败时退出码为 1，可直接接 CI。
-

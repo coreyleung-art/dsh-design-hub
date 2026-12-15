@@ -104,6 +104,7 @@ const writeUnityUi = () => ({ ok: false, error: 'unity-hub 未安装' })
 import { PLUGIN_REGISTRY, PLUGIN_LAYERS, listRegistry, getRegistry, validateRegistry, registrySummary, renderRegistry } from './lib/plugin-registry.js'
 import { defaultProfilePath, syncProfileRegistry, syncPluginBoard } from './lib/plugin-sync.js'
 import { createDesignHubService } from './lib/service.js'
+import { buildDesignEntry, renderEntry, DESIGN_ENTRY_SECTIONS } from './lib/entry.js'
 import {
   addNodes,
   autoLayout,
@@ -166,7 +167,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.35.1'
+const CLI_VERSION = '2.36.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -261,6 +262,30 @@ function compactRecord(entry) {
 function truncate(value, length) {
   const text = String(value ?? '')
   return text.length <= length ? text : text.slice(0, Math.max(0, length - 1)) + '…'
+}
+
+function entryDefinition() {
+  return {
+    name: 'design_entry',
+    description:
+      '设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。' +
+      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 21 个工具速查、10 个技能、' +
+      '当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + 21 个设计系统 / 22 个设计引擎、常用工作流、护栏与下钻调用。' +
+      '传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。',
+    parameters: {
+      type: 'object',
+      properties: {
+        goal: { type: 'string', description: '可选：自然语言目标，例如“给移动端做一个手势组件”“做一张 A4 海报”“审阅这个 GLB 模型”。按关键词返回最相关路线（最多 3 条）与工具/模块。' },
+        section: { type: 'string', enum: DESIGN_ENTRY_SECTIONS, description: '可选：overview（默认，能力地图总览）| tools（21 个工具）| modules（全部模块/配方/系统清单）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）' },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render(_args, value) { return [{ type: 'text', text: renderEntry(value) }] },
+    },
+    async execute(args) { return buildDesignEntry(args !== null && typeof args === 'object' ? args : {}) },
+  }
 }
 
 function catalogDefinition() {
@@ -3717,6 +3742,11 @@ function startCliServer(ctx, cliTools, warn) {
 
 export function apply(ctx) {
   try {
+    ctx.effect(() => ctx.tools.register(entryDefinition()), 'design-hub: tool design_entry')
+  } catch (error) {
+    warn(ctx, 'design_entry registration failed', error)
+  }
+  try {
     ctx.effect(() => ctx.tools.register(catalogDefinition()), 'design-hub: tool design_catalog')
   } catch (error) {
     warn(ctx, 'design_catalog registration failed', error)
@@ -3765,6 +3795,7 @@ export function apply(ctx) {
   // route. This keeps the CLI and the agent tools on one implementation.
   const cliTools = new Map()
   const cliFactories = [
+    ['design_entry', () => entryDefinition()],
     ['design_catalog', () => catalogDefinition()],
     ['design_bridge', () => bridgeDefinition()],
     ['design_validate', () => validateDefinition()],
@@ -3889,6 +3920,7 @@ export function apply(ctx) {
 
 /** Exposed for tests: the exact bytes the panel and tools consume. */
 export const __internals = {
+  entryDefinition,
   catalogDefinition,
   bridgeDefinition,
   validateDefinition,

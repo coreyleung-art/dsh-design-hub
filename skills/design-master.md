@@ -1,12 +1,23 @@
 ---
 name: design-master
-description: "设计大师工作流：为任意 UI 任务确定设计方向、选择设计系统、生成统一令牌契约、产出页面/组件规格，并用 design_validate 按可执行标准验收。"
-whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、页面/组件规格、UI 代码实现或设计评审时使用；纯后端/数据任务不需要。"
+description: "设计大师工作流：进入设计中心先调 design_entry 获取能力地图；为任意 UI 任务确定设计方向、选择设计系统、生成统一令牌契约、产出页面/组件规格，并用 design_validate 按可执行标准验收。"
+whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、页面/组件规格、UI 代码实现或设计评审，或刚进入设计中心想快速知道有什么工具与模块可用时使用；纯后端/数据任务不需要。"
 ---
 
 # Design Master
 
-把任何 UI 需求从“能画出来”推进到“有系统、有标准、可验收”。本技能依赖 design-hub 的十四个工具。
+把任何 UI 需求从“能画出来”推进到“有系统、有标准、可验收”。设计中心当前提供 **21 个 `design_*` 工具 + 10 个技能**；本技能主用下列主流程工具，完整索引由 `design_entry` 返回。
+
+## 进入后第一步（AI native 入口）
+
+先调用 **`design_entry({})`**（或 `design_entry({ goal: '<一句话目标>' })`）一次看清：21 个工具、10 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、21 个设计系统 / 22 个设计引擎、场景路由与护栏。
+
+- 不知道用哪个工具 → `design_entry({ goal: '<目标>' })`，按返回的路线直接调工具；
+- 想看全部模块清单 → `design_entry({ section: 'modules' })`；
+- 只做移动规范/样板/部件或手势 → 加载 `design-mobile`；只改令牌 → `design-tokens`；只审 UI → `design-review`；交付证据/资产 → `design-workbench`；
+- 在终端/CI → `design-hub entry [目标]` 或 `design-hub call design_entry section=modules`。
+
+不要靠猜工具名或模块是否存在：先 `design_entry` 或 `design_mobile({ action: 'list' })`，再执行。
 
 ## 何时使用
 
@@ -19,8 +30,10 @@ whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、�
 ## 技能路由
 
 - 端到端新建/改造 → 本技能；
+- 刚进入设计中心、不知道有哪些能力/模块/用哪个工具 → 先调 `design_entry`，不必额外加载技能；
 - 只评审现有 UI、不改代码 → `design-review`；
 - 令牌/主题/换肤/迁移/多端导出 → `design-tokens`；
+- 移动端三端规范/令牌/8 模板/8 流程样板/25 部件与手势模块 → `design-mobile`；
 - 无障碍专项审计与修复 → `design-a11y`；
 - 文稿/生成过程/ComfyUI 记录 → `design-workbench`；
 - 平面/印前 → `design-graphic`；
@@ -174,9 +187,11 @@ HTML 原型优先用 `design_prototype` 保存修订，再把 Prototype 作为�
 
 ## 工具
 
+- `design_entry`：AI 入口与能力地图；`goal` 按目标路由，`section` 查看 tools/modules/routes/workflows 等。第一次进入或不知道用哪个工具先调它。
 - `design_plan`：brief → 方向/选型/PageSpec/令牌覆盖/下一步；可强制 platform、framework、systemId、recipe、brand。
 - `design_catalog`：目录与选型；`view:'compact'|'detail'`，`id` 精确查询。
 - `design_recipe`：8 个页面配方的分区、组件、状态、令牌、无障碍与验收。
+- `design_mobile`：iOS/Android/HarmonyOS 规范与令牌、8 模板、8 流程样板（scaffold）、25 部件/手势模块（components/component/kit）、对比与多端导出。
 - `design_tokens`：导入 DTCG / Tokens Studio / Figma Variables / 扁平令牌，对比 12 槽位覆盖、暗色缺口与源令牌映射。
 - `design_export`：把上述任一格式编译成 CSS / SCSS / JS / JSON / Swift / Android XML。
 - `design_context`：读写项目设计记忆（系统、品牌、例外、评审），跨会话继承。
@@ -192,6 +207,7 @@ HTML 原型优先用 `design_prototype` 保存修订，再把 Prototype 作为�
 - `design_board`：把 Artifact 放到画布，保存节点/边/视口；`autoLayout` 支持 `groupBy: 'run'|'tag'|'kind'` 生成分组 Frame，也支持 `layout: 'architecture'|'force'|'tree'` 图示布局；`buildCatalog` 可生成系统→引擎关系图，`addDomainNodes` 可加入 system/engine/run/token/component/note 节点。
 - `design_bridge`：令牌契约；`includeFiles`/`includeMapping` 控制返回体积。
 - `design_validate`：确定性检查；返回 ruleId、severity、where、expected、actual、fix。
+- `design_registry`：查看插件能力登记、工具/技能清单与能力地图画布。
 
 ## 反模式
 

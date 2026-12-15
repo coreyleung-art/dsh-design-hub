@@ -2,6 +2,35 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.36.0] - 2026-12-15
+
+### Added
+
+- 新增第 21 个 Agent 工具 **`design_entry`**：设计中心的 AI-native 统一入口。第一次进入、不知道用哪个 `design_*` 工具、或想快速知道有什么能力与模块可用时调用一次即可得到：
+  - **能力地图**：21 个工具、10 个技能、21 个设计系统 / 22 个设计引擎、12 个语义槽、8 个页面配方、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）；定位、能力覆盖、护栏与下一步调用。
+  - **按目标路由**：`goal` 接受自然语言目标，按关键词返回最多 3 条最相关路线（含每步精确调用示例、相关工具/模块、命中关键词）；已覆盖移动端/部件与手势、Web UI、选型与计划、令牌换肤、原型证据与验收、平面/印前、3D、视频、资产与画布、ComfyUI、项目记忆、能力登记、首次进入共 13 条路线。
+  - **分节与下钻**：`section` 支持 `overview`（默认约 6.7KB 的速览）、`tools`、`modules`、`routes`、`workflows`、`commands`、`guardrails`、`all`；`design_entry({ section: 'modules' })` 列出全部 25 个部件/手势模块（含中文名）、8 个模板/流程样板、8 个配方与 21 个系统 / 22 个引擎。
+  - **实时不漂移**：工具索引与模块清单从 `lib/catalog.js`、`lib/recipes.js`、`lib/mobile-templates.js`、`lib/mobile-scaffolds.js`、`lib/mobile-kit.js` 实时汇总；版本读 `package.json`，测试校验与插件注册表、运行时技能/提示一致。
+  - 同时实现 5 条常用工作流（UI 从 brief 到验收、移动样板/部件库、令牌交付、物料审阅、项目交接）与 6 条护栏（official/adapter 区分、validate error 不交付、gate 有证据才 ready、演示模块边界等）。
+- **CLI 与工具共用入口**：`design-hub entry` 现在调用 Host 的 `design_entry` 并输出同一份能力地图；支持 `design-hub entry 移动端手势组件` 按目标路由、`design-hub entry --json` 返回机器可读完整清单（tools / modules / routes / workflows）、`design-hub call design_entry section=modules`；旧 Host 未加载 `design_entry` 时 CLI 用本地同版实现兜底。
+- **`design_mobile({ action: 'list' })` 自描述升级**：除三端规范与 8 个模板外，现在返回 `actions`、8 个流程样板、25 个部件元数据（id/名称/分类/分类名）与 `kit` 清单（5 类各 5 个及 `counts.scaffolds/kitModules/kitCategories`）；渲染同时列出模板、流程样板、部件/手势类别与下一步调用（含 `components category=gesture`、`kit`、`scaffold`）。
+- **运行时提示与技能入口**：
+  - 全局设计提示（`design-hub-capability`）开头加入：不确定有哪些工具/模块时先调 `design_entry({})` 或 `design_entry({ goal: "<目标>" })`；
+  - `design-master` 技能新增「进入后第一步（AI native 入口）」并补齐 21 工具清单（补上 `design_entry`、`design_mobile`、`design_registry`），同步运行时内嵌副本与 `skills/design-master.md`；
+  - `design-mobile` 技能说明与 `design-hub-cli` 技能（含运行时副本与便携副本）更新为 21 工具/10 技能与 `design_entry` 入口，修正旧的 19/20 个工具计数；CLI 文档链接修正为实际存在的 `skills/design-hub-cli.md`。
+- **插件注册表**：`design-hub` 记录加入 `design_entry` 工具、`ai-entry` / `capability-map` / `ai-goal-routing` 能力与 `ai-capability-entry` 关联。
+- **文档**：`ENTRY.md` 重写为 AI 入口页（`design_entry` 先行、模块货架、CLI、21 工具/10 技能）；README 新增 AI-native 入口小节与 `design_entry` 工具说明；`docs/MAINTENANCE.md` 补充 AI 入口维护规则；`scripts/verify.mjs` 将 `lib/entry.js`、`tests/entry.test.mjs` 与 `design_entry` 注册纳入必需检查；`package.json` files 纳入 `lib/entry.js`。
+
+### Verification
+
+- 新增 `tests/entry.test.mjs`：**74 项检查**通过，覆盖 21 工具/10 技能/21 系统/22 引擎/8 配方/8 模板/8 流程样板/25 模块（5 类）计数、全部工具名与注册表对齐、25 个模块与手势 id 在速览与分节渲染中逐一出现、工具 schema/execute/render、`section` 8 种取值与非法回退、13 类自然语言目标路由与无匹配兜底、`design_mobile list` 新字段与渲染、运行时全局提示/内嵌与便携技能副本/CLI 副本一致性。
+- 全仓 `node scripts/verify.mjs`：**32 passed, 2 skipped（evidence 浏览器与 video 帧环境）, 0 failed**；`design-hub`、`design-mobile` 等既有测试保持通过。
+- 已重载运行中 Host 并实测：DSH 工具目录出现 `design_entry`；系统设计提示与技能目录即时显示新入口说明；`design-hub entry`、`design-hub entry 移动端手势组件`、`design-hub entry --json`（21 tools / 10 skills / 25 modules / 13 routes / 5 workflows）与 `design-hub call design_entry section=modules` 均正常返回。
+
+### Compatibility
+
+- 只新增工具与自描述字段；`design_mobile` 既有字段（platforms/templates/counts.platforms/templates/tokens/sources）与全部模块行为保持不变；插件 id、包名、路由与既有工具名不变。
+
 ## [2.35.1] - 2026-12-15
 
 ### Changed

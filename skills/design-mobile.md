@@ -2,6 +2,8 @@
 
 移动端设计规范与令牌模块：把 iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的交互规则、设计引擎与分层令牌接入 Design Hub 的同一套工作流。
 
+> AI 入口：进入设计中心可先 `design_entry({ goal: '移动端 …' })` 一次看到移动模板、流程样板、25 个部件/手势模块与路由；也可直接 `design_mobile({ action: 'list' })`，它会返回三端规范、8 个模板、8 个流程样板与 25 个部件/手势模块（5 类）的清单。
+
 ## 何时使用
 
 - 要做 iOS、Android、HarmonyOS 原生或跨端移动界面，需要平台手势、触控区、导航、权限、字体与无障碍规则；

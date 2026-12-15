@@ -1,0 +1,135 @@
+/**
+ * AI-native entry tests: design_entry must expose the live capability map,
+ * route natural-language goals, list every reusable module and stay aligned
+ * with the registered tools, plugin registry, skills and mobile catalogs.
+ */
+import { readFileSync } from 'node:fs'
+import { __internals } from '../index.js'
+import { buildDesignEntry, buildDesignEntryManifest, renderEntry, DESIGN_ENTRY_VERSION, DESIGN_ENTRY_SECTIONS } from '../lib/entry.js'
+import { getRegistry } from '../lib/plugin-registry.js'
+import { runMobile, renderMobileList } from '../lib/mobile.js'
+import { DESIGN_PROMPT_SECTION, DESIGN_SKILLS, CLI_SKILL_CONTENT } from '../lib/skill.js'
+
+let checks = 0
+function check(name, value) {
+  checks += 1
+  if (!value) throw new Error('failed: ' + name)
+}
+
+const manifest = buildDesignEntryManifest()
+const entry = buildDesignEntry()
+const overview = renderEntry(entry)
+const registryEntry = getRegistry('design-hub')
+const PORTABLE_MASTER = readFileSync(new URL('../skills/design-master.md', import.meta.url), 'utf8')
+const PORTABLE_CLI = readFileSync(new URL('../skills/design-hub-cli.md', import.meta.url), 'utf8')
+
+check('entry version', DESIGN_ENTRY_VERSION === 1 && entry.entryVersion === 1)
+check('entry identity', entry.name === '设计中心' && entry.englishName === 'Design Hub' && entry.version === JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version)
+check('entry ok/action', entry.ok === true && entry.action === 'entry' && entry.mode === 'overview')
+check('21 tools', manifest.counts.tools === 21 && manifest.tools.length === 21)
+check('10 skills', manifest.counts.skills === 10 && manifest.skills.length === 10)
+check('systems/engines/slots', manifest.counts.systems === 21 && manifest.counts.engines === 22 && manifest.counts.slots === 12 && manifest.modules.catalog.systems.length === 21 && manifest.modules.catalog.engines.length === 22)
+check('8 recipes', manifest.counts.recipes === 8 && manifest.modules.recipes.length === 8)
+check('8 mobile templates + 8 scaffolds', manifest.counts.mobileTemplates === 8 && manifest.counts.mobileScaffolds === 8 && manifest.modules.mobile.templates.length === 8 && manifest.modules.mobile.scaffolds.length === 8)
+check('25 kit modules / 5 categories', manifest.counts.mobileKitModules === 25 && manifest.counts.mobileKitCategories === 5 && manifest.modules.mobile.kit.total === 25 && manifest.modules.mobile.kit.categories.length === 5)
+check('kit categories 5 each', manifest.modules.mobile.kit.categories.every((category) => category.components.length === 5 && category.label.length > 0))
+check('gesture module ids', manifest.modules.mobile.kit.categories.find((category) => category.id === 'gesture').components.map((item) => item.id).join(',') === 'pull-refresh,drag-sort,swipe-dismiss,long-press-menu,double-tap-zoom')
+check('manifest fresh copy', (() => { manifest.tools[0].use = 'mutated'; const fresh = buildDesignEntryManifest(); return fresh.tools[0].use !== 'mutated' })())
+
+// Tool index alignment with the plugin registry and actual registered tool definition.
+const names = manifest.tools.map((tool) => tool.name)
+check('tool names unique', new Set(names).size === 21)
+check('tool set equals registry', names.slice().sort().join(',') === registryEntry.tools.slice().sort().join(',') && registryEntry.tools.length === 21)
+check('registry advertises AI entry', registryEntry.capabilities.includes('ai-entry') && registryEntry.capabilities.includes('capability-map') && registryEntry.capabilities.includes('ai-goal-routing') && registryEntry.associations.some((item) => item.target === 'ai-capability-entry'))
+const definition = __internals.entryDefinition()
+check('tool definition name', definition.name === 'design_entry')
+check('tool schema goal/section', typeof definition.parameters.properties.goal.description === 'string' && definition.parameters.properties.section.enum.join(',') === DESIGN_ENTRY_SECTIONS.join(',') && definition.parameters.additionalProperties === false)
+const toolResult = await definition.execute({ section: 'tools' })
+check('tool executes', toolResult.ok === true && toolResult.action === 'entry' && toolResult.section === 'tools' && toolResult.tools.length === 21)
+const toolText = definition.output.render({}, toolResult).map((block) => block.text).join('\n')
+check('tool renders markdown', toolText.startsWith('# 设计中心 · AI 入口') && toolText.includes('## 工具速查（21）'))
+const defaultTool = await definition.execute({})
+check('tool default overview', defaultTool.mode === 'overview' && renderEntry(defaultTool).includes('30 秒知道这里有什么'))
+check('tool invalid section fallback', (await definition.execute({ section: 'nope' })).section === 'overview')
+
+// Overview must really enumerate the module shelf, not just counts.
+check('overview compact', overview.length > 4500 && overview.length < 14000)
+check('overview counts', overview.includes('21 个工具') && overview.includes('10 个技能') && overview.includes('25 个部件/手势模块（5 类）') && overview.includes('8 个页面配方'))
+check('overview all tool names', names.every((name) => overview.includes('`' + name + '`')))
+check('overview all kit ids', manifest.modules.mobile.kit.categories.flatMap((category) => category.components).every((item) => overview.includes(item.id)))
+check('overview all template ids', manifest.modules.mobile.templates.every((item) => overview.includes(item.id)))
+check('overview all recipe ids', manifest.modules.recipes.every((item) => overview.includes(item.id)))
+check('overview category labels', ['输入与操作', '选择控件', '反馈与浮层', '结构与手势', '手势动作'].every((label) => overview.includes(label)))
+check('overview includes guardrails', overview.includes('## 护栏') && overview.includes('design_validate 有 error 不得交付') && overview.includes('design_gate'))
+check('overview next calls', overview.includes('section: "modules"') && overview.includes('category: "gesture"') && overview.includes('design-hub entry'))
+check('overview routes', overview.includes('## 按目标直接走') && overview.includes('移动规范 / 三端模板 / 部件库 / 手势模块') && overview.includes('平面 / 海报 / 印刷 / 印前预检') && overview.includes('3D 资产审阅 / 转台 / Blender 渲染') && overview.includes('视频 / 动效 / 字幕 / 关键帧审阅'))
+
+// Section filtering.
+const toolsText = renderEntry(buildDesignEntry({ section: 'tools' }))
+check('tools section', toolsText.includes('## 工具速查（21）') && names.every((name) => toolsText.includes('`' + name + '`')) && toolsText.includes('actions：list / profile / tokens') && !toolsText.includes('## 模块货架') && !toolsText.includes('## 按目标直接走'))
+const modulesText = renderEntry(buildDesignEntry({ section: 'modules' }))
+check('modules section', modulesText.includes('## 部件与手势模块') && modulesText.includes('### 手势动作（gesture，5）') && !modulesText.includes('## 工具速查'))
+check('modules full systems', manifest.modules.catalog.systems.every((item) => modulesText.includes('`' + item.id + '` ' + item.name)))
+check('modules full components names', ['拖拽排序 DragSort', '双击放大 DoubleTapZoom', '下拉刷新 PullToRefresh', '滑动关闭 SwipeDismiss', '长按菜单 LongPressMenu'].every((name) => modulesText.includes(name)))
+const routesText = renderEntry(buildDesignEntry({ section: 'routes' }))
+check('routes section', routesText.includes('## 按目标直接走（完整步骤）') && routesText.includes('design_video({ action: "frames"') && routesText.includes('关键词：') && !routesText.includes('## 工具速查'))
+const workflowsText = renderEntry(buildDesignEntry({ section: 'workflows' }))
+check('workflows section', workflowsText.includes('从 brief 到可验收页面') && workflowsText.includes('移动规范 / 样板 / 部件与手势库') && workflowsText.includes('design_gate({ action: "qa"') && !workflowsText.includes('## 工具速查'))
+const commandsText = renderEntry(buildDesignEntry({ section: 'commands' }))
+check('commands section', commandsText.includes('design-hub entry --json') && commandsText.includes('design-hub mobile action=kit platformId=ios') && commandsText.includes('design_entry({ section: "modules" })'))
+const guardrailsText = renderEntry(buildDesignEntry({ section: 'guardrails' }))
+check('guardrails section', guardrailsText.includes('official / official-source 与 adapter') && guardrailsText.includes('移动样板/部件库是原创 HTML 演示起点') && !guardrailsText.includes('## 工具速查'))
+const allText = renderEntry(buildDesignEntry({ section: 'all' }))
+check('all section complete', allText.includes('## 工具速查（21）') && allText.includes('## 设计系统（21）') && allText.includes('## 按目标直接走（完整步骤）') && allText.includes('## 常用工作流') && allText.includes('## CLI 与下钻') && allText.includes('## 护栏'))
+check('render failure graceful', renderEntry({ ok: false, error: 'boom' }).includes('boom') && renderEntry(null).includes('读取失败'))
+
+// Natural-language goal routing.
+const byGoal = (goal) => buildDesignEntry({ goal })
+const matchedIds = (goal) => byGoal(goal).goalMatches.map((item) => item.id)
+const goalText = (goal) => renderEntry(byGoal(goal))
+const mobileGoal = '给移动端做一个可以拖拽排序的手势组件'
+check('mobile goal route', matchedIds(mobileGoal)[0] === 'mobile' && byGoal(mobileGoal).matched === true)
+check('mobile goal single focused route', matchedIds(mobileGoal).join(',') === 'mobile')
+const mobileGoalText = goalText(mobileGoal)
+check('mobile goal rendered', mobileGoalText.startsWith('# 设计中心 · 按目标出发') && mobileGoalText.includes('命中关键词') && mobileGoalText.includes('design_mobile({ action: "components", category: "gesture" })') && mobileGoalText.includes('drag-sort') && mobileGoalText.includes('pull-refresh') && mobileGoalText.includes('25 个部件/手势模块'))
+check('mobile goal relevant tools', byGoal(mobileGoal).tools.filter((tool) => tool.name === 'design_mobile').length === 1 && mobileGoalText.includes('`design_mobile` — iOS / Android / HarmonyOS'))
+check('poster goal graphic', matchedIds('做一张 A4 海报，出血 3mm，300dpi 印刷') [0] === 'graphic' && goalText('做一张 A4 海报，出血 3mm，300dpi 印刷').includes('design_graphic({ action: "formats" })') && goalText('做一张 A4 海报，出血 3mm，300dpi 印刷').includes('design_graphic({ action: "plan"'))
+check('glb goal 3d', matchedIds('审阅这个 GLB 模型并渲染转台') [0] === 'model3d' && goalText('审阅这个 GLB 模型并渲染转台').includes('design_3d({ action: "inspect", path: "<model.glb>" })') && goalText('审阅这个 GLB 模型并渲染转台').includes('render'))
+check('video goal', matchedIds('检查视频字幕与黑帧，导出关键帧') [0] === 'video' && goalText('检查视频字幕与黑帧，导出关键帧').includes('design_video({ action: "inspect", path: "<video.mp4>" })'))
+check('tokens goal', matchedIds('给现有主题换肤，导出暗色令牌和 CSS 变量') [0] === 'tokens' && goalText('给现有主题换肤，导出暗色令牌和 CSS 变量').includes('design_tokens({ systemId: "<id>", tokens: "<现有令牌>" })') && goalText('给现有主题换肤，导出暗色令牌和 CSS 变量').includes('design_export'))
+check('prototype goal', matchedIds('保存原型截图并做无障碍验收') [0] === 'prototype-qa' && goalText('保存原型截图并做无障碍验收').includes('design_evidence({ action: "capture"'))
+check('web ui goal', matchedIds('帮我设计一个登录页') [0] === 'web-ui' && goalText('帮我设计一个登录页').includes('design_plan({ brief: "<产品、用户、平台、约束>" })'))
+check('system goal', matchedIds('帮我做设计系统选型和计划') [0] === 'design-system' && goalText('帮我做设计系统选型和计划').includes('design_catalog({ view: "compact", query: "<可选关键词>" })'))
+check('comfy goal', matchedIds('用 ComfyUI 生成一组图并采集结果') [0] === 'comfy-run' && goalText('用 ComfyUI 生成一组图并采集结果').includes('design_run({ action: "preflight"'))
+check('assets goal', matchedIds('把本轮文稿登记到资产库并放到画布') [0] === 'workbench-assets' && goalText('把本轮文稿登记到资产库并放到画布').includes('design_artifact({ action: "add"'))
+check('memory goal', matchedIds('读取项目设计记忆并记录决策例外') [0] === 'project-memory' && goalText('读取项目设计记忆并记录决策例外').includes('design_context({ action: "get" })'))
+check('registry goal', matchedIds('查看插件能力登记和工具清单') [0] === 'capability-registry' && goalText('查看插件能力登记和工具清单').includes('design_registry({ action: "list" })'))
+check('orientation goal', matchedIds('第一次来，不知道用哪个工具，有什么能力') [0] === 'orientation' && goalText('第一次来，不知道用哪个工具，有什么能力').includes('design_entry({ section: "modules" })'))
+const noMatch = byGoal('帮我订一份午饭')
+check('no match graceful', noMatch.matched === false && noMatch.goalMatches.length === 0 && renderEntry(noMatch).includes('没有直接命中关键词') && renderEntry(noMatch).includes('模块速览') && renderEntry(noMatch).includes('25 个部件/手势模块'))
+check('goal with section keeps goals', byGoal('移动端手势组件').mode === 'goal' && byGoal('移动端手势组件').section === 'overview')
+
+// Mobile list must be self-describing too.
+const mobileList = runMobile({ action: 'list' })
+check('mobile list scaffolds', mobileList.scaffolds.length === 8 && mobileList.counts.scaffolds === 8)
+check('mobile list components', mobileList.components.length === 25 && mobileList.counts.kitModules === 25 && mobileList.counts.kitCategories === 5)
+check('mobile list categories', mobileList.kit.categories.map((category) => category.id + ':' + category.count).join(',') === 'input:5,selection:5,feedback:5,structure:5,gesture:5')
+check('mobile list actions', mobileList.actions.includes('scaffold') && mobileList.actions.includes('components') && mobileList.actions.includes('component') && mobileList.actions.includes('kit'))
+check('mobile list component metadata', mobileList.components.find((item) => item.id === 'drag-sort').categoryLabel === '手势动作' && mobileList.components.some((item) => item.id === 'pull-refresh'))
+const listText = renderMobileList(mobileList)
+check('mobile list render', listText.includes('## 流程样板（8 × 三端可交互 HTML）') && listText.includes('## 部件与手势模块（25 个 / 5 类）') && listText.includes('`gesture` 手势动作 · 5 个') && listText.includes('design_mobile action=kit platformId=ios'))
+check('mobile list existing fields intact', mobileList.platforms.length === 3 && mobileList.templates.length === 8 && mobileList.counts.tokens === 241 && listText.includes('## 平台') && listText.includes('## 原创移动模板'))
+
+// Runtime prompt and skill copies carry the entry guidance.
+check('system prompt entry-first', DESIGN_PROMPT_SECTION.text.includes('design_entry({})') && DESIGN_PROMPT_SECTION.text.includes('design_entry({ goal') && DESIGN_PROMPT_SECTION.text.includes('25 个部件/手势模块'))
+const master = DESIGN_SKILLS.find((skill) => skill.name === 'design-master')
+const cliSkill = DESIGN_SKILLS.find((skill) => skill.name === 'design-hub-cli')
+check('design-master skill description mentions entry', master.description.includes('design_entry') && master.whenToUse.includes('设计中心'))
+check('design-master embedded entry section', master.content.includes('## 进入后第一步（AI native 入口）') && master.content.includes('design_entry({})') && master.content.includes('21 个') && master.content.includes('25 个部件/手势模块'))
+check('design-master portable entry section', PORTABLE_MASTER.includes('## 进入后第一步（AI native 入口）') && PORTABLE_MASTER.includes("`design_entry({ section: 'modules' })`") && PORTABLE_MASTER.includes('`design_mobile`：iOS/Android/HarmonyOS'))
+check('design-master embedded tool list updated', master.content.includes('`design_entry`：AI 入口与能力地图') && master.content.includes('`design_mobile`：iOS/Android/HarmonyOS') && master.content.includes('`design_registry`：'))
+check('cli skill entry updated', CLI_SKILL_CONTENT.includes('21 个工具') && CLI_SKILL_CONTENT.includes('design-hub entry 移动端手势组件') && CLI_SKILL_CONTENT.includes('design_entry') && !CLI_SKILL_CONTENT.includes('20 个工具'))
+check('portable cli skill matches entry', PORTABLE_CLI.includes('21 个工具') && PORTABLE_CLI.includes('design-hub entry --json') && PORTABLE_CLI.includes('design-hub call design_entry section=modules'))
+check('design-mobile skill mentions list', DESIGN_SKILLS.find((skill) => skill.name === 'design-mobile').content.includes("design_entry({ goal: '移动端 …' })") && DESIGN_SKILLS.find((skill) => skill.name === 'design-mobile').content.includes('25 个部件/手势模块'))
+
+console.log('design-hub AI entry: ' + String(checks) + ' checks passed')

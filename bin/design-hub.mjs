@@ -11,6 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buildDesignEntry, renderEntry } from '../lib/entry.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -171,9 +172,25 @@ function showSkill(name) {
   return readFileSync(path, 'utf8')
 }
 
-function printEntry(endpoint, host) {
+function printEntry(endpoint, host, entry) {
   const tools = Array.isArray(host.tools) ? host.tools : []
   const skills = listSkills().map((name) => name.replace(/\.md$/, ''))
+  if (entry !== null && entry !== undefined) {
+    const lines = [
+      '# 设计中心 · 统一入口',
+      '',
+      '```text',
+      'design-hub ' + VERSION,
+      'endpoint: ' + endpoint.url + ' (' + endpoint.source + ')',
+      'tools: ' + String(tools.length) + ' / skills: ' + String(skills.length),
+      '```',
+      '',
+      renderEntry(entry).replace(/^# [^\n]*\n+/, ''),
+      '',
+      '完整文档：`design-hub/ENTRY.md`、`skills/design-hub-cli.md`。',
+    ]
+    return lines.join('\n') + '\n'
+  }
   return [
     '# Design Hub 统一入口',
     '',
@@ -212,7 +229,7 @@ function printEntry(endpoint, host) {
     '- CLI 与 Agent 工具共用同一套 Host 实现；',
     '- 只监听本机回环地址，不保存凭据。',
     '',
-    '完整文档：`design-hub/ENTRY.md`、`docs/design-hub-cli.md`。',
+    '完整文档：`design-hub/ENTRY.md`、`skills/design-hub-cli.md`。',
   ].join('\n') + '\n'
 }
 
@@ -238,11 +255,18 @@ async function main() {
   }
   if (command === 'entry' || command === 'manifest') {
     const response = await request(endpoint.url, 'GET')
+    const goal = options.rest.slice(1).join(' ').trim()
+    let entry = null
+    try {
+      const toolResponse = await request(endpoint.url, 'POST', 'design_entry', goal === '' ? {} : { goal })
+      if (toolResponse.status === 200 && toolResponse.body !== null && toolResponse.body.ok === true && toolResponse.body.result !== undefined) entry = toolResponse.body.result
+    } catch (error) { /* 旧 Host 尚无 design_entry 时使用本地同版实现兜底 */ }
+    if (entry === null) entry = buildDesignEntry(goal === '' ? {} : { goal })
     if (options.json) {
-      print({ ok: response.body.ok === true, version: VERSION, endpoint: endpoint.url, source: endpoint.source, tools: response.body.tools || [], skills: listSkills().map((name) => name.replace(/\.md$/, '')) })
+      print({ ok: response.body.ok === true, version: VERSION, endpoint: endpoint.url, source: endpoint.source, tools: response.body.tools || [], skills: listSkills().map((name) => name.replace(/\.md$/, '')), entry })
       return
     }
-    process.stdout.write(printEntry(endpoint, response.body))
+    process.stdout.write(printEntry(endpoint, response.body, entry))
     return
   }
   if (command === 'tools' || command === 'list') {

@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.35.1",
+  "version": "2.36.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
@@ -73,6 +73,7 @@
     "lib/standards.js",
     "lib/validate.js",
     "lib/skill.js",
+    "lib/entry.js",
     "tests/*.mjs",
     "locale/*.json",
     "icon.svg",

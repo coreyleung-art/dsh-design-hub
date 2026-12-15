@@ -5,17 +5,27 @@
 Design Hub 把三件事放进同一个 DSH 插件：
 
 1. **设计知识**：21 个设计系统 × 22 个设计引擎，12 个语义槽位，8 个页面配方，3 个移动平台令牌包（iOS / Android / HarmonyOS）与 8 个原创移动交互模板，可执行验收标准；
-2. **设计能力**：10 个全局技能（`design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video` / `design-hub-cli` / `design-mobile`）与 20 个全局工具，任何 Agent 都能按需加载；
+2. **设计能力**：10 个全局技能（`design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video` / `design-hub-cli` / `design-mobile`）与 21 个全局工具，任何 Agent 都能按需加载；**AI 进入先调 `design_entry`**，一次拿到能力地图、工具索引、模块清单与目标路由；
 3. **设计过程**：项目记忆、Artifact / Run 索引、批注、缩略图、方案画布、平面/印前预检、3D 资产审阅/转台/交互查看/Blender PBR、视频交付预检、官方右侧栏预览、验收与交付卡。
 
 它不替代 Figma、ComfyUI 或组件库，而是把**选型 → 令牌 → 页面规格 → 生成/实现 → 文稿归集 → 评审 → 验收**串成一条可复用的流程。
 目录只是入口，不是插件全部。
 
+### AI native：进入后先调 `design_entry`
+
+```js
+design_entry({})                               // 能力地图：21 工具 / 10 技能 / 模块货架 / 场景路由 / 护栏
+design_entry({ goal: '移动端拖拽排序组件' })   // 按自然语言目标返回最相关路线、工具与模块
+design_entry({ section: 'modules' })           // 8 模板 + 8 流程样板 + 25 部件/手势模块(5 类) + 8 配方 + 系统/引擎
+```
+
+CLI 同样可用：`design-hub entry`、`design-hub entry 移动端手势组件`、`design-hub entry --json`。完整的模块清单、工作流和下一步调用都在这一个入口里；`design_mobile({ action: 'list' })` 也直接列出模板、流程样板、25 个部件/手势模块与 5 个分类。
+
 ## 对外一句话
 
 **Design Hub 是 DSH 的设计能力层与项目设计工作台：让任意智能体按同一套设计系统、令牌与验收标准完成选型、生成、归集、评审和交付。**
 
-- 对智能体：10 个全局技能 + 20 个工具，按需加载，不靠记忆编造设计系统、令牌、移动平台规范、印刷参数、3D 预算或视频交付规则；
+- 对智能体：10 个全局技能 + 21 个工具，先用 `design_entry`（或 `design_entry({ goal })`）发现能力、工具与模块，再按需加载技能，不靠记忆编造设计系统、令牌、移动平台规范、印刷参数、3D 预算或视频交付规则；
 - 对项目：品牌、系统、例外、Artifact、Run、批注与评审结论可跨会话延续；
 - 对前端：12 个语义槽位 → 5 种契约格式，另有移动端完整分层令牌包 → DTCG / CSS / Swift / Android XML / HarmonyOS ArkTS 导出，附源令牌映射与可执行验收；
 - 对协作：复用官方 `present` / 右侧栏预览，不重复造预览器。
@@ -609,7 +619,15 @@ hub.boards.create({ artifactIds }, projectPath)
 
 ## Agent 工具
 
-Host 半注册十四个工具，覆盖“记忆 → 计划 → 选型 → 配方 → 令牌 → 导出 → 文稿/运行 → 画布 → 平面/印前 → 3D 审阅 → 视频交付 → 验收”；外加八件套全局技能。
+Host 注册 **21 个工具**，覆盖“入口发现 → 记忆 → 计划 → 选型 → 配方 → 令牌 → 导出 → 移动规范/模板/部件库 → 原型/证据 → 验收闸门 → 文稿/运行 → 画布 → 平面/印前 → 3D 审阅 → 视频交付”；外加 10 个全局技能。
+
+### `design_entry`（AI 入口 · v2.36 新增）
+
+```json
+{ "goal": "移动端拖拽排序组件" }
+```
+
+第一次进入设计中心、不知道用哪个 `design_*` 工具、或想快速知道「有什么能力 / 有哪些模块可用」时先调用。不传参数返回总览：21 个工具、10 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、21 个设计系统 / 22 个设计引擎、场景路由、高频工作流、护栏与下钻调用。传 `goal` 按目标返回最多 3 条路线与相关工具/模块；`section` 可选 `overview` / `tools` / `modules` / `routes` / `workflows` / `commands` / `guardrails` / `all`。模块清单从 `lib/mobile-kit.js` 等实时目录汇总，不会与生成器漂移。CLI：`design-hub entry [目标] [--json]`。
 
 ### `design_artifact`
 
@@ -793,7 +811,8 @@ design-hub/
 ├─ lib/evals.js          # 6 个基准 brief + 100 分 rubric
 ├─ lib/standards.js      # 可执行规则 + manual 清单
 ├─ lib/validate.js       # 确定性验收器（对比度/尺度/焦点/无障碍）
-├─ lib/skill.js          # 八件套全局技能与提示
+├─ lib/entry.js          # AI-native 入口：能力地图、工具索引、模块清单与目标路由
+├─ lib/skill.js          # 10 个全局技能与设计提示
 ├─ client.js             # Web 面板（5 个工作区，含画布模式）
 ├─ locale/{zh,en}.json   # 插件管理页显示元数据
 ├─ icon.svg              # 原始图标
@@ -850,7 +869,7 @@ node tests/evals.test.mjs
 node tests/routes.mjs
 ```
 
-覆盖：目录/桥接/20 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
+覆盖：AI 入口能力地图/目标路由/模块清单、目录/桥接/21 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
 6 个 brief 的计划与 100 分评分、令牌导入/缺口/暗色/非语义、Tokens Studio/Figma 适配、
 多端导出、项目记忆读写/reset、Artifact/Run 索引、批注、缩略图、平面/印前预检、3D 资产审阅/贴图/材质/转台、视频解析/预检、designHub service、画布/布局/分组/图示/领域节点/语义边/Inspector/Frame 编辑/PNG/HTML 导出、ComfyUI submit/status/collect、Blender 检测/脚本/状态、工作台前端装配/3D 查看器/视频播放、移动三端规范/令牌/模板/导出、全局技能注册/路由/提示、路由与同源检查。
 
@@ -866,7 +885,7 @@ node tests/routes.mjs
 
 ## 下一步
 
-- 全局能力层已落地：10 个技能 + 全局提示 + 20 个工具；移动规范模块 v2.31 已接入设计目录、计划、令牌、模板、Web 面板与发布维护脚本；
+- 全局能力层已落地：10 个技能 + 全局提示 + 21 个工具（`design_entry` 提供 AI native 能力地图与目标路由）；移动规范模块已接入设计目录、计划、令牌、模板、部件库、Web 面板与发布维护脚本；
 - Artifact/Run 索引、ComfyUI adapter、Client Gallery、批注、缩略图缓存、方案画布、官方右侧栏预览已落地；
 - 画布 P0/P1 已做 Artifact 节点、平移缩放、拖拽、自动布局、分组 Frame、Frame 手动编辑、多选/框选、PNG/HTML 导出；多用户协作、自由手绘、组件/Frame 编辑未做；
 - ComfyUI 的真实 workflow 节点校验、队列取消语义仍需在真实实例上验收；
@@ -876,7 +895,7 @@ node tests/routes.mjs
 
 ## CLI 与技能包
 
-- `bin/design-hub.mjs`：20 个工具的本地 CLI，命令与 Agent 工具共用实现；
+- `bin/design-hub.mjs`：21 个工具的本地 CLI，命令与 Agent 工具共用实现；`design-hub entry [目标] [--json]` 调用同一份 `design_entry` 能力地图；
 - `skills/*.md`：10 个技能的便携副本，含 `design-hub-cli` 与 `design-mobile`；
 - Host 注册路由时写入 `~/.dsh/design-hub/cli-endpoint.json`，CLI 自动发现地址；
 - 详细用法见 `skills/design-hub-cli.md` 与 `ENTRY.md`。
@@ -889,7 +908,7 @@ design-hub skill show design-hub-cli
 
 ## 统一入口
 
-任何会话先运行 `design-hub entry`，或阅读 `ENTRY.md`；它列出 20 个工具、10 个技能、CLI 端点与稳定启动器。
+任何会话先调用 **`design_entry({})`**（或 `design_entry({ goal })`）；终端则运行 `design-hub entry [目标]` 或 `design-hub entry --json`。它们返回同一份 AI 能力地图：21 个工具、10 个技能、25 个部件/手势模块、8 个模板与流程样板、8 个页面配方、场景路由、护栏与下钻调用；`ENTRY.md` 是同一入口的说明页。
 
 ## ComfyUI 运行治理
 
