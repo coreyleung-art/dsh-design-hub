@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Mobile standards engine tests. Run: node tests/mobile.test.mjs
  */
 import {
@@ -17,6 +17,7 @@ import {
 } from '../lib/mobile.js'
 import { MOBILE_TEMPLATES } from '../lib/mobile-templates.js'
 import { MOBILE_PROFILES, MOBILE_PACK_VERSION } from '../lib/mobile-data.js'
+import { flattenTokens } from '../lib/validate.js'
 import { __internals } from '../index.js'
 
 let checks = 0
@@ -51,6 +52,7 @@ for (const profile of MOBILE_PROFILES) {
   const built = runMobile({ action: 'tokens', platformId: profile.id })
   check(profile.id + ' tokens ok', built.ok === true && built.missing.length === 0 && built.counts.core === 12)
   check(profile.id + ' flat complete', Object.keys(built.flat).length === built.counts.total)
+  check(profile.id + ' dtcg has no lost nested tokens', flattenTokens(built.mobileTokens).length === built.counts.total)
   check(profile.id + ' dark tokens', built.counts.dark >= 6)
   check(profile.id + ' dtcg extension', built.mobileTokens.$extensions['design-hub'].platformId === profile.id)
   check(profile.id + ' no placeholder', !JSON.stringify(built).includes('__PLACEHOLDER__') && !JSON.stringify(built).includes('__TYPOGRAPHY'))
@@ -81,10 +83,14 @@ for (const profile of MOBILE_PROFILES) {
   check(profile.id + ' export css', exported.files.find((file) => file.name === 'tokens.css').content.includes('--pilot-color-bg') && exported.files.find((file) => file.name === 'tokens.css').content.includes('[data-theme="dark"]'))
   const swift = exported.files.find((file) => file.name === 'DesignTokens.swift').content
   check(profile.id + ' export swift', swift.includes('import Foundation') && swift.includes('public enum PilotDesignTokens') && swift.includes('public static let touchTargetMin'))
+  const typeSwiftName = profile.id === 'android' ? 'typeTitleLarge' : profile.id === 'ios' ? 'typeTitle1' : 'typeTitleL'
+  check(profile.id + ' swift preserves member case', swift.includes(typeSwiftName) && swift.includes('colorOnBrand'))
   check(profile.id + ' export android', names.includes('res/values/colors.xml') && names.includes('res/values/dimens.xml') && names.includes('res/values-night/colors.xml'))
   check(profile.id + ' android color name', exported.files.find((file) => file.name === 'res/values/colors.xml').content.includes('pilot_color_brand'))
   const ets = exported.files.find((file) => file.name === 'DesignTokens.ets').content
   check(profile.id + ' export harmony', ets.includes('export const designTokens') && ets.includes('color:') && ets.includes('touch:'))
+  check(profile.id + ' harmony values are valid literals', !ets.includes('\\"') && ets.includes('brand: "#') && ets.includes('fgMuted: "#') && ets.includes('targetMin: "'))
+  check(profile.id + ' harmony numeric keys named', ets.includes('level1:') && !/^[ ]+\d+: /m.test(ets))
   const harmonyColors = JSON.parse(exported.files.find((file) => file.name === 'resources/base/element/color.json').content)
   check(profile.id + ' harmony color resource', Array.isArray(harmonyColors.color) && harmonyColors.color.some((entry) => entry.name === 'pilot_color_brand'))
   check(profile.id + ' export no placeholders', !exported.files.some((file) => file.content.includes('__PLACEHOLDER__')))

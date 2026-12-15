@@ -25,6 +25,7 @@
 
 ### Fixed
 
+- 修复移动端令牌导出的 DTCG 路径冲突与 ArkTS 双重转义：规范嵌套键（`color.fgMuted`、`color.on.brand`、`color.secondarySurface` 等）并存，所有令牌均可被 DTCG 扁平化；ArkTS 输出合法字符串/数值字面量，Swift 标识符保留成员大小写，并新增回归测试。
 - 修复技能测试仍按旧数量（8）断言、导致新增 `design-hub-cli` 后基线失败的问题，并将技能断言更新为当前 10 个。
 - 修正 `design_plan` 在商业/专有设计系统上的风险提示，使其指向规范、SDK 与素材授权边界，而不是笼统的“席位费用”。
 
