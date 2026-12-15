@@ -162,7 +162,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.31.0'
+const CLI_VERSION = '2.31.1'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'

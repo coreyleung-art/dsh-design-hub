@@ -90,7 +90,21 @@ for (const profile of MOBILE_PROFILES) {
   const ets = exported.files.find((file) => file.name === 'DesignTokens.ets').content
   check(profile.id + ' export harmony', ets.includes('export const designTokens') && ets.includes('color:') && ets.includes('touch:'))
   check(profile.id + ' harmony values are valid literals', !ets.includes('\\"') && ets.includes('brand: "#') && ets.includes('fgMuted: "#') && ets.includes('targetMin: "'))
+  check(profile.id + ' harmony is strict ArkTS', !ets.includes('as const') && ets.includes('export interface MobileDesignTokens') && ets.includes('export interface MobileColorTokens'))
   check(profile.id + ' harmony numeric keys named', ets.includes('level1:') && !/^[ ]+\d+: /m.test(ets))
+  const colorsXml = exported.files.find((file) => file.name === 'res/values/colors.xml').content
+  if (profile.id === 'ios') {
+    check('ios native exports use ARGB alpha', ets.includes('fgMuted: "#993C3C43"') && colorsXml.includes('>#993C3C43</color>'))
+    check('css keeps RGBA alpha', exported.files.find((file) => file.name === 'tokens.css').content.includes('#3C3C4399'))
+    check('swift keeps documented RGBA alpha', swift.includes('public static let colorFgMuted: String = "#3C3C4399"'))
+  }
+  if (profile.id === 'harmonyos') {
+    check('harmony native export converts RGBA to ARGB', ets.includes('fg: "#E5000000"') && !ets.includes('#000000E5') && colorsXml.includes('>#E5000000</color>'))
+    const baseColors = JSON.parse(exported.files.find((file) => file.name === 'resources/base/element/color.json').content)
+    const darkColors2 = JSON.parse(exported.files.find((file) => file.name === 'resources/dark/element/color.json').content)
+    check('harmony color resources use ARGB', baseColors.color.find((entry) => entry.name === 'pilot_color_fg').value === '#E5000000' && darkColors2.color.find((entry) => entry.name === 'pilot_color_fg').value === '#E5FFFFFF')
+    check('harmony css keeps RGBA order', exported.files.find((file) => file.name === 'tokens.css').content.includes('#000000E5'))
+  }
   const harmonyColors = JSON.parse(exported.files.find((file) => file.name === 'resources/base/element/color.json').content)
   check(profile.id + ' harmony color resource', Array.isArray(harmonyColors.color) && harmonyColors.color.some((entry) => entry.name === 'pilot_color_brand'))
   check(profile.id + ' export no placeholders', !exported.files.some((file) => file.content.includes('__PLACEHOLDER__')))

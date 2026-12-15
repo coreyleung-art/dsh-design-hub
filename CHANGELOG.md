@@ -2,6 +2,24 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.31.1] - 2026-12-15
+
+### Fixed
+
+- 修复 Android XML 与 HarmonyOS ArkTS/`color.json` 的颜色通道顺序：在原生导出边界把 DTCG/CSS 的 RGBA `#RRGGBBAA` 转为 Android/ArkUI 要求的 ARGB `#AARRGGBB`。含 alpha 的令牌（如 HarmonyOS `font_primary #000000E5`）现在导出为 `#E5000000`，不再被原生端静默解释成透明度为 00 的错误颜色；DTCG/CSS/Swift 仍保持并注明 RGBA 顺序。
+- 修复严格 ArkTS 不接受旧 `DesignTokens.ets` 的问题：移除不支持的 `as const` 与未类型化对象字面量，改为显式接口与类型注解导出 `designTokens`。真实 HarmonyOS `hvigor assembleHap` 编译通过。
+- 修复 ArkTS 键名丢失成员大小写的问题（如 `fgMuted`、`onBrand`、`typeTitleLarge`、`level1`），并保持 `designTokens.color/text/space/radius/touch` 访问方式不变。
+
+### Added
+
+- 新增 `scripts/native-acceptance.mjs` 与 `npm run test:native`：自动生成三端导出物并在本机工具链可用时执行 Android `aapt2` 资源编译链接、HarmonyOS `hvigor` 严格 ArkTS/资源/HAP 构建、Swift `swiftc` 编译；缺失工具链会明确 SKIP。
+- 新增 `docs/acceptance-2026-12-15.md`，记录 Web「移动规范」页真实点检与原生编译验收结果。Android 三套资源（115/63/63 个 `pilot_*` 符号）均完成 compile+link；HarmonyOS 生成未签名 HAP 并通过 BUILD SUCCESSFUL；Swift 因本机无 `swiftc` 跳过真实编译并保留结构检查。
+- 移动测试新增原生 ARGB、严格 ArkTS 接口与 Swift 标识符回归断言，`tests/mobile.test.mjs` 现为 156 项检查。
+
+### Changed
+
+- 更新 README、移动调研报告与维护手册中的原生格式约定、重新加载方法和可选原生验收步骤。
+
 ## [2.31.0] - 2026-12-15
 
 ### Added

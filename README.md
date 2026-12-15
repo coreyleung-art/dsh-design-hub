@@ -146,7 +146,8 @@ design_mobile({ action: 'export', platformId: 'ios', targets: ['json','css','swi
 ```
 
 - **令牌包**：iOS 63 项、Android 115 项、HarmonyOS 63 项；每项带 `sourceIds` 与 `official` / `official-source` / `adapter` 证据状态，不把适配基线说成官方规范。`tokens/dark` 是可交给 `design_export` 的 12 语义槽投影，`mobileTokens` 是完整 DTCG 分层包。
-- **导出**：完整移动包可导出 DTCG JSON、CSS（预览 px）、Swift 常量、Android `values` / `values-night` XML、HarmonyOS ArkTS `DesignTokens.ets` 与 `color.json` 深浅色资源。
+- **导出**：完整移动包可导出 DTCG JSON、CSS（预览 px）、Swift 常量、Android `values` / `values-night` XML、HarmonyOS ArkTS `DesignTokens.ets` 与 `color.json` 深浅色资源。DTCG/CSS/Swift 使用 `#RRGGBBAA`（RGBA），Android XML 与 ArkUI 原生文件自动转换为 `#AARRGGBB`（ARGB）；`DesignTokens.ets` 采用显式接口注解以通过严格 ArkTS 编译。
+- **原生验收**：`node scripts/native-acceptance.mjs --out <dir>`（`npm run test:native`）会在本机有工具链时用 Android `aapt2` 编译链接 XML、用 HarmonyOS `hvigor` 做严格 ArkTS/资源编译并打包 HAP、用 `swiftc` 编译 Swift 消费者；缺失工具链显式跳过。2026-12-15 实测 Android 三套资源与 HarmonyOS HAP 均编译通过，Swift 本机缺编译器，详见 [验收记录](docs/acceptance-2026-12-15.md)。
 - **模板库**：`onboarding` / `sign-in` / `home-tabs` / `list-detail` / `settings` / `bottom-sheet` / `checkout` / `feedback-states` 共 8 个原创流程规格；带页面/区块/状态、令牌解析、无障碍、三端适配与验收，不复制任何专有字体、图标、截图或 UI Kit 文件。
 - **调研与边界**：完整中文调研见 [移动端设计调研](docs/mobile-design-research.md)，逐项来源见 [docs/mobile-research](docs/mobile-research/)；重点未确认/冲突项（例如 HarmonyOS 页面背景色与现行浮层阴影、Android Figma Kit 许可、iOS 无统一动效时长）均显式记录。
 - **维护**：`node scripts/verify.mjs` 核验目录/数据/测试；`docs/MAINTENANCE.md` 与 `scripts/release.mjs` 约定版本、线上仓库、本地链接安装与 `~/.dsh/design-hub/upgrade-log.jsonl` 升级日志的闭环。

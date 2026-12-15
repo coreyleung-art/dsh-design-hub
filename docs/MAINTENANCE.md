@@ -17,6 +17,7 @@
 1. **同步并检查工作区**：`git status`、`git fetch origin`（含 Gitee 时也检查其 `main`）。若远端已前进，先合并而不是覆盖。
 2. **实现升级**：数据更新优先改 `lib/mobile-data.js`、`lib/mobile-templates.js` 与相关来源说明；不要直接搬运专有字体、图标、截图、Figma Kit 或 SDK。官方值/适配值必须继续区分 `official` / `official-source` / `adapter`，并更新 `reviewedAt`。
 3. **测试**：`node scripts/verify.mjs`。默认运行全部确定性测试，并显式跳过依赖真实浏览器的视觉证据测试；可用 `node scripts/verify.mjs --browser` 在具备可用 Chrome/Edge 的环境强制启用。视频帧测试在 ffmpeg 或测试素材缺失时自动跳过。
+   涉及移动导出格式改动时再加做原生验收：`node scripts/native-acceptance.mjs --out <dir>`。Android 需设置 `ANDROID_HOME` 指向 SDK；HarmonyOS 需先加载含 `hvigorw` 的环境（或设置 `HVIGORW`/`DEVECO_SDK_HOME`）；Swift 在 `swiftc` 可用时自动编译。缺失工具链会明确标记 SKIP，不能把 SKIP 计为通过。
 4. **准备版本**：把本版本 Markdown 变更说明写入临时文件，然后：
 
    ```powershell
@@ -32,7 +33,7 @@
    ```
 
    它会依次：运行 `verify` → 提交未提交的发布改动 → 推送 `origin main` → 若存在 `gitee` remote 则推送 `gitee main` → 检查本地 profile 安装版本与当前运行 Host → 写入本地升级日志。
-7. **让运行态生效**：如果日志显示 `runtimeReloadRequired: true` 或 Host 版本仍是旧版，请在 DSH 中重载插件/重启桌面应用（不要在工作进程中热改模块）。重载后运行：
+7. **让运行态生效**：如果日志显示 `runtimeReloadRequired: true` 或 Host 版本仍是旧版，请在 DSH 中重载插件/重启桌面应用（不要在工作进程中热改模块）。Host 已加载 design-hub 时可用 `plugin_manager` 的 `set_plugin(target: 'include:design-hub', enabled: true)` 触发重载；若重载后 Host 条目暂时缺失或 CLI 端点失联，请重启 DSH 再检查。重载后运行：
 
    ```powershell
    & "$env:USERPROFILE\.dsh\design-hub\design-hub.cmd" entry

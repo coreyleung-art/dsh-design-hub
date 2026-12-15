@@ -115,6 +115,13 @@ design_mobile({ action: 'compare', platformIds: ['ios','android','harmonyos'] })
 
 CLI：`design-hub mobile action=list`、`design-hub mobile action=tokens platformId=android`、`design-hub call design_mobile action=export platformId=harmonyos targets=json,css,swift,android,harmony`。Web 面板新增「移动规范」页；`design_plan({ platformId: 'ios' | 'android' | 'harmonyos' })` 会优先选择对应系统、平台化无障碍/响应式要求并给出移动规范包与模板下一步。
 
+**原生格式约定（v2.31.1 起经真实编译验证）**：
+
+- DTCG JSON、CSS 与 Swift 常量中的颜色保持 `#RRGGBB` / `#RRGGBBAA`（RGBA 顺序）；Swift 注释明确说明该顺序。
+- Android XML 资源（`colors.xml` / `values-night`）与 HarmonyOS ArkTS / `color.json` 会转换为原生 `#AARRGGBB`：[Huawei ResourceColor](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-types) 的 argb 示例为 `#ff000000`，restool 颜色资源只接受 `#rgb` / `#argb` / `#rrggbb` / `#aarrggbb`。因此 `font_primary` 的 `#000000E5` 在鸿蒙原生导出中为 `#E5000000`，不会误丢 alpha。
+- `DesignTokens.ets` 使用显式 `interface` + 类型注解导出 `designTokens`，不使用 ArkTS 不支持的 `as const` 或未类型化对象字面量；`designTokens.text.title` / `designTokens.space.md` / `designTokens.color.bg` 等 API 保持不变。
+- 可用 `node scripts/native-acceptance.mjs --out <dir>` 进行可选原生验收：Android SDK `aapt2` 编译链接三套 XML，HarmonyOS `hvigor` 以严格 ArkTS 编译并打包 HAP，Swift 在安装 `swiftc` 时编译；缺失工具链会显式跳过。2026-12-15 的实测结果见 [原生与页面验收记录](acceptance-2026-12-15.md)。
+
 ### 4.3 模板库
 
 `onboarding`、`sign-in`、`home-tabs`、`list-detail`、`settings`、`bottom-sheet`、`checkout`、`feedback-states`。每个模板包含页面/区块/组件/状态、令牌列表、无障碍、三端 `platformNotes` 与验收清单；解析时可获得模板令牌在当前平台的实际值与证据状态。
