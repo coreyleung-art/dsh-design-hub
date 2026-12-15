@@ -513,8 +513,40 @@ h2 { font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700
 .kit-swipe-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .kit-meta-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-left: var(--space-md); color: var(--color-fg-muted); font-size: var(--text-caption); line-height: 1.45; }
 .kit-meta-list li { list-style: disc; }
+/* ---- gesture modules ---- */
+.kit-refresh-shell { position: relative; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+.kit-refresh-indicator { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: var(--space-sm); color: var(--color-fg-muted); font-size: var(--text-caption); font-weight: 600; }
+.kit-refresh-surface { position: relative; z-index: 1; background: var(--color-bg); transform: translateY(0); transition: transform var(--motion-fast) ease; touch-action: pan-x; user-select: none; cursor: grab; }
+.kit-refresh-content { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); }
+.kit-refresh-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-left: var(--space-md); color: var(--color-fg-muted); font-size: var(--text-caption); line-height: 1.45; }
+.kit-refresh-list li { list-style: disc; }
+.kit-drag-list { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.kit-drag-item { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); transition: box-shadow var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.kit-drag-item.is-dragging { z-index: 3; border-color: var(--color-focus); box-shadow: var(--shadow-overlay); transition: none; }
+.kit-drag-main { display: flex; align-items: center; gap: var(--space-sm); }
+.kit-drag-order { flex: 0 0 auto; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-fg); font-size: var(--text-caption); font-weight: 700; }
+.kit-drag-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kit-drag-handle { flex: 0 0 auto; width: var(--touch-min); height: var(--touch-min); min-width: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-fg-muted); cursor: grab; touch-action: none; }
+.kit-drag-handle:active { cursor: grabbing; }
+.kit-drag-handle svg { width: 24px; height: 24px; display: block; }
+.kit-drag-moves { display: flex; flex-wrap: wrap; gap: 4px; }
+.kit-move-btn { min-width: var(--touch-min); min-height: var(--touch-min); padding: 0 var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-bg); color: var(--color-fg); font-size: max(var(--text-label), 12px); line-height: 1.3; font-weight: 600; cursor: pointer; }
+.kit-move-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.kit-dismiss-slot { display: flex; align-items: center; min-height: calc(var(--touch-min) + 40px); }
+.kit-dismiss-card { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: calc(var(--touch-min) + 24px); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); touch-action: pan-y; user-select: none; transition: transform var(--motion-fast) ease, opacity var(--motion-fast) ease; }
+.kit-dismiss-icon { flex: 0 0 auto; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface)); color: var(--color-fg); }
+.kit-dismiss-icon svg { width: 20px; height: 20px; display: block; }
+.kit-dismiss-card .grow, .kit-longpress-card .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kit-longpress-card { display: flex; align-items: center; gap: var(--space-sm); min-height: calc(var(--touch-min) + 24px); padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); touch-action: manipulation; user-select: none; transition: border-color var(--motion-fast) ease, transform var(--motion-fast) ease; }
+.kit-longpress-card.is-pressing { border-color: var(--color-focus); transform: scale(0.985); }
+.kit-longpress-art { flex: 0 0 auto; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface)); color: var(--color-fg); }
+.kit-longpress-art svg { width: 24px; height: 24px; display: block; }
+.kit-longpress-card .btn { flex: 0 0 auto; min-width: var(--touch-min); white-space: nowrap; }
+.kit-zoom-viewport { position: relative; overflow: hidden; height: 220px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-brand) 12%, var(--color-surface)); color: var(--color-fg); touch-action: none; user-select: none; cursor: zoom-in; }
+.kit-zoom-media { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; transform: scale(1); transform-origin: 50% 50%; transition: transform var(--motion-standard) ease; }
+.kit-zoom-media svg { width: 140px; height: 140px; display: block; }
 @media (max-width: 379px) { .kit-otp-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .kit-progress-fill, .kit-swipe-content { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .kit-progress-fill, .kit-swipe-content, .kit-refresh-surface, .kit-drag-item, .kit-dismiss-card, .kit-longpress-card, .kit-zoom-media { transition: none; } }
 
   </style>
 </head>
@@ -530,7 +562,7 @@ h2 { font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700
   <main class="app-scroll" id="kit-main">
     <div class="screen kit-screen stack-lg">
       <div class="hero">
-        <p class="eyebrow">MOBILE KIT · Android · 20 个交互模块</p>
+        <p class="eyebrow">MOBILE KIT · Android · 25 个交互模块</p>
         <h1>交互部件库</h1>
         <p class="lead">点选、输入或拖动，体验可复用的零部件与不同交互方式。所有状态都由当前平台令牌驱动。</p>
       </div>
@@ -540,8 +572,9 @@ h2 { font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700
           <button type="button" class="chip kit-filter" data-kit-filter="selection" aria-pressed="false">选择控件</button>
           <button type="button" class="chip kit-filter" data-kit-filter="feedback" aria-pressed="false">反馈与浮层</button>
           <button type="button" class="chip kit-filter" data-kit-filter="structure" aria-pressed="false">结构与手势</button>
+          <button type="button" class="chip kit-filter" data-kit-filter="gesture" aria-pressed="false">手势动作</button>
       </div>
-      <p id="kit-count" class="caption" role="status" aria-live="polite">显示 20 个模块</p>
+      <p id="kit-count" class="caption" role="status" aria-live="polite">显示 25 个模块</p>
       <section class="kit-group" data-kit-group="input" aria-labelledby="kit-cat-input">
         <div class="kit-group-head"><h2 id="kit-cat-input">输入与操作</h2><span class="caption">5 个模块</span></div>
         <article class="kit-card card" data-kit-card data-component-id="buttons" data-category="input" aria-labelledby="kit-title-buttons">
@@ -907,6 +940,147 @@ h2 { font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700
       </div></div>
         </article>
       </section>
+      <section class="kit-group" data-kit-group="gesture" aria-labelledby="kit-cat-gesture">
+        <div class="kit-group-head"><h2 id="kit-cat-gesture">手势动作</h2><span class="caption">5 个模块</span></div>
+        <article class="kit-card card" data-kit-card data-component-id="pull-refresh" data-category="gesture" aria-labelledby="kit-title-pull-refresh">
+          <div class="kit-card-head">
+            <span class="tag-pill">21 · 手势动作</span>
+            <h2 id="kit-title-pull-refresh">下拉刷新 PullToRefresh</h2>
+            <p class="caption">在列表顶部下拉超过阈值后松手刷新：带阻力位移、松开/刷新文案、加载动画与按钮替代入口。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="kit-refresh-shell" id="kit-refresh-shell" aria-busy="false">
+          <div class="kit-refresh-indicator" id="kit-refresh-indicator" aria-live="polite"><span class="spinner" id="kit-refresh-spinner" aria-hidden="true" hidden></span><span id="kit-refresh-label">下拉刷新</span></div>
+          <div class="kit-refresh-surface" id="kit-refresh-surface">
+            <div class="kit-refresh-content">
+              <div class="row between"><strong>今日灵感</strong><span class="caption" id="kit-refresh-time">更新于 18:12</span></div>
+              <p class="caption">向下拖动列表，松手刷新；阈值 64px。</p>
+              <ul class="kit-refresh-list"><li>桂花拿铁新到店</li><li>本周精选 · 城市小店</li><li>手作陶杯限量上架</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="kit-row"><button type="button" id="kit-refresh-button" class="btn btn-secondary">按钮刷新</button><span class="caption">无手势替代入口</span></div>
+        <p id="kit-refresh-status" class="notice" role="status" aria-live="polite" hidden></p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="drag-sort" data-category="gesture" aria-labelledby="kit-title-drag-sort">
+          <div class="kit-card-head">
+            <span class="tag-pill">22 · 手势动作</span>
+            <h2 id="kit-title-drag-sort">拖拽排序 DragSort</h2>
+            <p class="caption">按住握柄上下拖动重新排序列表；每个握柄还提供可见的“上移/下移”按钮与焦点管理。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <p class="caption" id="kit-drag-help">按住右侧握柄上下拖动排序；键盘或读屏可直接使用每项的“上移/下移”按钮。</p>
+        <ol class="kit-drag-list" id="kit-drag-list" aria-label="灵感排序"><li class="kit-drag-item" data-drag-id="latte" data-label="桂花拿铁">
+          <div class="kit-drag-main">
+            <span class="kit-drag-order" aria-hidden="true">1</span>
+            <span class="kit-drag-copy"><strong>桂花拿铁</strong><span class="caption">热饮 · 28 元</span></span>
+            <button type="button" class="kit-drag-handle" data-drag-handle aria-label="拖动排序：桂花拿铁" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"></circle><circle cx="15" cy="6" r="1.8"></circle><circle cx="9" cy="12" r="1.8"></circle><circle cx="15" cy="12" r="1.8"></circle><circle cx="9" cy="18" r="1.8"></circle><circle cx="15" cy="18" r="1.8"></circle></svg></button>
+          </div>
+          <div class="kit-drag-moves" role="group" aria-label="桂花拿铁排序按钮">
+            <button type="button" class="kit-move-btn" data-move="up" aria-label="上移：桂花拿铁">上移</button>
+            <button type="button" class="kit-move-btn" data-move="down" aria-label="下移：桂花拿铁">下移</button>
+          </div>
+        </li>
+        <li class="kit-drag-item" data-drag-id="croissant" data-label="海盐可颂">
+          <div class="kit-drag-main">
+            <span class="kit-drag-order" aria-hidden="true">2</span>
+            <span class="kit-drag-copy"><strong>海盐可颂</strong><span class="caption">烘焙 · 16 元</span></span>
+            <button type="button" class="kit-drag-handle" data-drag-handle aria-label="拖动排序：海盐可颂" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"></circle><circle cx="15" cy="6" r="1.8"></circle><circle cx="9" cy="12" r="1.8"></circle><circle cx="15" cy="12" r="1.8"></circle><circle cx="9" cy="18" r="1.8"></circle><circle cx="15" cy="18" r="1.8"></circle></svg></button>
+          </div>
+          <div class="kit-drag-moves" role="group" aria-label="海盐可颂排序按钮">
+            <button type="button" class="kit-move-btn" data-move="up" aria-label="上移：海盐可颂">上移</button>
+            <button type="button" class="kit-move-btn" data-move="down" aria-label="下移：海盐可颂">下移</button>
+          </div>
+        </li>
+        <li class="kit-drag-item" data-drag-id="coldbrew" data-label="青柠冷萃">
+          <div class="kit-drag-main">
+            <span class="kit-drag-order" aria-hidden="true">3</span>
+            <span class="kit-drag-copy"><strong>青柠冷萃</strong><span class="caption">冰饮 · 26 元</span></span>
+            <button type="button" class="kit-drag-handle" data-drag-handle aria-label="拖动排序：青柠冷萃" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"></circle><circle cx="15" cy="6" r="1.8"></circle><circle cx="9" cy="12" r="1.8"></circle><circle cx="15" cy="12" r="1.8"></circle><circle cx="9" cy="18" r="1.8"></circle><circle cx="15" cy="18" r="1.8"></circle></svg></button>
+          </div>
+          <div class="kit-drag-moves" role="group" aria-label="青柠冷萃排序按钮">
+            <button type="button" class="kit-move-btn" data-move="up" aria-label="上移：青柠冷萃">上移</button>
+            <button type="button" class="kit-move-btn" data-move="down" aria-label="下移：青柠冷萃">下移</button>
+          </div>
+        </li>
+        <li class="kit-drag-item" data-drag-id="mug" data-label="手作陶杯">
+          <div class="kit-drag-main">
+            <span class="kit-drag-order" aria-hidden="true">4</span>
+            <span class="kit-drag-copy"><strong>手作陶杯</strong><span class="caption">器物 · 88 元</span></span>
+            <button type="button" class="kit-drag-handle" data-drag-handle aria-label="拖动排序：手作陶杯" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"></circle><circle cx="15" cy="6" r="1.8"></circle><circle cx="9" cy="12" r="1.8"></circle><circle cx="15" cy="12" r="1.8"></circle><circle cx="9" cy="18" r="1.8"></circle><circle cx="15" cy="18" r="1.8"></circle></svg></button>
+          </div>
+          <div class="kit-drag-moves" role="group" aria-label="手作陶杯排序按钮">
+            <button type="button" class="kit-move-btn" data-move="up" aria-label="上移：手作陶杯">上移</button>
+            <button type="button" class="kit-move-btn" data-move="down" aria-label="下移：手作陶杯">下移</button>
+          </div>
+        </li></ol>
+        <p id="kit-drag-status" class="caption" role="status" aria-live="polite">当前顺序：桂花拿铁 → 海盐可颂 → 青柠冷萃 → 手作陶杯</p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="swipe-dismiss" data-category="gesture" aria-labelledby="kit-title-swipe-dismiss">
+          <div class="kit-card-head">
+            <span class="tag-pill">23 · 手势动作</span>
+            <h2 id="kit-title-swipe-dismiss">滑动关闭 SwipeDismiss</h2>
+            <p class="caption">把通知卡片向左或向右滑走即可关闭，低于阈值会回弹；关闭按钮与恢复按钮提供无手势路径。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <p class="caption">向左或向右滑动超过 80px 关闭提示，也可点“关闭”按钮。</p>
+        <div class="kit-dismiss-slot" id="kit-dismiss-slot">
+          <div class="kit-dismiss-card" id="kit-dismiss-card" data-dismissed="false">
+            <span class="kit-dismiss-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"></path></svg></span>
+            <div class="grow"><strong>新版本已准备好</strong><span class="caption">下一次启动时生效，本次不会打断你。</span></div>
+            <button type="button" id="kit-dismiss-close" class="btn-link inline-action">关闭</button>
+          </div>
+        </div>
+        <div class="kit-row"><button type="button" id="kit-dismiss-restore" class="btn btn-secondary" hidden>恢复提示卡片</button></div>
+        <p id="kit-dismiss-status" class="notice" role="status" aria-live="polite" hidden></p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="long-press-menu" data-category="gesture" aria-labelledby="kit-title-long-press-menu">
+          <div class="kit-card-head">
+            <span class="tag-pill">24 · 手势动作</span>
+            <h2 id="kit-title-long-press-menu">长按菜单 LongPressMenu</h2>
+            <p class="caption">在卡片上按住约 0.65 秒打开管理菜单，提前松手或移动会取消；“更多操作”按钮提供键盘与读屏入口。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <p class="caption" id="kit-longpress-help">在卡片上按住约 0.65 秒打开上下文菜单；短按或移动会取消。也可用“更多操作”按钮。</p>
+        <div class="kit-longpress-card" id="kit-longpress-card" role="group" aria-labelledby="kit-longpress-label" aria-describedby="kit-longpress-help">
+          <span class="kit-longpress-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"></path></svg></span>
+          <div class="grow"><strong id="kit-longpress-label">春日城市漫步清单</strong><span class="caption">12 个收藏地点 · 长按管理</span></div>
+          <button type="button" id="kit-longpress-more" class="btn btn-secondary btn-sm" aria-haspopup="dialog">更多操作</button>
+        </div>
+        <p id="kit-longpress-status" class="notice" role="status" aria-live="polite" hidden></p>
+        <dialog id="kit-longpress-dialog" class="kit-dialog" aria-labelledby="kit-longpress-title">
+          <h3 id="kit-longpress-title">管理这条清单</h3>
+          <p class="lead">长按已触发。选择一项操作（本地演示）。</p>
+          <div class="kit-action-list">
+            <button type="button" class="kit-action-btn" data-kit-longpress-action="置顶清单">置顶清单</button>
+            <button type="button" class="kit-action-btn" data-kit-longpress-action="复制清单链接">复制清单链接</button>
+            <button type="button" class="kit-action-btn" data-kit-longpress-action="删除清单">删除清单</button>
+          </div>
+          <button type="button" id="kit-longpress-cancel" class="btn btn-secondary btn-block">取消</button>
+        </dialog>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="double-tap-zoom" data-category="gesture" aria-labelledby="kit-title-double-tap-zoom">
+          <div class="kit-card-head">
+            <span class="tag-pill">25 · 手势动作</span>
+            <h2 id="kit-title-double-tap-zoom">双击放大 DoubleTapZoom</h2>
+            <p class="caption">连续轻点图片两次放大到轻点处，再次双击恢复；显式的放大/恢复按钮支持键盘与读屏。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <p class="caption" id="kit-zoom-help">在图片上连续轻点两次放大到轻点处，再次双击恢复；也可用下方按钮。</p>
+        <div class="kit-zoom-viewport" id="kit-zoom-viewport" aria-describedby="kit-zoom-help">
+          <div class="kit-zoom-media" id="kit-zoom-media" data-zoomed="false" role="img" aria-label="桂花拿铁产品插画，可双击放大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"></path><path d="M16 9h2a3 3 0 0 1 0 6h-2M8 4v2M12 4v2"></path><circle cx="9" cy="12" r="1.4" fill="currentColor"></circle></svg></div>
+        </div>
+        <div class="row between">
+          <span id="kit-zoom-state" class="caption" role="status" aria-live="polite">1.0× · 双击图片放大</span>
+          <button type="button" id="kit-zoom-toggle" class="btn btn-secondary btn-sm" aria-pressed="false">放大图片</button>
+        </div>
+      </div></div>
+        </article>
+      </section>
       <p class="caption">原创建模样板 · 令牌包 2026.12.1 · 每个部件均为本地演示，不访问网络、不发真实通知或支付。</p>
     </div>
   </main>
@@ -1077,6 +1251,68 @@ h2 { font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700
   function endDrag(){ if (startX === null) return; var wasDragging = dragging; startX = null; dragging = false; content.style.transition = ""; content.style.transform = ""; if (wasDragging) setOpen(lastX < -64, false); }
   content.addEventListener("pointerup", endDrag); content.addEventListener("pointercancel", endDrag);
   document.addEventListener("keydown", function(event){ if (event.key === "Escape" && open) { event.preventDefault(); setOpen(false, true); } });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var shell = byId("kit-refresh-shell"); var surface = byId("kit-refresh-surface"); var label = byId("kit-refresh-label"); var spinner = byId("kit-refresh-spinner"); var time = byId("kit-refresh-time"); var status = byId("kit-refresh-status"); var button = byId("kit-refresh-button");
+  var startX = null; var startY = null; var dragging = false; var distance = 0; var refreshing = false; var threshold = 64; var hold = 56;
+  function refresh(){ if (refreshing) return; refreshing = true; button.disabled = true; surface.style.transition = ""; surface.style.transform = "translateY(" + hold + "px)"; spinner.hidden = false; label.textContent = "正在刷新…"; shell.setAttribute("aria-busy", "true"); status.hidden = true; window.setTimeout(function(){ refreshing = false; button.disabled = false; surface.style.transform = "translateY(0)"; spinner.hidden = true; label.textContent = "下拉刷新"; shell.setAttribute("aria-busy", "false"); time.textContent = "更新于 刚刚"; status.textContent = "已刷新，内容更新于刚刚（本地演示）。"; status.hidden = false; }, 900); }
+  surface.addEventListener("pointerdown", function(event){ if (refreshing) return; if (event.pointerType === "mouse" && event.button !== 0) return; startX = event.clientX; startY = event.clientY; dragging = false; distance = 0; try { surface.setPointerCapture(event.pointerId); } catch (error) {} });
+  surface.addEventListener("pointermove", function(event){ if (startX === null || refreshing) return; var dy = event.clientY - startY; var dx = event.clientX - startX; if (!dragging) { if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { if (dy < 0) startX = null; return; } if (dy < 8) return; dragging = true; surface.style.transition = "none"; } distance = Math.min(100, dy * 0.8); surface.style.transform = "translateY(" + distance + "px)"; label.textContent = distance >= threshold ? "松开刷新" : "下拉刷新"; });
+  function endDrag(){ if (startX === null) return; var wasDragging = dragging; startX = null; dragging = false; if (!wasDragging) return; if (distance >= threshold && !refreshing) { refresh(); } else { surface.style.transition = ""; surface.style.transform = "translateY(0)"; label.textContent = "下拉刷新"; } }
+  surface.addEventListener("pointerup", endDrag); surface.addEventListener("pointercancel", endDrag);
+  button.addEventListener("click", refresh);
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var list = byId("kit-drag-list"); var status = byId("kit-drag-status"); var dragState = null;
+  function items(){ return Array.prototype.slice.call(list.querySelectorAll(".kit-drag-item")); }
+  function update(){ var current = items(); current.forEach(function(item, index){ item.querySelector(".kit-drag-order").textContent = String(index + 1); var buttons = item.querySelectorAll("[data-move]"); buttons[0].disabled = index === 0; buttons[1].disabled = index === current.length - 1; }); status.textContent = "当前顺序：" + current.map(function(item){ return item.getAttribute("data-label"); }).join(" → "); }
+  function move(item, direction){ var current = items(); var index = current.indexOf(item); var target = index + direction; if (target < 0 || target >= current.length) return; var sibling = current[target]; if (direction < 0) list.insertBefore(item, sibling); else list.insertBefore(sibling, item); update(); var buttons = item.querySelectorAll("[data-move]"); var wanted = direction < 0 ? buttons[0] : buttons[1]; if (wanted && !wanted.disabled) wanted.focus(); else { var other = direction < 0 ? buttons[1] : buttons[0]; if (other && !other.disabled) other.focus(); } }
+  list.addEventListener("click", function(event){ var button = event.target.closest("[data-move]"); if (!button) return; var item = button.closest(".kit-drag-item"); var buttons = item.querySelectorAll("[data-move]"); move(item, button === buttons[0] ? -1 : 1); });
+  list.querySelectorAll("[data-drag-handle]").forEach(function(handle){
+    handle.addEventListener("pointerdown", function(event){ if (event.pointerType === "mouse" && event.button !== 0) return; var item = handle.closest(".kit-drag-item"); dragState = { item: item, handle: handle, startY: event.clientY, moved: 0 }; item.classList.add("is-dragging"); handle.setAttribute("aria-pressed", "true"); try { handle.setPointerCapture(event.pointerId); } catch (error) {} event.preventDefault(); });
+    handle.addEventListener("pointermove", function(event){ if (!dragState || dragState.handle !== handle) return; var dy = event.clientY - dragState.startY; dragState.moved = Math.abs(dy); dragState.item.style.transform = "translateY(" + dy + "px)"; });
+    function finish(event){ if (!dragState || dragState.handle !== handle) return; var state = dragState; dragState = null; state.item.classList.remove("is-dragging"); state.item.style.transform = ""; handle.setAttribute("aria-pressed", "false"); if (state.moved >= 8 && event.type === "pointerup") { var others = items().filter(function(entry){ return entry !== state.item; }); var before = others.filter(function(entry){ var rect = entry.getBoundingClientRect(); return rect.top + rect.height / 2 < event.clientY; }); var reference = others[before.length] || null; if (reference) list.insertBefore(state.item, reference); else list.appendChild(state.item); update(); } }
+    handle.addEventListener("pointerup", finish); handle.addEventListener("pointercancel", finish);
+  });
+  update();
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var card = byId("kit-dismiss-card"); var close = byId("kit-dismiss-close"); var restore = byId("kit-dismiss-restore"); var status = byId("kit-dismiss-status");
+  var startX = null; var startY = null; var dx = 0; var dragging = false;
+  function hide(text){ card.style.transition = ""; card.style.transform = "translateX(" + (dx >= 0 ? 340 : -340) + "px)"; card.style.opacity = "0"; status.textContent = text; status.hidden = false; restore.hidden = false; window.setTimeout(function(){ card.hidden = true; card.style.transition = ""; card.style.transform = ""; card.style.opacity = ""; }, 170); }
+  close.addEventListener("click", function(){ dx = 1; hide("已关闭提示（按钮）。可恢复卡片再次体验。"); });
+  restore.addEventListener("click", function(){ card.hidden = false; card.style.transition = ""; card.style.transform = ""; card.style.opacity = ""; restore.hidden = true; status.hidden = true; card.setAttribute("data-dismissed", "false"); close.focus(); });
+  card.addEventListener("pointerdown", function(event){ if (event.target.closest("button")) return; if (event.pointerType === "mouse" && event.button !== 0) return; startX = event.clientX; startY = event.clientY; dx = 0; dragging = false; try { card.setPointerCapture(event.pointerId); } catch (error) {} });
+  card.addEventListener("pointermove", function(event){ if (startX === null) return; var moveX = event.clientX - startX; var moveY = event.clientY - startY; if (!dragging) { if (Math.abs(moveX) < 8) return; if (Math.abs(moveY) > Math.abs(moveX)) { startX = null; return; } dragging = true; card.style.transition = "none"; } dx = moveX; card.style.transform = "translateX(" + dx + "px)"; card.style.opacity = String(Math.max(0.35, 1 - Math.abs(dx) / 260)); });
+  function endDrag(event){ if (startX === null) return; var wasDragging = dragging; startX = null; dragging = false; if (!wasDragging) return; if (Math.abs(dx) >= 80 && event.type === "pointerup") { card.setAttribute("data-dismissed", "true"); hide(dx < 0 ? "已关闭提示（向左滑动）。可恢复卡片再次体验。" : "已关闭提示（向右滑动）。可恢复卡片再次体验。"); } else { card.style.transition = ""; card.style.transform = "translateX(0)"; card.style.opacity = "1"; dx = 0; } }
+  card.addEventListener("pointerup", endDrag); card.addEventListener("pointercancel", endDrag);
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var card = byId("kit-longpress-card"); var more = byId("kit-longpress-more"); var dialog = byId("kit-longpress-dialog"); var status = byId("kit-longpress-status");
+  var timer = null; var startX = null; var startY = null; var pressing = false;
+  function cancelPress(){ if (timer) { window.clearTimeout(timer); timer = null; } card.classList.remove("is-pressing"); pressing = false; }
+  function openDialog(){ cancelPress(); if (!dialog.open) dialog.showModal(); }
+  card.addEventListener("pointerdown", function(event){ if (event.target.closest("button")) return; if (event.pointerType === "mouse" && event.button !== 0) return; cancelPress(); startX = event.clientX; startY = event.clientY; pressing = true; card.classList.add("is-pressing"); timer = window.setTimeout(function(){ timer = null; openDialog(); }, 650); });
+  card.addEventListener("pointermove", function(event){ if (!pressing) return; if (Math.hypot(event.clientX - startX, event.clientY - startY) > 10) cancelPress(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(name){ card.addEventListener(name, function(){ if (pressing) cancelPress(); }); });
+  card.addEventListener("contextmenu", function(event){ event.preventDefault(); });
+  more.addEventListener("click", openDialog);
+  document.querySelectorAll("[data-kit-longpress-action]").forEach(function(button){ button.addEventListener("click", function(){ dialog.close(button.getAttribute("data-kit-longpress-action")); }); });
+  byId("kit-longpress-cancel").addEventListener("click", function(){ dialog.close(""); });
+  dialog.addEventListener("close", function(){ if (dialog.returnValue) { status.textContent = "已选择：" + dialog.returnValue + "（本地演示）。"; } else { status.textContent = "已取消，清单保持不变。"; } status.hidden = false; more.focus(); });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var viewport = byId("kit-zoom-viewport"); var media = byId("kit-zoom-media"); var state = byId("kit-zoom-state"); var toggle = byId("kit-zoom-toggle");
+  var lastTap = 0; var lastX = 0; var lastY = 0;
+  function apply(zoom, x, y){ media.setAttribute("data-zoomed", zoom ? "true" : "false"); if (zoom) { media.style.transform = "scale(1.8)"; media.style.transformOrigin = x + "% " + y + "%"; state.textContent = "1.8× · 再次双击恢复"; toggle.setAttribute("aria-pressed", "true"); toggle.textContent = "恢复 1.0×"; } else { media.style.transform = "scale(1)"; media.style.transformOrigin = "50% 50%"; state.textContent = "1.0× · 双击图片放大"; toggle.setAttribute("aria-pressed", "false"); toggle.textContent = "放大图片"; } }
+  function toggleAt(x, y){ apply(media.getAttribute("data-zoomed") !== "true", x, y); }
+  viewport.addEventListener("pointerup", function(event){ if (event.pointerType === "mouse" && event.button !== 0) return; var now = Date.now(); var dx = event.clientX - lastX; var dy = event.clientY - lastY; if (now - lastTap <= 320 && Math.abs(dx) <= 30 && Math.abs(dy) <= 30) { var rect = viewport.getBoundingClientRect(); var x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)); var y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)); lastTap = 0; toggleAt(x, y); } else { lastTap = now; lastX = event.clientX; lastY = event.clientY; } });
+  toggle.addEventListener("click", function(){ toggleAt(50, 50); });
 })();
 (function(){
   function byId(id){ return document.getElementById(id); }

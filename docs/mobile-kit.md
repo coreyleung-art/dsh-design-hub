@@ -1,10 +1,10 @@
 # 移动组件与交互模块库（Mobile Component & Interaction Kit）
 
-v2.34 在 8 个流程样板之外，新增一套可复用的**零部件与交互方式库**：20 个原创模块，分为 4 类，全部基于同一套 `design_mobile` 平台令牌与移动文档外壳。它同时以三种形态交付：
+v2.35 在 8 个流程样板之外，提供一套可复用的**零部件与交互方式库**：**25 个原创模块，分为 5 类**（v2.34 的 20 个基础模块 + v2.35 新增「手势动作」5 个），全部基于同一套 `design_mobile` 平台令牌与移动文档外壳。它同时以三种形态交付：
 
-- **整合部件库页面**：`design_mobile({ action: 'kit', platformId })` 返回一个自包含 HTML，内含分类筛选 + 20 个可操作模块；默认版本同步检入为 `templates/mobile/component-kit-<platform>.html`（iOS / Android / HarmonyOS 各一份）。
-- **单模块独立演示**：`design_mobile({ action: 'component', componentId, platformId })` 返回该模块的完整交互 + 无障碍说明，并在 `demo.html` 中返回可单独打开/嵌入的页面（20 × 3 = 60 个按需生成）。
-- **可查询目录**：`design_mobile({ action: 'components', category?, query? })` 返回 20 个模块的 id、名称、分类、简介、交互与无障碍清单、标签。
+- **整合部件库页面**：`design_mobile({ action: 'kit', platformId })` 返回一个自包含 HTML，内含分类筛选 + 25 个可操作模块；默认版本同步检入为 `templates/mobile/component-kit-<platform>.html`（iOS / Android / HarmonyOS 各一份）。
+- **单模块独立演示**：`design_mobile({ action: 'component', componentId, platformId })` 返回该模块的完整交互 + 无障碍说明，并在 `demo.html` 中返回可单独打开/嵌入的页面（25 × 3 = 75 个按需生成）。
+- **可查询目录**：`design_mobile({ action: 'components', category?, query? })` 返回 25 个模块的 id、名称、分类、简介、交互与无障碍清单、标签。
 
 ## 整合部件库
 
@@ -15,7 +15,7 @@ v2.34 在 8 个流程样板之外，新增一套可复用的**零部件与交互
 深色外观：<img src="assets/mobile-kit/component-kit-android-dark.png" width="230" alt="Android 交互部件库深色模式">
 ActionSheet 模态操作菜单：<img src="assets/mobile-kit/component-kit-harmonyos-state.png" width="230" alt="HarmonyOS 交互部件库打开的订单操作底部菜单">
 
-## 20 个可交互模块
+## 25 个可交互模块
 
 ### 输入与操作（input）
 
@@ -65,12 +65,26 @@ ActionSheet 模态操作菜单：<img src="assets/mobile-kit/component-kit-harmo
 - **removable-chips**：已选兴趣标签可删除，推荐标签可添加；最多 5 项，已添加或达上限时推荐按钮禁用；摘要按当前顺序播报。
 - **swipe-actions**：在行上向左拖动超过 64px 显示归档/删除，向右拖回收起；`pointerdown/move/up` + 指针捕获；**非手势等价入口**：“更多操作”按钮可展开并聚焦归档，关闭时操作按钮 `tabindex=-1` 且 `aria-hidden=true`，Esc 关闭回焦；操作后显示状态消息。
 
+### 手势动作（gesture · v2.35 新增）
+
+| 下拉刷新 PullToRefresh | 拖拽排序 DragSort | 滑动关闭 SwipeDismiss | 长按菜单 LongPressMenu | 双击放大 DoubleTapZoom |
+| --- | --- | --- | --- | --- |
+| <img src="assets/mobile-kit/component-pull-refresh-ios.png" width="175" alt="下拉刷新模块：今日灵感列表、下拉提示与按钮刷新"> | <img src="assets/mobile-kit/component-drag-sort-ios.png" width="175" alt="拖拽排序模块：四个条目、拖动手柄与上移下移按钮"> | <img src="assets/mobile-kit/component-swipe-dismiss-ios.png" width="175" alt="滑动关闭模块：可左右滑走的新版本提示卡片与关闭按钮"> | <img src="assets/mobile-kit/component-long-press-menu-ios.png" width="175" alt="长按菜单模块：清单卡片、长按说明与更多操作按钮"> | <img src="assets/mobile-kit/component-double-tap-zoom-ios.png" width="175" alt="双击放大模块：产品插画视口、倍率状态与放大图片按钮"> |
+
+- **pull-refresh**：在列表内容上向下拖动，阻力系数 0.8（实际下拉约 80px 达到 64px 阈值），文案从“下拉刷新”变为“松开刷新”；松手后进入约 900ms 的“正在刷新…”并旋转 spinner，完成更新“更新于 刚刚”并播报；下拉不足或短拖会回弹且不触发。`aria-busy` 与 `role=status` 同步；“按钮刷新”提供键盘/读屏等价入口。
+- **drag-sort**：按住右侧握柄上下拖动，条目浮起并实时跟随；松手按落点相对其他条目中心插入正确位置，序号与“当前顺序”文字实时重排。每个握柄仍为原生 button（`aria-pressed`）；每个条目同时显示“上移 / 下移”原生按钮，边界自动禁用；焦点所在按钮移入边界时自动转移到另一方向按钮。
+- **swipe-dismiss**：把提示卡片向左或向右滑超过 80px 即淡出关闭，同时滑动中位移与透明度变化；低于阈值回弹并保持可见。关闭后显示“恢复提示卡片”按钮与 `role=status` 消息；直接点“关闭”按钮走同一关闭路径。关闭的卡片从可访问树隐藏，恢复后焦点回到关闭按钮。
+- **long-press-menu**：在清单卡片上按住约 650ms 打开原生 `<dialog>.showModal()` 上下文管理菜单；提前松手、短按或指针移动超过 10px 会取消并恢复卡片。菜单含“置顶清单 / 复制清单链接 / 删除清单 / 取消”，选择后播报结果，取消或 Esc 播报“已取消”；原生焦点陷阱与关闭后回到“更多操作”按钮。卡片上的 `contextmenu` 被阻止以免与系统菜单冲突。
+- **double-tap-zoom**：在 220px 高的插画视口内，320ms 内连续两次轻点（位移 ≤30px）在轻点位置放大至 1.8×，再次双击恢复；`transform-origin` 对应双击位置；“放大图片 / 恢复 1.0×”按钮带 `aria-pressed`，提供键盘/读屏等价入口；当前倍率与操作提示由 `role=status` 实时更新，插画 `role=img` 有可访问名称。
+
+> 手势实现统一基于 Pointer Events（`pointerdown/move/up/cancel` + 指针捕获），鼠标、触控笔与触屏生成同一套指针事件；同时提供不依赖手势的按钮替代入口。已在 headless Chromium 用真实鼠标指针完成拖动、按住、双击与点击验证；真机触控的惯性滚动/滚动冲突仍需按目标 WebView 复检（见边界）。
+
 ## 调用入口
 
 ```js
 // 1) 查询目录 / 过滤 / 搜索
 design_mobile({ action: 'components' })
-design_mobile({ action: 'components', category: 'feedback' })   // input | selection | feedback | structure
+design_mobile({ action: 'components', category: 'gesture' })   // input | selection | feedback | structure | gesture
 design_mobile({ action: 'components', query: 'swipe' })
 
 // 2) 模块说明 + 单模块独立演示 HTML
@@ -78,7 +92,7 @@ const detail = design_mobile({ action: 'component', componentId: 'otp-input', pl
 // detail.component: 名称、分类、交互清单、无障碍、标签；detail.demo.html: 自包含演示页面
 // 不传 platformId 时只返回元数据（detail.demo === null）
 
-// 3) 整合 20 个模块的部件库页面
+// 3) 整合 25 个模块的部件库页面
 const kit = design_mobile({ action: 'kit', platformId: 'harmonyos', brand: '#14532d' })
 // kit.html 可直接交给 design_prototype({ action: 'apply', title: kit.title, html: kit.html })
 
@@ -89,7 +103,7 @@ design_prototype({ action: 'apply', title: kit.title, html: kit.html })
 CLI：`design-hub mobile action=components`、`design-hub mobile action=component componentId=alert-dialog platformId=android`、`design-hub mobile action=kit platformId=ios`。
 
 - `components` 支持 `category` 与 `query`；`query` 搜索 id、名称、分类、简介、标签与交互说明。
-- `component` 未知 id 返回 `ok:false` 与 20 个可用 id；`kit` 未知平台按现有 `buildMobileTokens` 规则报错。
+- `component` 未知 id 返回 `ok:false` 与 25 个可用 id；`kit` 未知平台按现有 `buildMobileTokens` 规则报错。
 - `brand` 只覆盖浅色 `color.brand`，与现有 scaffold/令牌约定一致；暗色保留平台基线并需复核。
 - 模块定义在 [lib/mobile-kit.js](../lib/mobile-kit.js)，每个模块包含元数据、语义 HTML 与本地演示脚本；共享文档外壳、令牌变量、字体栈与基础组件样式来自 [lib/mobile-scaffolds.js](../lib/mobile-scaffolds.js)。新增模块只需在 `DEFS` 添加定义并扩充测试，即可同时出现在 `components`、`component` 与 `kit`。
 
@@ -107,24 +121,25 @@ CLI：`design-hub mobile action=components`、`design-hub mobile action=componen
 
 ### 确定性校验 `design_validate`
 
-对 **3 个整合部件库 + 60 个单模块演示 = 63 个生成页面**逐一检查 CSS、markup 与当前平台令牌：
+对 **3 个整合部件库 + 75 个单模块演示 = 78 个生成页面**逐一检查 CSS、markup 与当前平台令牌：
 
-- **63/63 零 error**，脚本语法全部可解析。
+- **78/78 零 error**，脚本语法全部可解析。
 - 与流程样板相同的已登记 warning 类别：iOS 每页 `color.contrast.ui`（官方 systemBlue 与白底 3.52:1 的正文提醒，brand 仅用于非文字 UI）+ `css.placeholder-value`（平台白色/黑色被计为基线残留的误报）；HarmonyOS 每页 `css.placeholder-value`。无新增 warning 类别，既有 `design_context` 例外继续覆盖。
 
 ### 真实浏览器交互回归（`scripts/mobile-kit-acceptance.mjs`，Chrome 159 headless shell / CDP）
 
-- **每端 58 项检查，三端共 174 项全部通过**，覆盖 20 个模块在三端的真实交互：
-  - 初始 20 卡片 / 4 分组、分类筛选与分组显隐、深浅色主题切换、reduced-motion spinner 关闭。
+- **每端 90 项检查，三端共 270 项全部通过**，覆盖 25 个模块在三端的真实交互：
+  - 初始 25 卡片 / 5 分组、分类筛选（含 gesture 过滤）与分组显隐、深浅色主题切换、reduced-motion spinner 关闭。
   - 全部初始可见控件 430px 与 320px 触控尺寸检查通过；320px 无横向溢出。
   - 逐模块断言：按钮加载/防重复；输入计数/清空/必填错误；搜索过滤/推荐/清空；OTP 自动前进、错误码、退格；滑块输出；分段密度变化；复选/单选摘要；开关计数；步进器边界与小计；评分键盘与填充；Toast 撤销与自动隐藏；AlertDialog 确认/取消/Esc 与回焦；ActionSheet 选择/关闭/Esc 与回焦；Tooltip 切换/Esc；Progress 阶段/100% 禁用/重置；Tabs 点击/方向键/Home；Accordion 单开/收起；SelectMenu 方向键/Enter/Esc；Chips 添加/删除/禁用/上限；SwipeActions 键盘替代、真实鼠标左拖展开、Esc 关闭回焦。
-- **60 个单模块独立演示（20 × 3）** 均完成真实页面加载 smoke：标题包含模块名与平台、类别信息存在、演示区与元数据区存在、无横向溢出、无运行时异常。
-- 截图：3 张 gallery 初始 + 3 张深色 + 3 张 ActionSheet 状态 + 20 张 iOS 单模块演示，共 29 张，位于 `docs/assets/mobile-kit/`；验收原始截图（含最终状态）在本机验收目录。
+  - 手势动作逐模块断言：**pull-refresh** 真实鼠标下拉显示“松开刷新”→松手进入 loading →完成更新时间，短拖回弹，按钮刷新等价；**drag-sort** 真实按住握柄拖动至底部重排，序号/状态更新，上移/下移按钮边界禁用与焦点迁移；**swipe-dismiss** 真实左拖超过阈值淡出关闭、短拖回弹、恢复按钮回焦、关闭按钮替代、右拖同样关闭；**long-press-menu** 短按按压反馈不打开、提前松手取消、真实按住 760ms 打开原生菜单、选择操作关闭播报、更多按钮与 Esc 取消回焦；**double-tap-zoom** 真实双击按落点 1.8× 放大、再次双击恢复、显式按钮放大/恢复并同步 `aria-pressed`。
+- **75 个单模块独立演示（25 × 3）** 均完成真实页面加载 smoke：标题包含模块名与平台、类别信息存在、演示区与元数据区存在、无横向溢出、无运行时异常。
+- 截图：3 张 gallery 初始 + 3 张深色 + 3 张 ActionSheet 状态 + 25 张 iOS 单模块演示，共 34 张，位于 `docs/assets/mobile-kit/`；验收原始截图（含最终状态）在本机验收目录。
 - 既有 24 个流程样板的静态契约与交互回归保持通过（见 [移动可交互样板](mobile-scaffolds.md)）。
 
 ### 静态契约与 Prototype / Gate
 
-- 新增 `tests/mobile-kit.test.mjs`：**358 项检查通过**（20 模块顺序/类别/元数据、过滤/查询/错误、3 个 kit 与 60 个 demo 的生成、令牌与字体、零外部 URL、脚本语法、validate 零 error、3 个检入 kit 与生成器逐字节同步）。
+- `tests/mobile-kit.test.mjs`：**439 项检查通过**（25 模块顺序/分类/元数据、gesture 过滤、查询/错误、3 个 kit 与 75 个 demo 的生成、令牌与字体、零外部 URL、脚本语法、validate 零 error、3 个检入 kit 与生成器逐字节同步）。
 - 验收项目为本轮新增 **3 个「交互部件库」Prototype**（iOS / Android / HarmonyOS，各附 430×900 截图）；原有 24 个流程样板 Prototype 保留。单模块演示可由 `action: 'component'` 按需生成，不占 Prototype 名额。
 - `design_gate` 继续 **ready · QA pass**；`design_context` 追加本轮评审。
 
@@ -138,7 +153,7 @@ node scripts/build-mobile-templates.mjs
 node tests/mobile-kit.test.mjs
 node scripts/verify.mjs
 
-# 真实浏览器回归：20 个模块 × 3 端 + 60 个 demo smoke
+# 真实浏览器回归：25 个模块 × 3 端 + 75 个 demo smoke
 node scripts/mobile-kit-acceptance.mjs --browser C:\tools\chrome-headless-shell.exe --out .\qa-kit
 
 # 既有流程样板回归（保持 366/366）
@@ -150,5 +165,6 @@ node scripts/mobile-scaffold-acceptance.mjs --browser C:\tools\chrome-headless-s
 - HTML 交互演示与可复用起点，不是生产组件库构建产物；没有 npm 组件导出、TypeScript 类型、框架适配（React/Vue/ArkUI/Compose/SwiftUI）或打包产物，需按目标工程映射这些语义 HTML/CSS/JS 模式。
 - 原生 `<dialog>.showModal()` 的顶层模态、焦点恢复与 `::backdrop` 依赖现代 Chromium/WebView；旧版 WebView、某些嵌入式 WebView 或原生 App 容器需复测或替换为原生对话框。
 - 指针拖动以鼠标在 headless Chromium 实测；未在 iOS Safari、Android WebView、HarmonyOS WebView、真机触屏或读屏软件（VoiceOver / TalkBack）人工走查；a11y 属性、焦点与键盘行为已验证，但不等于完整 WCAG 认证。
+- v2.35 手势动作（pull-refresh / drag-sort / swipe-dismiss / long-press-menu / double-tap-zoom）统一基于 Pointer Events 与指针捕获，在 headless Chromium 用真实鼠标指针验证下拉、拖动、按住 650ms+、双击；尚未在真机触屏验证多指手势、与原生滚动/返回手势的竞争、长按系统菜单冲突、惯性或触觉反馈；所有模块均提供按钮或键盘等价入口，但不把鼠标实测当作真机触控验收。本轮未加入多指缩放、三指切换或设备摇一摇等需要真机传感器/多指的模块。
 - 无真实认证、验证码发送、支付、通知权限、后端排序或数据持久化；刷新页面所有状态重置。
 - iOS Swift 真实编译按用户决定继续跳过（本机无 macOS/Xcode）；本轮是浏览器 HTML 组件演示。

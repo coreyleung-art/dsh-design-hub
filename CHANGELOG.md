@@ -2,6 +2,34 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.35.0] - 2026-12-15
+
+### Added
+
+- 移动组件与交互模块库新增 **gesture「手势动作」分类**，部件库扩展到 **25 个模块 / 5 个分类（每类 5 个）**。新增模块全部提供 iOS / Android / HarmonyOS 三端演示、完整交互与无障碍元数据、以及不依赖手势的按钮/键盘等价入口：
+  - `pull-refresh` 下拉刷新：Pointer Events 拖动带阻力位移；实际下拉约 80px 达到 64px 阈值后显示“松开刷新”，松手进入约 900ms loading 并更新“更新于 刚刚”；短拖回弹不触发；“按钮刷新”等价入口；`aria-busy` 与 `role=status` 同步。
+  - `drag-sort` 拖拽排序：按住握柄上下拖动、松手按落点重排 4 个条目；序号与“当前顺序”实时更新；每项提供“上移 / 下移”原生按钮，边界禁用，焦点所在按钮被禁用时自动转移到另一方向按钮。
+  - `swipe-dismiss` 滑动关闭：提示卡片左右滑超过 80px 淡出关闭，低于阈值回弹；提供原生“关闭”按钮与“恢复提示卡片”按钮，状态消息说明滑动方向或按钮关闭，恢复后焦点回到关闭按钮。
+  - `long-press-menu` 长按菜单：在清单卡片上按住约 650ms 打开原生 `<dialog>.showModal()` 管理菜单；短按/提前松手/移动 >10px 取消；菜单项选择后播报结果，取消或 Esc 回到“更多操作”按钮；阻止卡片默认 `contextmenu`。
+  - `double-tap-zoom` 双击放大：在 220px 插画视口内 320ms 连续两次轻点（位移 ≤30px）在双击位置放大到 1.8×，再次双击恢复；“放大图片 / 恢复 1.0×”按钮同步 `aria-pressed`，倍率由 `role=status` 实时播报。
+- `design_mobile({ action: 'kit' })` 的 3 个整合部件库页面现在包含 25 个模块、5 类筛选（含 `gesture`）；`component` 可生成 25 × 3 = **75 个单模块独立演示**；`components` 目录新增 5 个模块与 `gesture` 分类过滤。
+- 更新 `docs/mobile-kit.md`（手势动作章节、手写与按钮等价说明、边界）与 `docs/assets/mobile-kit/` 下 **34 张真实浏览器截图**（含 5 个新增手势模块的 iOS 演示）。
+- 新增真实浏览器手势回归：三端部件库每端 90 项，共 **270/270** 通过（原 174 项 + 新增 96 项）；覆盖真实鼠标下拉、握柄拖动重排、左右滑动关闭、760ms 长按触发与短按取消、双击定点放大及显式按钮路径。
+
+### Fixed
+
+- 修复 `swipe-dismiss` 与 `long-press-menu` 卡片内标题与说明文字内联挤在一起的问题：`.grow` 改为纵向弹性布局，标题与说明分行显示。
+- 修复 `long-press-menu` 的“更多操作”按钮在 320px 宽度下被 flex 压缩到 44.5/45px（低于 Android/HarmonyOS 48px 触控下限）的问题：按钮禁止收缩并保持文字不换行、最小宽度为平台触控尺寸。
+- 手势模块统一更新触控与焦点细节：滑动关闭阈值不足回弹、恢复按钮回焦；拖拽排序握柄 `aria-pressed` 状态与边界焦点迁移；下拉刷新按钮在刷新中禁用；双击放大 `aria-pressed` 与文字同步。
+
+### Changed
+
+- `tests/mobile-kit.test.mjs` 扩充到 **439 项检查**（25 模块顺序/分类/元数据、gesture 过滤、3 个 kit 与 75 个 demo 的生成、令牌、无外部 URL、脚本语法、validate 零 error、检入 kit 与生成器逐字节同步）；`tests/mobile-scaffold.test.mjs` 601 项继续通过。
+- `design_validate`：3 个 kit + 75 个 demo 共 **78/78 零 error**；Android 26 页均 100 分，iOS 26 页均 90 分（原有 2 类 warning）、HarmonyOS 26 页均 95 分（原有 1 类 warning）；既有例外覆盖，无新增 warning 类别。
+- `scripts/mobile-kit-acceptance.mjs` 扩到 25 模块三端交互 + 75 个单模块 demo smoke；每个手势以真实 Pointer Events（CDP 鼠标按压/移动/释放、双击）验证，并校验全部 75 个 demo 标题、平台、演示区、元数据、无横向溢出与无运行时异常。
+- 3 个交互部件库 Prototype 刷新为 **r2**（25 模块）；验收项目保持 27 个原型（24 流程 + 3 部件库），`design_gate` 继续 **ready · QA pass**；design_context 追加手势分类决策与评审。
+- 更新 README、design-mobile 技能、移动调研与维护手册的模块数量、分类、手势说明和复跑命令。
+
 ## [2.34.0] - 2026-12-15
 
 ### Added

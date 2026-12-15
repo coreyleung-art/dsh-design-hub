@@ -162,24 +162,25 @@ design_mobile({ action: 'export', platformId: 'ios', targets: ['json','css','swi
 - **Prototype / Gate**：验收项目保存 24 个原型（原 6 个刷新为 r2，新 18 个 r1）及 24 张初始截图与状态/报告证据；`design_gate` **ready · QA pass**。
 - **详细文档**：[移动可交互样板](docs/mobile-scaffolds.md)（全部 8 个模板的三端预览、交互清单、验证结果与边界）。样板是 HTML 演示起点，不包含真实认证/支付/通知，也不替代原生 WebView、真机与读屏软件验收；Swift 真实编译按决定跳过。
 
-### 移动组件与交互模块库（v2.34 · 20 个模块 × 三端）
+### 移动组件与交互模块库（v2.35 · 25 个模块 × 三端）
 
-`design_mobile` 新增三个动作：`components`（查询/过滤 20 个模块目录）、`component`（模块详情 + 指定平台独立演示 `demo.html`）、`kit`（整合全部 20 个模块与分类筛选的交互部件库页面）。模块分成 **输入与操作 / 选择控件 / 反馈与浮层 / 结构与手势** 四类，共 20 个：
+`design_mobile` 提供三个动作：`components`（查询/过滤 25 个模块目录）、`component`（模块详情 + 指定平台独立演示 `demo.html`）、`kit`（整合全部 25 个模块与分类筛选的交互部件库页面）。模块分成 **输入与操作 / 选择控件 / 反馈与浮层 / 结构与手势 / 手势动作** 五类，共 25 个：
 
 - **输入与操作**：buttons 按钮、text-field 输入框、search-field 搜索框、otp-input 六位验证码、slider 滑块。
 - **选择控件**：segmented-control 分段控件、checkbox-radio 复选与单选、switch 开关、stepper 数字步进器、rating 五星评分。
 - **反馈与浮层**：toast 轻提示（撤销/自动隐藏）、alert-dialog 确认对话框（原生 modal）、action-sheet 操作菜单、tooltip 工具提示、progress 进度与加载。
 - **结构与手势**：tabs 顶部标签页、accordion 折叠面板、select-menu 下拉选择、removable-chips 可删除标签、swipe-actions 滑动操作（真实指针拖动 + 键盘“更多操作”替代入口）。
+- **手势动作（v2.35 新增）**：pull-refresh 下拉刷新、drag-sort 拖拽排序、swipe-dismiss 滑动关闭、long-press-menu 长按上下文菜单、double-tap-zoom 双击定点放大；全部基于 Pointer Events，并各自提供按钮或键盘等价入口。
 
-<img src="docs/assets/mobile-kit/component-kit-ios-initial.png" width="195" alt="iOS 交互部件库"> <img src="docs/assets/mobile-kit/component-checkbox-radio-ios.png" width="195" alt="复选与单选模块"> <img src="docs/assets/mobile-kit/component-kit-harmonyos-state.png" width="195" alt="HarmonyOS 操作菜单弹层"> <img src="docs/assets/mobile-kit/component-swipe-actions-ios.png" width="195" alt="滑动操作模块">
+<img src="docs/assets/mobile-kit/component-kit-ios-initial.png" width="180" alt="iOS 交互部件库"> <img src="docs/assets/mobile-kit/component-drag-sort-ios.png" width="180" alt="拖拽排序手势模块"> <img src="docs/assets/mobile-kit/component-pull-refresh-ios.png" width="180" alt="下拉刷新手势模块"> <img src="docs/assets/mobile-kit/component-long-press-menu-ios.png" width="180" alt="长按菜单手势模块"> <img src="docs/assets/mobile-kit/component-double-tap-zoom-ios.png" width="180" alt="双击放大手势模块">
 
 ```js
-design_mobile({ action: 'components', category: 'feedback' })
+design_mobile({ action: 'components', category: 'gesture' }) // input | selection | feedback | structure | gesture
 design_mobile({ action: 'component', componentId: 'otp-input', platformId: 'ios' }) // demo.html
-design_mobile({ action: 'kit', platformId: 'harmonyos' }) // 整合 20 模块的部件库 html
+design_mobile({ action: 'kit', platformId: 'harmonyos' }) // 整合 25 模块的部件库 html
 ```
 
-- **真实回归**：`node scripts/mobile-kit-acceptance.mjs --browser <chrome-headless-shell> --out <dir>` 实测三端 **174/174** 项通过，覆盖每个模块真实交互、触控/320px、键盘、模态与指针拖动；60 个单模块 demo 全部真实页面 smoke 通过。静态契约 **358** 项；`design_validate` 对 **63 个页面（3 个 kit + 60 个 demo）全部零 error**。
+- **真实回归**：`node scripts/mobile-kit-acceptance.mjs --browser <chrome-headless-shell> --out <dir>` 实测三端 **270/270** 项通过（每端 90 项），覆盖每个模块真实交互、触控/320px、键盘、模态、指针拖动、下拉刷新、按住触发与双击；75 个单模块 demo 全部真实页面 smoke 通过。静态契约 **439** 项；`design_validate` 对 **78 个页面（3 个 kit + 75 个 demo）全部零 error**。
 - **检入与文档**：[templates/mobile/component-kit-*.html](templates/mobile/) 共 3 个同步页面（流程样板 24 个 + kit 3 个 = 27 个检入 HTML）；完整模块说明、预览与边界见 [移动组件与交互模块库](docs/mobile-kit.md)。
 
 ## 全局资产库（P0）

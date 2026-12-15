@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Real-browser acceptance for the 20-module mobile component & interaction kit.
+ * Real-browser acceptance for the 25-module mobile component & interaction kit.
  *
  * - Drives the three integrated component-kit galleries over CDP and verifies
  *   every module's real interaction on iOS/Android/HarmonyOS.
- * - Generates and smoke-tests all 60 single-component demo pages.
- * - Captures initial/dark/state gallery screenshots and the 20 iOS component
+ * - Generates and smoke-tests all 75 single-component demo pages.
+ * - Captures initial/dark/state gallery screenshots and the 25 iOS component
  *   demo screenshots for documentation.
  *
  * Usage:
@@ -89,6 +89,14 @@ async function setViewport(width, height) { await send('Emulation.setDeviceMetri
 async function openPage(file) { const loaded = waitFor('Page.loadEventFired'); await send('Page.navigate', { url: pathToFileURL(file).href }); await loaded; await sleep(160) }
 async function screenshot(name) { const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }); const file = join(screensDir, name + '.png'); writeFileSync(file, Buffer.from(shot.data, 'base64')); return file }
 async function pressKey(key, code, keyCode) { await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode }); await sleep(80) }
+async function mouseClickAt(x, y, clickCount = 1) {
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount })
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount })
+}
+async function mouseDownAt(x, y) { await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 }) }
+async function mouseMoveTo(x, y) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 }) }
+async function mouseUpAt(x, y) { await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 }) }
+async function mouseDrag(fromX, fromY, toX, toY, steps = 6) { await mouseDownAt(fromX, fromY); for (let step = 1; step <= steps; step += 1) { const t = step / steps; await mouseMoveTo(Math.round(fromX + (toX - fromX) * t), Math.round(fromY + (toY - fromY) * t)); await sleep(18) } await mouseUpAt(toX, toY); await sleep(120) }
 
 await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
 const results = []
@@ -117,7 +125,7 @@ for (const platform of PLATFORMS) {
   await evaluate('document.documentElement.removeAttribute("data-theme")')
   await sleep(100)
   const initial = await evaluate(`(() => { const cards = Array.from(document.querySelectorAll('[data-kit-card]')); return { title: document.title, platform: document.querySelector('.app').getAttribute('data-platform'), cards: cards.length, visible: cards.filter((card) => !card.hidden).length, count: document.getElementById('kit-count').textContent, groups: document.querySelectorAll('[data-kit-group]').length, overflow: document.documentElement.scrollWidth > window.innerWidth, bg: getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim() }; })()`)
-  check('gallery shell, 20 cards and four groups', initial.title.includes(LABEL[platform]) && initial.title.includes('交互部件库') && initial.platform === platform && initial.cards === 20 && initial.visible === 20 && initial.groups === 4 && initial.count === '显示 20 个模块' && initial.overflow === false && initial.bg.length > 0, JSON.stringify(initial))
+  check('gallery shell, 25 cards and five groups', initial.title.includes(LABEL[platform]) && initial.title.includes('交互部件库') && initial.platform === platform && initial.cards === 25 && initial.visible === 25 && initial.groups === 5 && initial.count === '显示 25 个模块' && initial.overflow === false && initial.bg.length > 0, JSON.stringify(initial))
   const touch430 = await evaluate(touchAuditExpression(min))
   check('all gallery controls meet platform touch target', touch430.small.length === 0, JSON.stringify(touch430.small.slice(0, 12)))
   await screenshot('component-kit-' + platform + '-initial')
@@ -146,8 +154,8 @@ for (const platform of PLATFORMS) {
   await sleep(100)
   check('theme toggle switches gallery appearance', themeDark.attr === 'dark' && themeDark.pressed === 'true' && themeBefore !== themeDark.bg, JSON.stringify({ themeBefore, themeDark }))
 
-  const filters = await evaluate(`(() => { const selection = document.querySelector('.kit-filter[data-kit-filter="selection"]'); selection.click(); const filtered = { visible: Array.from(document.querySelectorAll('[data-kit-card]')).filter((card) => !card.hidden).length, groupsVisible: Array.from(document.querySelectorAll('[data-kit-group]')).filter((group) => !group.hidden).map((group) => group.getAttribute('data-kit-group')), count: document.getElementById('kit-count').textContent, pressed: selection.getAttribute('aria-pressed') }; document.querySelector('.kit-filter[data-kit-filter="structure"]').click(); const structure = Array.from(document.querySelectorAll('[data-kit-card]')).filter((card) => !card.hidden).map((card) => card.getAttribute('data-component-id')); document.querySelector('.kit-filter[data-kit-filter="all"]').click(); return { filtered, structure, all: Array.from(document.querySelectorAll('[data-kit-card]')).filter((card) => !card.hidden).length }; })()`)
-  check('category filter shows and hides groups correctly', filters.filtered.visible === 5 && filters.filtered.groupsVisible.join(',') === 'selection' && filters.filtered.count === '显示 5 个模块' && filters.filtered.pressed === 'true' && filters.structure.join(',') === 'tabs,accordion,select-menu,removable-chips,swipe-actions' && filters.all === 20, JSON.stringify(filters))
+  const filters = await evaluate(`(() => { const selection = document.querySelector('.kit-filter[data-kit-filter="selection"]'); selection.click(); const filtered = { visible: Array.from(document.querySelectorAll('[data-kit-card]')).filter((card) => !card.hidden).length, groupsVisible: Array.from(document.querySelectorAll('[data-kit-group]')).filter((group) => !group.hidden).map((group) => group.getAttribute('data-kit-group')), count: document.getElementById('kit-count').textContent, pressed: selection.getAttribute('aria-pressed') }; document.querySelector('.kit-filter[data-kit-filter="structure"]').click(); const structure = Array.from(document.querySelectorAll('[data-kit-card]')).filter((card) => !card.hidden).map((card) => card.getAttribute('data-component-id')); document.querySelector('.kit-filter[data-kit-filter="gesture"]').click(); const gesture = { visible: Array.from(document.querySelectorAll('[data-kit-card]')).filter((card) => !card.hidden).map((card) => card.getAttribute('data-component-id')), groupsVisible: Array.from(document.querySelectorAll('[data-kit-group]')).filter((group) => !group.hidden).map((group) => group.getAttribute('data-kit-group')), count: document.getElementById('kit-count').textContent }; document.querySelector('.kit-filter[data-kit-filter="all"]').click(); return { filtered, structure, gesture, all: Array.from(document.querySelectorAll('[data-kit-card]')).filter((card) => !card.hidden).length }; })()`)
+  check('category filter shows and hides groups correctly', filters.filtered.visible === 5 && filters.filtered.groupsVisible.join(',') === 'selection' && filters.filtered.count === '显示 5 个模块' && filters.filtered.pressed === 'true' && filters.structure.join(',') === 'tabs,accordion,select-menu,removable-chips,swipe-actions' && filters.gesture.visible.join(',') === 'pull-refresh,drag-sort,swipe-dismiss,long-press-menu,double-tap-zoom' && filters.gesture.groupsVisible.join(',') === 'gesture' && filters.gesture.count === '显示 5 个模块' && filters.all === 25, JSON.stringify(filters))
 
   // ------------------------------------------------------------ module interactions
   // buttons
@@ -292,9 +300,151 @@ for (const platform of PLATFORMS) {
   await pressKey('Escape', 'Escape', 27)
   r = await evaluate(`({ open: document.getElementById('kit-swipe-content').getAttribute('data-open'), focus: document.activeElement.id })`)
   check('swipe-actions: Escape closes and focuses fallback button', r.open === 'false' && r.focus === 'kit-swipe-more', JSON.stringify(r))
+
+  // ------------------------------------------------------------ gesture modules
+  // pull-refresh
+  await evaluate(`document.getElementById('kit-refresh-surface').scrollIntoView({ block: 'center' }); true`)
+  await sleep(140)
+  let gestureRect = await evaluate(`(() => { const r = document.getElementById('kit-refresh-surface').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`)
+  let gx = Math.round(gestureRect.x + gestureRect.w / 2)
+  let gy = Math.round(gestureRect.y + gestureRect.h - 30)
+  await mouseDownAt(gx, gy)
+  for (let step = 1; step <= 5; step += 1) { await mouseMoveTo(gx, gy + step * 22); await sleep(20) }
+  r = await evaluate(`({ label: document.getElementById('kit-refresh-label').textContent, transform: document.getElementById('kit-refresh-surface').style.transform })`)
+  check('pull-refresh: dragging down shows release hint', r.label === '松开刷新' && r.transform.includes('translateY'), JSON.stringify(r))
+  await mouseUpAt(gx, gy + 110)
+  await sleep(80)
+  r = await evaluate(`({ busy: document.getElementById('kit-refresh-shell').getAttribute('aria-busy'), label: document.getElementById('kit-refresh-label').textContent, spinner: !document.getElementById('kit-refresh-spinner').hidden, time: document.getElementById('kit-refresh-time').textContent, statusHidden: document.getElementById('kit-refresh-status').hidden })`)
+  check('pull-refresh: release above threshold starts refresh', r.busy === 'true' && r.label === '正在刷新…' && r.spinner === true && r.time === '更新于 18:12' && r.statusHidden === true, JSON.stringify(r))
+  await sleep(1000)
+  r = await evaluate(`({ busy: document.getElementById('kit-refresh-shell').getAttribute('aria-busy'), label: document.getElementById('kit-refresh-label').textContent, spinner: !document.getElementById('kit-refresh-spinner').hidden, time: document.getElementById('kit-refresh-time').textContent, statusHidden: document.getElementById('kit-refresh-status').hidden, status: document.getElementById('kit-refresh-status').textContent })`)
+  check('pull-refresh: refresh completes and updates timestamp', r.busy === 'false' && r.label === '下拉刷新' && r.spinner === false && r.time === '更新于 刚刚' && r.statusHidden === false && r.status.includes('已刷新'), JSON.stringify(r))
+  gestureRect = await evaluate(`(() => { const r = document.getElementById('kit-refresh-surface').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`)
+  await mouseDrag(Math.round(gestureRect.x + gestureRect.w / 2), Math.round(gestureRect.y + gestureRect.h - 40), Math.round(gestureRect.x + gestureRect.w / 2), Math.round(gestureRect.y + gestureRect.h - 12), 3)
+  r = await evaluate(`({ label: document.getElementById('kit-refresh-label').textContent, spinner: !document.getElementById('kit-refresh-spinner').hidden, busy: document.getElementById('kit-refresh-shell').getAttribute('aria-busy') })`)
+  check('pull-refresh: short pull below threshold snaps back without refresh', r.label === '下拉刷新' && r.spinner === false && r.busy === 'false', JSON.stringify(r))
+  await evaluate(`document.getElementById('kit-refresh-button').click()`)
+  await sleep(60)
+  r = await evaluate(`({ disabled: document.getElementById('kit-refresh-button').disabled, label: document.getElementById('kit-refresh-label').textContent, busy: document.getElementById('kit-refresh-shell').getAttribute('aria-busy') })`)
+  check('pull-refresh: button triggers same loading state', r.disabled === true && r.label === '正在刷新…' && r.busy === 'true', JSON.stringify(r))
+  await sleep(1000)
+  r = await evaluate(`({ disabled: document.getElementById('kit-refresh-button').disabled, label: document.getElementById('kit-refresh-label').textContent, busy: document.getElementById('kit-refresh-shell').getAttribute('aria-busy'), time: document.getElementById('kit-refresh-time').textContent, statusHidden: document.getElementById('kit-refresh-status').hidden, status: document.getElementById('kit-refresh-status').textContent })`)
+  check('pull-refresh: button refresh completes', r.disabled === false && r.label === '下拉刷新' && r.busy === 'false' && r.time === '更新于 刚刚' && r.statusHidden === false && r.status.includes('已刷新'), JSON.stringify(r))
+
+  // drag-sort
+  await evaluate(`document.getElementById('kit-drag-list').scrollIntoView({ block: 'center' }); true`)
+  await sleep(140)
+  r = await evaluate(`(() => { const items = Array.from(document.querySelectorAll('#kit-drag-list .kit-drag-item')); return { order: items.map((item) => item.getAttribute('data-drag-id')).join(','), numbers: items.map((item) => item.querySelector('.kit-drag-order').textContent).join(','), status: document.getElementById('kit-drag-status').textContent, upDisabled: items[0].querySelector('[data-move]').disabled, downDisabled: items[items.length - 1].querySelectorAll('[data-move]')[1].disabled, handles: document.querySelectorAll('[data-drag-handle]').length }; })()`)
+  check('drag-sort: initial order and boundary buttons', r.order === 'latte,croissant,coldbrew,mug' && r.numbers === '1,2,3,4' && r.status === '当前顺序：桂花拿铁 → 海盐可颂 → 青柠冷萃 → 手作陶杯' && r.upDisabled === true && r.downDisabled === true && r.handles === 4, JSON.stringify(r))
+  const dragPoints = await evaluate(`(() => { const handle = document.querySelector('[data-drag-id="latte"] [data-drag-handle]').getBoundingClientRect(); const last = document.querySelector('[data-drag-id="mug"]').getBoundingClientRect(); return { hx: handle.x + handle.width / 2, hy: handle.y + handle.height / 2, endY: last.bottom - 4 }; })()`)
+  await mouseDownAt(Math.round(dragPoints.hx), Math.round(dragPoints.hy))
+  for (let step = 1; step <= 8; step += 1) { await mouseMoveTo(Math.round(dragPoints.hx), Math.round(dragPoints.hy + (dragPoints.endY - dragPoints.hy) * step / 8)); await sleep(20) }
+  r = await evaluate(`({ dragging: document.querySelector('[data-drag-id="latte"]').classList.contains('is-dragging'), pressed: document.querySelector('[data-drag-id="latte"] [data-drag-handle]').getAttribute('aria-pressed'), transform: document.querySelector('[data-drag-id="latte"]').style.transform })`)
+  check('drag-sort: dragging handle lifts item under pointer', r.dragging === true && r.pressed === 'true' && r.transform.includes('translateY'), JSON.stringify(r))
+  await mouseUpAt(Math.round(dragPoints.hx), Math.round(dragPoints.endY))
+  await sleep(140)
+  r = await evaluate(`(() => { const items = Array.from(document.querySelectorAll('#kit-drag-list .kit-drag-item')); const last = items[items.length - 1]; return { order: items.map((item) => item.getAttribute('data-drag-id')).join(','), status: document.getElementById('kit-drag-status').textContent, dragging: document.querySelector('[data-drag-id="latte"]').classList.contains('is-dragging'), transform: document.querySelector('[data-drag-id="latte"]').style.transform, pressed: document.querySelector('[data-drag-id="latte"] [data-drag-handle]').getAttribute('aria-pressed'), lastDownDisabled: last.querySelectorAll('[data-move]')[1].disabled }; })()`)
+  check('drag-sort: pointer drop reorders list and numbers', r.order === 'croissant,coldbrew,mug,latte' && r.status === '当前顺序：海盐可颂 → 青柠冷萃 → 手作陶杯 → 桂花拿铁' && r.dragging === false && r.transform === '' && r.pressed === 'false' && r.lastDownDisabled === true, JSON.stringify(r))
+  r = await evaluate(`(() => { const order = () => Array.from(document.querySelectorAll('#kit-drag-list .kit-drag-item')).map((item) => item.getAttribute('data-drag-id')).join(','); const item = () => document.querySelector('[data-drag-id="latte"]'); const buttons = () => Array.from(item().querySelectorAll('[data-move]')); buttons()[0].click(); const up1 = { order: order(), focus: document.activeElement.getAttribute('aria-label') }; buttons()[0].click(); const up2 = { order: order(), focus: document.activeElement.getAttribute('aria-label') }; buttons()[0].click(); const up3 = { order: order(), upDisabled: buttons()[0].disabled, focus: document.activeElement.getAttribute('aria-label') }; buttons()[1].click(); const down = { order: order(), focus: document.activeElement.getAttribute('aria-label'), status: document.getElementById('kit-drag-status').textContent, firstUpDisabled: document.querySelector('#kit-drag-list .kit-drag-item').querySelector('[data-move]').disabled, lastDownDisabled: Array.from(document.querySelectorAll('#kit-drag-list .kit-drag-item')).pop().querySelectorAll('[data-move]')[1].disabled }; return { up1, up2, up3, down }; })()`)
+  check('drag-sort: move buttons reorder and manage focus at boundaries', r.up1.order === 'croissant,coldbrew,latte,mug' && r.up1.focus === '上移：桂花拿铁' && r.up2.order === 'croissant,latte,coldbrew,mug' && r.up2.focus === '上移：桂花拿铁' && r.up3.order === 'latte,croissant,coldbrew,mug' && r.up3.upDisabled === true && r.up3.focus === '下移：桂花拿铁' && r.down.order === 'croissant,latte,coldbrew,mug' && r.down.focus === '下移：桂花拿铁' && r.down.status === '当前顺序：海盐可颂 → 桂花拿铁 → 青柠冷萃 → 手作陶杯' && r.down.firstUpDisabled === true && r.down.lastDownDisabled === true, JSON.stringify(r))
+
+  // swipe-dismiss
+  await evaluate(`document.getElementById('kit-dismiss-card').scrollIntoView({ block: 'center' }); true`)
+  await sleep(140)
+  gestureRect = await evaluate(`(() => { const r = document.getElementById('kit-dismiss-card').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`)
+  gx = Math.round(gestureRect.x + gestureRect.w / 2)
+  gy = Math.round(gestureRect.y + gestureRect.h / 2)
+  await mouseDrag(gx, gy, gx + 30, gy, 3)
+  await sleep(100)
+  r = await evaluate(`({ cardHidden: document.getElementById('kit-dismiss-card').hidden, restoreHidden: document.getElementById('kit-dismiss-restore').hidden, dismissed: document.getElementById('kit-dismiss-card').getAttribute('data-dismissed'), statusHidden: document.getElementById('kit-dismiss-status').hidden })`)
+  check('swipe-dismiss: short drag below threshold springs back', r.cardHidden === false && r.restoreHidden === true && r.dismissed === 'false' && r.statusHidden === true, JSON.stringify(r))
+  await mouseDownAt(gx, gy)
+  for (let step = 1; step <= 5; step += 1) { await mouseMoveTo(gx - step * 22, gy); await sleep(18) }
+  r = await evaluate(`({ transform: document.getElementById('kit-dismiss-card').style.transform, opacity: document.getElementById('kit-dismiss-card').style.opacity })`)
+  check('swipe-dismiss: dragging moves card horizontally and fades', r.transform.includes('translateX(-') && parseFloat(r.opacity) < 1, JSON.stringify(r))
+  await mouseUpAt(gx - 110, gy)
+  await sleep(260)
+  r = await evaluate(`({ cardHidden: document.getElementById('kit-dismiss-card').hidden, restoreHidden: document.getElementById('kit-dismiss-restore').hidden, dismissed: document.getElementById('kit-dismiss-card').getAttribute('data-dismissed'), statusHidden: document.getElementById('kit-dismiss-status').hidden, status: document.getElementById('kit-dismiss-status').textContent })`)
+  check('swipe-dismiss: drag over threshold dismisses card', r.cardHidden === true && r.restoreHidden === false && r.dismissed === 'true' && r.statusHidden === false && r.status.includes('向左滑动'), JSON.stringify(r))
+  r = await evaluate(`(() => { document.getElementById('kit-dismiss-restore').click(); return { cardHidden: document.getElementById('kit-dismiss-card').hidden, restoreHidden: document.getElementById('kit-dismiss-restore').hidden, statusHidden: document.getElementById('kit-dismiss-status').hidden, focus: document.activeElement.id, dismissed: document.getElementById('kit-dismiss-card').getAttribute('data-dismissed') }; })()`)
+  check('swipe-dismiss: restore brings card back and focuses close button', r.cardHidden === false && r.restoreHidden === true && r.statusHidden === true && r.focus === 'kit-dismiss-close' && r.dismissed === 'false', JSON.stringify(r))
+  await evaluate(`document.getElementById('kit-dismiss-close').click()`)
+  await sleep(260)
+  r = await evaluate(`({ cardHidden: document.getElementById('kit-dismiss-card').hidden, restoreHidden: document.getElementById('kit-dismiss-restore').hidden, status: document.getElementById('kit-dismiss-status').textContent })`)
+  check('swipe-dismiss: close button is a non-gesture fallback', r.cardHidden === true && r.restoreHidden === false && r.status.includes('按钮'), JSON.stringify(r))
+  await evaluate(`document.getElementById('kit-dismiss-restore').click()`)
+  await sleep(60)
+  gestureRect = await evaluate(`(() => { const r = document.getElementById('kit-dismiss-card').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`)
+  await mouseDrag(Math.round(gestureRect.x + gestureRect.w / 2), Math.round(gestureRect.y + gestureRect.h / 2), Math.round(gestureRect.x + gestureRect.w / 2 + 110), Math.round(gestureRect.y + gestureRect.h / 2), 5)
+  await sleep(260)
+  r = await evaluate(`({ cardHidden: document.getElementById('kit-dismiss-card').hidden, status: document.getElementById('kit-dismiss-status').textContent })`)
+  check('swipe-dismiss: right swipe also dismisses', r.cardHidden === true && r.status.includes('向右滑动'), JSON.stringify(r))
+
+  // long-press-menu
+  await evaluate(`document.getElementById('kit-longpress-card').scrollIntoView({ block: 'center' }); true`)
+  await sleep(140)
+  gestureRect = await evaluate(`(() => { const r = document.getElementById('kit-longpress-card').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`)
+  const lx = Math.round(gestureRect.x + 70)
+  const ly = Math.round(gestureRect.y + gestureRect.h / 2)
+  r = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open, statusHidden: document.getElementById('kit-longpress-status').hidden })`)
+  check('long-press-menu: starts closed with metadata panel', r.open === false && r.statusHidden === true, JSON.stringify(r))
+  await mouseDownAt(lx, ly)
+  await sleep(280)
+  r = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open, pressing: document.getElementById('kit-longpress-card').classList.contains('is-pressing') })`)
+  check('long-press-menu: short press shows pressed feedback but does not open dialog', r.open === false && r.pressing === true, JSON.stringify(r))
+  await mouseUpAt(lx, ly)
+  await sleep(80)
+  r = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open, pressing: document.getElementById('kit-longpress-card').classList.contains('is-pressing') })`)
+  check('long-press-menu: early release cancels', r.open === false && r.pressing === false, JSON.stringify(r))
+  await mouseDownAt(lx, ly)
+  await sleep(760)
+  r = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open, inside: document.getElementById('kit-longpress-dialog').contains(document.activeElement), pressing: document.getElementById('kit-longpress-card').classList.contains('is-pressing') })`)
+  check('long-press-menu: holding reveals native action dialog', r.open === true && r.inside === true && r.pressing === false, JSON.stringify(r))
+  await mouseUpAt(lx, ly)
+  await sleep(100)
+  r = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open })`)
+  check('long-press-menu: dialog stays open after release', r.open === true, JSON.stringify(r))
+  await evaluate(`document.querySelector('[data-kit-longpress-action="置顶清单"]').click()`)
+  await sleep(100)
+  r = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open, statusHidden: document.getElementById('kit-longpress-status').hidden, status: document.getElementById('kit-longpress-status').textContent, focus: document.activeElement.id })`)
+  check('long-press-menu: choosing an action closes and reports', r.open === false && r.statusHidden === false && r.status.includes('置顶清单') && r.focus === 'kit-longpress-more', JSON.stringify(r))
+  await evaluate(`document.getElementById('kit-longpress-more').click()`)
+  await sleep(80)
+  r = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open })`)
+  await pressKey('Escape', 'Escape', 27)
+  const cancelled = await evaluate(`({ open: document.getElementById('kit-longpress-dialog').open, status: document.getElementById('kit-longpress-status').textContent, focus: document.activeElement.id })`)
+  check('long-press-menu: fallback button opens same menu and Escape cancels', r.open === true && cancelled.open === false && cancelled.status.includes('已取消') && cancelled.focus === 'kit-longpress-more', JSON.stringify({ opened: r, cancelled }))
+
+  // double-tap-zoom
+  await evaluate(`document.getElementById('kit-zoom-viewport').scrollIntoView({ block: 'center' }); true`)
+  await sleep(140)
+  gestureRect = await evaluate(`(() => { const r = document.getElementById('kit-zoom-viewport').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`)
+  const zx = Math.round(gestureRect.x + gestureRect.w * 0.72)
+  const zy = Math.round(gestureRect.y + gestureRect.h * 0.32)
+  r = await evaluate(`({ zoomed: document.getElementById('kit-zoom-media').getAttribute('data-zoomed'), pressed: document.getElementById('kit-zoom-toggle').getAttribute('aria-pressed'), state: document.getElementById('kit-zoom-state').textContent })`)
+  check('double-tap-zoom: starts unzoomed with explicit fallback button', r.zoomed === 'false' && r.pressed === 'false' && r.state === '1.0× · 双击图片放大', JSON.stringify(r))
+  await mouseClickAt(zx, zy, 1)
+  await sleep(45)
+  await mouseClickAt(zx, zy, 2)
+  await sleep(200)
+  r = await evaluate(`(() => { const media = document.getElementById('kit-zoom-media'); const origin = media.style.transformOrigin.split(' ').map((part) => parseFloat(part)); return { zoomed: media.getAttribute('data-zoomed'), transform: media.style.transform, originX: origin[0], originY: origin[1], state: document.getElementById('kit-zoom-state').textContent, pressed: document.getElementById('kit-zoom-toggle').getAttribute('aria-pressed'), label: document.getElementById('kit-zoom-toggle').textContent }; })()`)
+  check('double-tap-zoom: double tap zooms at tap point', r.zoomed === 'true' && r.transform === 'scale(1.8)' && r.originX > 55 && r.originX < 90 && r.originY > 15 && r.originY < 50 && r.state.includes('1.8×') && r.pressed === 'true' && r.label === '恢复 1.0×', JSON.stringify(r))
+  await evaluate(`document.getElementById('kit-zoom-toggle').click()`)
+  await sleep(100)
+  r = await evaluate(`({ zoomed: document.getElementById('kit-zoom-media').getAttribute('data-zoomed'), transform: document.getElementById('kit-zoom-media').style.transform, pressed: document.getElementById('kit-zoom-toggle').getAttribute('aria-pressed'), state: document.getElementById('kit-zoom-state').textContent, label: document.getElementById('kit-zoom-toggle').textContent })`)
+  check('double-tap-zoom: explicit button restores 1.0×', r.zoomed === 'false' && r.transform === 'scale(1)' && r.pressed === 'false' && r.state === '1.0× · 双击图片放大' && r.label === '放大图片', JSON.stringify(r))
+  await evaluate(`document.getElementById('kit-zoom-toggle').click()`)
+  await sleep(100)
+  r = await evaluate(`({ zoomed: document.getElementById('kit-zoom-media').getAttribute('data-zoomed'), origin: document.getElementById('kit-zoom-media').style.transformOrigin, pressed: document.getElementById('kit-zoom-toggle').getAttribute('aria-pressed') })`)
+  await mouseClickAt(Math.round(gestureRect.x + gestureRect.w * 0.3), Math.round(gestureRect.y + gestureRect.h * 0.75), 1)
+  await sleep(45)
+  await mouseClickAt(Math.round(gestureRect.x + gestureRect.w * 0.3), Math.round(gestureRect.y + gestureRect.h * 0.75), 2)
+  await sleep(200)
+  const zoomOut = await evaluate(`({ zoomed: document.getElementById('kit-zoom-media').getAttribute('data-zoomed'), state: document.getElementById('kit-zoom-state').textContent, pressed: document.getElementById('kit-zoom-toggle').getAttribute('aria-pressed'), label: document.getElementById('kit-zoom-toggle').textContent })`)
+  check('double-tap-zoom: button can zoom and second double tap restores', r.zoomed === 'true' && r.origin === '50% 50%' && r.pressed === 'true' && zoomOut.zoomed === 'false' && zoomOut.state === '1.0× · 双击图片放大' && zoomOut.pressed === 'false' && zoomOut.label === '放大图片', JSON.stringify({ zoomedByButton: r, zoomOut }))
 }
 
-// Smoke-test all 60 single-component demos and screenshot the 20 iOS demos for docs.
+// Smoke-test all 75 single-component demos and screenshot the 25 iOS demos for docs.
 for (const platform of PLATFORMS) {
   currentPlatform = platform
   currentTemplate = 'component-demo'

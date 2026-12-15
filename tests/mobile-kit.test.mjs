@@ -12,21 +12,22 @@ function check(name, value) {
   checks += 1
   if (!value) throw new Error('failed: ' + name)
 }
-const expectedIds = ['buttons', 'text-field', 'search-field', 'otp-input', 'slider', 'segmented-control', 'checkbox-radio', 'switch', 'stepper', 'rating', 'toast', 'alert-dialog', 'action-sheet', 'tooltip', 'progress', 'tabs', 'accordion', 'select-menu', 'removable-chips', 'swipe-actions']
+const expectedIds = ['buttons', 'text-field', 'search-field', 'otp-input', 'slider', 'segmented-control', 'checkbox-radio', 'switch', 'stepper', 'rating', 'toast', 'alert-dialog', 'action-sheet', 'tooltip', 'progress', 'tabs', 'accordion', 'select-menu', 'removable-chips', 'swipe-actions', 'pull-refresh', 'drag-sort', 'swipe-dismiss', 'long-press-menu', 'double-tap-zoom']
 
 check('actions exposed', ['components', 'component', 'kit'].every((action) => MOBILE_ACTIONS.includes(action)))
-check('20 components in order', MOBILE_KIT_COMPONENTS.length === 20 && MOBILE_KIT_COMPONENTS.map((item) => item.id).join(',') === expectedIds.join(','))
-check('4 categories with 5 each', MOBILE_KIT_CATEGORIES.length === 4 && MOBILE_KIT_CATEGORIES.every((category) => MOBILE_KIT_COMPONENTS.filter((item) => item.category === category.id).length === 5))
-check('unique ids', new Set(MOBILE_KIT_COMPONENTS.map((item) => item.id)).size === 20)
+check('25 components in order', MOBILE_KIT_COMPONENTS.length === 25 && MOBILE_KIT_COMPONENTS.map((item) => item.id).join(',') === expectedIds.join(','))
+check('5 categories with 5 each', MOBILE_KIT_CATEGORIES.length === 5 && MOBILE_KIT_CATEGORIES.every((category) => MOBILE_KIT_COMPONENTS.filter((item) => item.category === category.id).length === 5))
+check('gesture category ids', listMobileKitComponents({ category: 'gesture' }).components.map((item) => item.id).join(',') === 'pull-refresh,drag-sort,swipe-dismiss,long-press-menu,double-tap-zoom')
+check('unique ids', new Set(MOBILE_KIT_COMPONENTS.map((item) => item.id)).size === 25)
 for (const item of MOBILE_KIT_COMPONENTS) {
   check(item.id + ' metadata', typeof item.name === 'string' && item.name.length > 0 && typeof item.summary === 'string' && item.summary.length > 10 && item.interactions.length >= 2 && item.a11y.length >= 2 && item.tags.length >= 2 && item.platforms.join(',') === 'ios,android,harmonyos')
 }
 const all = runMobile({ action: 'components' })
-check('components action lists 20', all.ok === true && all.count === 20 && all.total === 20 && all.components.length === 20)
+check('components action lists 25', all.ok === true && all.count === 25 && all.total === 25 && all.components.length === 25)
 check('category filter', runMobile({ action: 'components', category: 'feedback' }).components.map((item) => item.id).join(',') === 'toast,alert-dialog,action-sheet,tooltip,progress')
-check('query filter', runMobile({ action: 'components', query: 'swipe' }).components.map((item) => item.id).join(',') === 'swipe-actions')
+check('query filter', runMobile({ action: 'components', query: 'doubletap' }).components.map((item) => item.id).join(',') === 'double-tap-zoom')
 check('invalid category rejected', runMobile({ action: 'components', category: 'nope' }).ok === false)
-check('unknown component rejected', runMobile({ action: 'component', componentId: 'nope' }).ok === false && runMobile({ action: 'component', componentId: 'nope' }).available.length === 20)
+check('unknown component rejected', runMobile({ action: 'component', componentId: 'nope' }).ok === false && runMobile({ action: 'component', componentId: 'nope' }).available.length === 25)
 check('component detail without platform', runMobile({ action: 'component', componentId: 'buttons' }).ok === true && runMobile({ action: 'component', componentId: 'buttons' }).demo === null)
 check('getMobileKitComponent normalises id', getMobileKitComponent(' BUTTONS ').id === 'buttons')
 check('list kit helper consistent', listMobileKitComponents({}).ok === true && listMobileKitComponents({ query: 'alert' }).count === 1)
@@ -37,7 +38,7 @@ for (const platformId of ['ios', 'android', 'harmonyos']) {
   const bundle = buildMobileTokens({ platformId })
   const label = platformId === 'ios' ? 'iOS' : platformId === 'android' ? 'Android' : 'HarmonyOS'
   const gallery = runMobile({ action: 'kit', platformId })
-  check(platformId + ' gallery ok', gallery.ok === true && gallery.componentCount === 20 && gallery.categoryCount === 4 && gallery.filename === 'component-kit-' + platformId + '.html')
+  check(platformId + ' gallery ok', gallery.ok === true && gallery.componentCount === 25 && gallery.categoryCount === 5 && gallery.filename === 'component-kit-' + platformId + '.html')
   check(platformId + ' gallery includes all modules once', expectedIds.every((id) => (gallery.html.match(new RegExp('data-component-id="' + id + '"', 'g')) || []).length === 1))
   check(platformId + ' gallery tokens + fonts', gallery.html.includes('--color-bg: ' + expectedBg[platformId] + ';') && gallery.html.includes(expectedFont[platformId]))
   check(platformId + ' gallery no external resources', !/https?:\/\//i.test(gallery.html) && !/<link\b/i.test(gallery.html) && !/\bfetch\s*\(/.test(gallery.html))
