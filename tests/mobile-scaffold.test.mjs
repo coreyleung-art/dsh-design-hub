@@ -14,7 +14,7 @@ function check(name, value) {
 }
 
 const scaffolds = listMobileScaffolds()
-check('two scaffolds', scaffolds.length === 2 && scaffolds.map((item) => item.id).join(',') === 'sign-in,checkout')
+check('eight scaffolds', scaffolds.length === 8 && scaffolds.map((item) => item.id).join(',') === 'onboarding,sign-in,home-tabs,list-detail,settings,bottom-sheet,checkout,feedback-states')
 check('scaffold action advertised', __internals.mobileDefinition().parameters.properties.action.enum.includes('scaffold'))
 check('unknown template fails', runMobile({ action: 'scaffold', platformId: 'ios', templateId: 'nope' }).ok === false)
 check('missing platform fails', runMobile({ action: 'scaffold', templateId: 'sign-in' }).ok === false)
@@ -22,8 +22,14 @@ check('missing platform fails', runMobile({ action: 'scaffold', templateId: 'sig
 const expectedBg = { ios: '#FFFFFF', android: '#FEF7FF', harmonyos: '#F1F3F5' }
 const expectedFont = { ios: 'SF Pro', android: 'Roboto', harmonyos: 'HarmonyOS Sans' }
 const expectedIds = {
+  onboarding: ['theme-toggle', 'onboarding-view', 'step-1', 'step-2', 'step-3', 'progress-track', 'onboarding-next', 'onboarding-skip', 'step2-next', 'step2-back', 'allow-notify', 'decline-notify', 'onboarding-complete', 'reset-onboarding'],
   'sign-in': ['theme-toggle', 'signin-form', 'identifier', 'password', 'code', 'tab-password', 'tab-code', 'password-toggle', 'signin-submit', 'signin-success', 'reset-signin'],
+  'home-tabs': ['theme-toggle', 'cart-button', 'cart-count', 'panel-home', 'panel-discover', 'panel-orders', 'panel-profile', 'tab-home', 'tab-discover', 'tab-orders', 'tab-profile', 'discover-count', 'app-toast'],
+  'list-detail': ['theme-toggle', 'detail-back', 'inspiration-search', 'list-results', 'list-empty', 'clear-filters', 'detail-view', 'detail-title', 'detail-favorite', 'detail-back-bottom', 'favorite-count'],
+  settings: ['theme-toggle', 'dark-switch', 'notify-order', 'notify-promo', 'notify-summary', 'reset-settings', 'settings-status'],
+  'bottom-sheet': ['theme-toggle', 'open-sheet', 'sheet-backdrop', 'spec-sheet', 'sheet-close', 'sheet-cancel', 'sheet-confirm', 'sheet-price', 'selection-summary', 'page-status'],
   checkout: ['theme-toggle', 'checkout-form', 'back-btn', 'change-address', 'line-list', 'checkout-bar', 'place-order', 'checkout-success', 'reset-checkout'],
+  'feedback-states': ['theme-toggle', 'feedback-card', 'state-loading', 'state-empty', 'state-error', 'state-success', 'state-offline', 'retry-btn', 'reconnect-btn', 'reorder-btn', 'empty-shop', 'state-status'],
 }
 
 for (const platformId of ['ios', 'android', 'harmonyos']) {

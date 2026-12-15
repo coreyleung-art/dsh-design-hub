@@ -2,6 +2,33 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.33.0] - 2026-12-15
+
+### Added
+
+- `design_mobile scaffold` 扩充到全部 **8 个移动模板 × iOS / Android / HarmonyOS = 24 个**原创自包含可交互 HTML，新增六个模板，每个均支持三端令牌、深浅色、reduced-motion、键盘与无障碍状态：
+  - `onboarding`：三步引导与进度条、上一步 / 跳过、权限准备说明（允许通知演示 / 暂不开启）、完成态与重新体验。
+  - `home-tabs`：首页 / 发现 / 订单 / 我的底部 Tab（方向键、Home/End、roving tabindex）、会员权益展开、分类筛选结果播报、购物袋角标、快捷入口、订单“再来一单”。
+  - `list-detail`：搜索 + 主题筛选联动、无结果空状态与清除筛选、收藏计数与列表/详情同步、动态详情内容、返回保留筛选条件与打开按钮焦点。
+  - `settings`：深色外观 `role=switch` 与顶栏按钮双向同步、通知开关与计数、恢复默认设置（通知 + 跟随系统外观）、状态播报。
+  - `bottom-sheet`：规格三组单选（杯型 / 温度 / 甜度）、弹层价格实时更新、`role=dialog` + `aria-modal` + inert 背景、焦点陷阱（Tab / Shift+Tab）、Esc / 遮罩 / 取消关闭回焦、确认回填。
+  - `feedback-states`：加载 / 空 / 出错 / 成功 / 离线五态切换、`aria-busy` 与状态播报、骨架屏、出错重试或离线重连经加载恢复到成功并聚焦标题、空态与成功态本地操作。
+- `templates/mobile/` 现有 24 个同步检入 HTML（新增 18 个，原有 sign-in / checkout 6 个刷新为同一完整模板库输出）；`npm run build:templates` 自动生成全部 24 个。
+- `docs/mobile-scaffolds.md` 重写为全 8 模板三端预览（32 张仓库内真实浏览器截图）、交互清单、验证结果与边界。
+- 验收项目追加 18 个新 Prototype 并刷新原 6 个至 r2（共 24 个），全部附 430×900 初始截图、状态截图与报告；`design_gate` QA pass。
+
+### Fixed
+
+- 修复底部弹层在触发按钮未被实际聚焦（程序化打开、Esc / 遮罩 / 取消路径）时关闭后焦点落到 `body` 或隐藏控件的问题：关闭时若记录的焦点不是可用元素则回到触发按钮。
+- 修复设置页个人资料卡继承 `.card` 纵向布局导致头像、姓名、账号徽章垂直挤在一起的问题：改为可换行的横向行布局，430px 与 320px 均不溢出。
+- `scripts/mobile-scaffold-acceptance.mjs` 的浏览器关闭改为带超时的 Promise.race，避免长回归中 `Browser.close` 响应竞态导致脚本挂起；扩展到 24 个样板后真实浏览器回归 **366/366** 通过。
+
+### Changed
+
+- `tests/mobile-scaffold.test.mjs` 扩充到 **601 项检查**：8 个入口、24 个文件与生成器逐字节同步、令牌绑定、零外部 URL、脚本语法、必需 DOM id、validate 零 error、深浅色与 reduced-motion。
+- `design_validate` 覆盖 24 个 HTML：**24/24 零 error**；Android 8×100 分；iOS 8×90 分（官方 systemBlue 作为正文时 3.52:1 的提醒 + 基线白色误报，例外已登记）；HarmonyOS 8×95 分（基线白色误报）。
+- 更新 README、design-mobile 技能、移动调研与验证脚本必需交付物清单；原有 6 个样板的本地视觉与交互语义保持兼容。
+
 ## [2.32.0] - 2026-12-15
 
 ### Added

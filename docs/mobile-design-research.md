@@ -126,7 +126,7 @@ CLI：`design-hub mobile action=list`、`design-hub mobile action=tokens platfor
 
 `onboarding`、`sign-in`、`home-tabs`、`list-detail`、`settings`、`bottom-sheet`、`checkout`、`feedback-states`。每个模板包含页面/区块/组件/状态、令牌列表、无障碍、三端 `platformNotes` 与验收清单；解析时可获得模板令牌在当前平台的实际值与证据状态。
 
-v2.32 起 `sign-in` 与 `checkout` 另有可运行的三端 HTML 样板：`design_mobile({ action: 'scaffold', platformId, templateId })` 返回自包含的可交互页面（密码/验证码登录、结算数量与金额联动、加载/成功/离线重试等），并可交给 `design_prototype`。详见 [移动可交互样板](mobile-scaffolds.md)。
+v2.33 起全部 8 个模板（`onboarding`、`sign-in`、`home-tabs`、`list-detail`、`settings`、`bottom-sheet`、`checkout`、`feedback-states`）均可通过 `design_mobile({ action: 'scaffold', platformId, templateId })` 生成三端自包含可交互 HTML 样板，并可交给 `design_prototype`：引导步骤与权限准备、登录校验、底部 Tab / 筛选 / 购物袋、列表详情与收藏、设置开关、底弹层焦点陷阱与 Esc、结算金额联动、五种反馈态重试等。详见 [移动可交互样板](mobile-scaffolds.md)。
 
 ### 4.4 12 语义槽映射原则
 

@@ -152,14 +152,15 @@ design_mobile({ action: 'export', platformId: 'ios', targets: ['json','css','swi
 - **调研与边界**：完整中文调研见 [移动端设计调研](docs/mobile-design-research.md)，逐项来源见 [docs/mobile-research](docs/mobile-research/)；重点未确认/冲突项（例如 HarmonyOS 页面背景色与现行浮层阴影、Android Figma Kit 许可、iOS 无统一动效时长）均显式记录。
 - **维护**：`node scripts/verify.mjs` 核验目录/数据/测试；`docs/MAINTENANCE.md` 与 `scripts/release.mjs` 约定版本、线上仓库、本地链接安装与 `~/.dsh/design-hub/upgrade-log.jsonl` 升级日志的闭环。
 
-### 可交互移动样板（v2.32 · sign-in / checkout）
+### 可交互移动样板（v2.33 · 全部 8 个模板 × 三端 = 24 个）
 
-`design_mobile({ action: 'scaffold', platformId: 'ios' | 'android' | 'harmonyos', templateId: 'sign-in' | 'checkout' })` 直接返回一个完整、自包含的 HTML 样板（`html` 字段）：登录支持密码/验证码切换、校验、密码显隐与加载/成功态；结算支持配送/自提、地址切换、数量改价、时段、支付、加载/成功与离线重试。深浅色、reduced-motion、键盘 Tab 与 44/48px 触控目标均已接入平台令牌；`templates/mobile/*.html` 有 6 个同步检入的默认版本，`npm run build:templates` 可从令牌重新生成。
+`design_mobile({ action: 'scaffold', platformId: 'ios' | 'android' | 'harmonyos', templateId })` 返回完整、自包含的 HTML 样板（`html` 字段），覆盖全部 8 个移动模板：`onboarding`（三步引导、跳过、权限准备与完成态）、`sign-in`（密码/验证码、校验、显隐、加载/成功）、`home-tabs`（四 Tab 底栏、权益展开、分类筛选、购物袋角标、再来一单）、`list-detail`（搜索/筛选/空态/收藏联动、详情与返回保留状态和焦点）、`settings`（深色与通知开关、主题同步、恢复默认）、`bottom-sheet`（规格单选、实时价格、焦点陷阱、Esc/遮罩关闭、inert 背景）、`checkout`（配送/自提、地址、数量改价、时段/支付、离线重试）、`feedback-states`（加载/空/出错/成功/离线五态、重试恢复与 `aria-busy`）。深浅色、reduced-motion、键盘 Tab 与 44/48px 触控目标均已接入平台令牌；`templates/mobile/*.html` 有 24 个同步检入的默认版本，`npm run build:templates` 可从令牌重新生成。
 
-<img src="docs/assets/mobile-scaffolds/sign-in-ios.png" width="200" alt="iOS 登录样板"> <img src="docs/assets/mobile-scaffolds/checkout-android.png" width="200" alt="Android 结算样板"> <img src="docs/assets/mobile-scaffolds/sign-in-harmonyos-dark.png" width="200" alt="HarmonyOS 登录样板深色">
+<img src="docs/assets/mobile-scaffolds/home-tabs-ios.png" width="195" alt="iOS 首页导航样板"> <img src="docs/assets/mobile-scaffolds/list-detail-android-state.png" width="195" alt="Android 列表详情样板"> <img src="docs/assets/mobile-scaffolds/bottom-sheet-android-state.png" width="195" alt="Android 底部弹层样板"> <img src="docs/assets/mobile-scaffolds/feedback-states-harmonyos-state.png" width="195" alt="HarmonyOS 反馈状态出错态">
 
-- **真实交互回归**：`node scripts/mobile-scaffold-acceptance.mjs --browser <chrome-headless-shell> --out <dir>`（无头浏览器 CDP）实测 6 个样板 **93/93** 通过；静态契约 148 项；`design_validate` 6/6 零 error（Android 100，iOS 90，HarmonyOS 95，warning 例外已登记）。
-- **详细文档**：[移动可交互样板](docs/mobile-scaffolds.md)。样板是 HTML 演示起点，不包含真实认证/支付，也不替代原生 WebView、真机与读屏软件验收；Swift 真实编译按决定跳过。
+- **真实交互回归**：`node scripts/mobile-scaffold-acceptance.mjs --browser <chrome-headless-shell> --out <dir>`（CDP）实测 24 个样板 **366/366** 通过；静态契约 **601** 项；`design_validate` **24/24 零 error**（Android 8×100，iOS 8×90，HarmonyOS 8×95，warning 例外已登记）。
+- **Prototype / Gate**：验收项目保存 24 个原型（原 6 个刷新为 r2，新 18 个 r1）及 24 张初始截图与状态/报告证据；`design_gate` **ready · QA pass**。
+- **详细文档**：[移动可交互样板](docs/mobile-scaffolds.md)（全部 8 个模板的三端预览、交互清单、验证结果与边界）。样板是 HTML 演示起点，不包含真实认证/支付/通知，也不替代原生 WebView、真机与读屏软件验收；Swift 真实编译按决定跳过。
 
 ## 全局资产库（P0）
 

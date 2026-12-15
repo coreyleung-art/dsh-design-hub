@@ -17,7 +17,7 @@
    - 只要 12 语义槽的现有导出：把返回的 `{ ...tokens, dark }` 交给 `design_export({ tokens, prefix, targets: ['css','json','swift','android'] })`。
    - 需要可落地文件：`design_mobile({ action: 'export', platformId, targets: ['json','css','swift','android','harmony'], prefix })`。
 4. 模板：`design_mobile({ action: 'templates' })` 看目录；`design_mobile({ action: 'template', platformId, templateId })` 获取页面、区块、组件、状态、令牌解析与平台适配说明。模板是原创流程规格，不包含专有截图、图标或字体文件。
-   需要可运行起点时，用 `design_mobile({ action: 'scaffold', platformId, templateId: 'sign-in' | 'checkout', brand? })` 生成自包含可交互 HTML 样板：登录（密码/验证码切换、校验、密码显隐、加载与成功）或结算（配送/自提、地址切换、数量、时段、支付方式、实时金额、加载/成功/离线重试）。返回 `html` 可直接交给 `design_prototype({ action: 'apply', title, html, projectPath? })`；生成物使用当前平台令牌包，支持深浅色、reduced-motion、44/48px 触控目标与 320px 宽度。`templates/mobile/*.html` 是同步检入的默认品牌版本，可用 `node scripts/build-mobile-templates.mjs` 重新生成。
+   需要可运行起点时，用 `design_mobile({ action: 'scaffold', platformId, templateId, brand? })` 生成自包含可交互 HTML 样板，**全部 8 个模板**都可生成（iOS / Android / HarmonyOS 各一份）：`onboarding`（三步引导、跳过、权限准备与完成态）、`sign-in`（密码/验证码、校验、显隐、加载与成功）、`home-tabs`（四 Tab 底栏、会员权益、分类筛选、购物袋角标、再来一单）、`list-detail`（搜索/筛选/空态/收藏联动、详情与返回保留筛选和焦点）、`settings`（深色与通知开关、主题同步、恢复默认）、`bottom-sheet`（规格单选、实时价格、焦点陷阱、Esc/遮罩/取消关闭并回焦、inert 背景）、`checkout`（配送/自提、地址、数量、时段、支付、金额联动、成功与离线重试）、`feedback-states`（加载/空/出错/成功/离线五态、重试恢复、`aria-busy`）。返回 `html` 可直接交给 `design_prototype({ action: 'apply', title, html, projectPath? })`；生成物使用当前平台令牌包，支持深浅色、reduced-motion、44/48px 触控目标与 320px 宽度。`templates/mobile/<templateId>-<platformId>.html` 是 24 个同步检入的默认品牌版本，可用 `node scripts/build-mobile-templates.mjs` 重新生成；全部样板的交互清单、截图与边界见 `docs/mobile-scaffolds.md`。
 5. 对比：`design_mobile({ action: 'compare', platformIds: ['ios','android','harmonyos'] })` 用于发现平台差异，**不是**把同一套圆角、字号或触控尺寸硬套三端。
 6. 把移动规范接入原有流程：`design_catalog` 中 `ios` / `material3` / `harmonyos` 系统记录可参与 `design_plan({ platformId, ... })` 选型；实现后用 `design_validate` 与 `design_gate` 验收并留存证据。
 
@@ -27,7 +27,7 @@
 - 安全区、运行时边距等以平台 API 的运行时值为准；数据中的 `layout.*` 规则与未确认项（`unconfirmed`）不得写成固定设备常量。
 - 官方文档与品牌资源受各自许可约束；本插件只整合可引用的事实、映射与原创模板，不再分发 Apple、Google、华为的专有字体、图标、截图或 UI Kit 文件。
 - 颜色、字体、圆角等生成结果是基线，落地前需替换品牌值并用真实设备/模拟器检查深浅色、大字号、无障碍与平台版本。
-- `scaffold` 是可交互 HTML 演示起点，不是生产认证、支付或网络 SDK：账号、验证码、订单号、金额与库存都是本地演示数据；正式接入时必须替换为真实认证、幂等提交、支付与风控逻辑。原型交互由真实浏览器脚本 `scripts/mobile-scaffold-acceptance.mjs` 回归，但仍需在目标平台 WebView/原生容器复检。
+- `scaffold` 是可交互 HTML 演示起点，不是生产认证、支付、通知或网络 SDK：账号、验证码、通知开关、订单号、金额与库存都是本地演示数据，引导不会请求真实系统权限；正式接入时必须替换为真实认证、幂等提交、支付与风控逻辑。24 个样板交互由真实浏览器脚本 `scripts/mobile-scaffold-acceptance.mjs` 回归（366 项），但仍需在目标平台 WebView/原生容器与读屏软件下复检。
 
 ## 工具
 
