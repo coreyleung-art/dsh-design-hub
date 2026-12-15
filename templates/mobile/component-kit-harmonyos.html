@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Design Hub HarmonyOS 原创可交互交互部件库 · HarmonyOS样板，由 design_mobile 令牌生成，仅用于演示。">
+  <title>交互部件库 · HarmonyOS样板 · HarmonyOS · Design Hub</title>
+  <style>
+/* Design Hub mobile scaffold · HarmonyOS · HarmonyOS Design
+ * 原始字体令牌：HarmonyOS Sans
+ * 仅使用 design_mobile 语义变量、系统字体栈、原创内联 SVG；本地演示无外部网络请求。
+ */
+:root {
+  color-scheme: light dark;
+  --color-bg: #F1F3F5;
+  --color-surface: #FFFFFF;
+  --color-fg: #000000E5;
+  --color-fg-muted: #00000099;
+  --color-border: #00000033;
+  --color-brand: #0A59F7;
+  --color-on-brand: #FFFFFF;
+  --color-danger: #E84026;
+  --color-success: #64BB5C;
+  --color-warning: #ED6F21;
+  --color-focus: #0A59F7;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --text-title: 30px;
+  --text-body: 16px;
+  --text-label: 12px;
+  --text-caption: 12px;
+  --touch-min: 48px;
+  --motion-fast: 150ms;
+  --motion-standard: 200ms;
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.12);
+  --shadow-overlay: 0 8px 24px rgba(0,0,0,0.16);
+  font-family: "HarmonyOS Sans", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --btn-radius: var(--radius-lg);
+  --field-radius: var(--radius-md);
+  --card-radius: var(--radius-md);
+  --segment-radius: var(--radius-lg);
+  --radius-pill: 999px;
+  --space-xs: 4px;
+  --space-xl: calc(var(--space-lg) + var(--space-md));
+  --segment-active-bg: var(--color-fg);
+  --segment-active-fg: var(--color-bg);
+  --field-bg: var(--color-bg);
+  --scrim: rgba(0, 0, 0, 0.48);
+  --primary-bg: var(--color-brand);
+  --primary-fg: var(--color-on-brand);
+  --link-color: var(--color-brand);
+  --mark-bg: var(--color-brand);
+  --mark-fg: var(--color-on-brand);
+}
+:root[data-theme="dark"] {
+  --color-bg: #000000;
+  --color-surface: #202224;
+  --color-fg: #FFFFFFE5;
+  --color-fg-muted: #FFFFFF99;
+  --color-border: #FFFFFF33;
+  --color-brand: #317AF7;
+  --color-on-brand: #FFFFFF;
+  --color-danger: #D94838;
+  --color-success: #5BA854;
+  --color-warning: #DB6B42;
+  --color-focus: #317AF7;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --text-title: 30px;
+  --text-body: 16px;
+  --text-label: 12px;
+  --text-caption: 12px;
+  --touch-min: 48px;
+  --motion-fast: 150ms;
+  --motion-standard: 200ms;
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.32);
+  --shadow-overlay: 0 8px 24px rgba(0,0,0,0.40);
+  font-family: "HarmonyOS Sans", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --btn-radius: var(--radius-lg);
+  --field-radius: var(--radius-md);
+  --card-radius: var(--radius-md);
+  --segment-radius: var(--radius-lg);
+  --radius-pill: 999px;
+  --space-xs: 4px;
+  --space-xl: calc(var(--space-lg) + var(--space-md));
+  --segment-active-bg: var(--color-fg);
+  --segment-active-fg: var(--color-bg);
+  --field-bg: var(--color-bg);
+  --scrim: rgba(0, 0, 0, 0.48);
+  --primary-bg: var(--color-brand);
+  --primary-fg: var(--color-bg);
+  --link-color: var(--color-brand);
+  --mark-bg: var(--color-brand);
+  --mark-fg: var(--color-bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #000000;
+      --color-surface: #202224;
+      --color-fg: #FFFFFFE5;
+      --color-fg-muted: #FFFFFF99;
+      --color-border: #FFFFFF33;
+      --color-brand: #317AF7;
+      --color-on-brand: #FFFFFF;
+      --color-danger: #D94838;
+      --color-success: #5BA854;
+      --color-warning: #DB6B42;
+      --color-focus: #317AF7;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --text-title: 30px;
+      --text-body: 16px;
+      --text-label: 12px;
+      --text-caption: 12px;
+      --touch-min: 48px;
+      --motion-fast: 150ms;
+      --motion-standard: 200ms;
+      --shadow-card: 0 2px 8px rgba(0,0,0,0.32);
+      --shadow-overlay: 0 8px 24px rgba(0,0,0,0.40);
+      font-family: "HarmonyOS Sans", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      --btn-radius: var(--radius-lg);
+      --field-radius: var(--radius-md);
+      --card-radius: var(--radius-md);
+      --segment-radius: var(--radius-lg);
+      --radius-pill: 999px;
+      --space-xs: 4px;
+      --space-xl: calc(var(--space-lg) + var(--space-md));
+      --segment-active-bg: var(--color-fg);
+      --segment-active-fg: var(--color-bg);
+      --field-bg: var(--color-bg);
+      --scrim: rgba(0, 0, 0, 0.48);
+      --primary-bg: var(--color-brand);
+      --primary-fg: var(--color-bg);
+      --link-color: var(--color-brand);
+      --mark-bg: var(--color-brand);
+      --mark-fg: var(--color-bg);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.45; }
+button, input { font: inherit; }
+button { color: inherit; }
+[hidden] { display: none !important; }
+h1, h2, p, ul, fieldset { margin: 0; }
+ul { padding: 0; list-style: none; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.app { width: 100%; max-width: 430px; height: 100dvh; margin: 0 auto; background: var(--color-bg); display: flex; flex-direction: column; overflow: hidden; }
+.topbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: var(--touch-min); padding: calc(var(--space-sm) + env(safe-area-inset-top, 0px)) var(--space-md) var(--space-sm); }
+.brandmark { display: flex; align-items: center; gap: var(--space-sm); font-size: max(var(--text-label), 14px); font-weight: 650; letter-spacing: 0.01em; min-width: 0; }
+.brandmark .mark { flex: 0 0 auto; width: 32px; height: 32px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; background: var(--mark-bg); color: var(--mark-fg); font-size: var(--text-label); font-weight: 750; }
+.topbar-title { flex: 1 1 auto; min-width: 0; text-align: center; font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700; }
+.iconbtn { flex: 0 0 auto; width: var(--touch-min); height: var(--touch-min); min-width: var(--touch-min); min-height: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: transparent; color: var(--color-fg); cursor: pointer; }
+.iconbtn:hover { background: color-mix(in srgb, var(--color-fg) 7%, transparent); }
+.theme-icon { width: 20px; height: 20px; display: block; }
+.theme-icon.is-moon { display: none; }
+:root[data-theme="dark"] .theme-icon.is-sun { display: none; }
+:root[data-theme="dark"] .theme-icon.is-moon { display: block; }
+.app-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.screen { padding: var(--space-sm) var(--space-md) calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: var(--space-lg); }
+.stack { display: flex; flex-direction: column; gap: var(--space-sm); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--space-md); }
+.row { display: flex; align-items: center; gap: var(--space-sm); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.muted { color: var(--color-fg-muted); }
+.caption { font-size: var(--text-caption); line-height: 1.45; color: var(--color-fg-muted); overflow-wrap: anywhere; }
+.eyebrow { font-size: var(--text-caption); line-height: 1.45; color: var(--color-fg-muted); font-weight: 650; letter-spacing: 0.04em; }
+.hero { display: flex; flex-direction: column; gap: var(--space-xs); padding-top: var(--space-sm); }
+h1 { font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; font-weight: 720; overflow-wrap: anywhere; }
+h2 { font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700; }
+.lead { color: var(--color-fg-muted); font-size: var(--text-body); line-height: 1.45; }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--card-radius); padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.fieldset-reset { border: 1px solid var(--color-border); margin: 0; min-width: 0; }
+.section-legend { padding: 0; font-size: max(var(--text-label), 15px); line-height: 1.3; font-weight: 700; }
+.segmented { border: 0; margin: 0; padding: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--color-surface); border-radius: var(--segment-radius); min-width: 0; }
+.segmented button[role="tab"], .segmented span { display: flex; align-items: center; justify-content: center; min-height: var(--touch-min); width: 100%; padding: 0 var(--space-sm); border: 0; border-radius: var(--segment-radius); font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 650; text-align: center; color: var(--color-fg-muted); background: transparent; cursor: pointer; overflow-wrap: anywhere; }
+.segmented button[role="tab"][aria-selected="true"], .segmented input:checked + span { background: var(--segment-active-bg); color: var(--segment-active-fg); }
+.segmented-radio label { position: relative; display: block; min-width: 0; border-radius: var(--segment-radius); }
+.segmented-radio label span { border-radius: calc(var(--segment-radius) - 0px); }
+.segmented-radio input, .choice input, .pay-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice input, .pay-option input { inset: -1.5px; width: auto; height: auto; }
+.segmented-radio label:has(input:focus-visible) span, .choice:has(input:focus-visible), .pay-option:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.segmented-radio label:has(input:disabled) span { opacity: 0.5; cursor: not-allowed; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.field > label, .field-label { font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 650; color: var(--color-fg); }
+.input-wrap { display: flex; align-items: center; gap: var(--space-xs); min-height: calc(var(--touch-min) + 8px); padding: 0 var(--space-sm) 0 var(--space-md); background: var(--field-bg); border: 1.5px solid var(--color-border); border-radius: var(--field-radius); transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease; min-width: 0; }
+.input-wrap:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 20%, transparent); }
+.input-wrap[data-invalid="true"] { border-color: var(--color-danger); }
+.input-wrap input { flex: 1 1 auto; min-width: 0; width: 100%; min-height: var(--touch-min); border: 0; padding: 0; background: transparent; color: var(--color-fg); font-size: var(--text-body); border-radius: var(--radius-sm); }
+.input-wrap input::placeholder { color: var(--color-fg-muted); opacity: 1; }
+.field-error { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm); border: 0; border-left: 3px solid var(--color-danger); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface)); color: var(--color-fg); font-size: var(--text-caption); line-height: 1.45; font-weight: 600; }
+.field-error::before { content: "!"; flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--radius-pill); background: var(--color-danger); color: var(--color-bg); display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-caption); font-weight: 800; line-height: 1; }
+.btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); min-height: var(--touch-min); padding: 0 var(--space-md); border: 1px solid transparent; border-radius: var(--btn-radius); font-size: var(--text-body); line-height: 1.25; font-weight: 680; text-align: center; cursor: pointer; transition: transform var(--motion-fast) ease, opacity var(--motion-fast) ease, background-color var(--motion-fast) ease; }
+.btn:active:not(:disabled) { transform: scale(0.985); }
+.btn:disabled { cursor: not-allowed; opacity: 0.55; }
+.btn-primary { background: var(--primary-bg); color: var(--primary-fg); min-height: calc(var(--touch-min) + 4px); }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-bg) 88%, var(--primary-fg)); }
+.btn-secondary { background: transparent; color: var(--color-fg); border-color: var(--color-border); }
+.btn-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.btn-block { width: 100%; }
+.btn-link { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch-min); min-height: var(--touch-min); padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--link-color); font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 680; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; cursor: pointer; }
+.btn-link:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fg) 7%, transparent); }
+.btn-link:disabled { cursor: not-allowed; opacity: 0.65; }
+.inline-action { flex: 0 0 auto; margin-right: calc(var(--space-xs) * -1); }
+.divider { display: flex; align-items: center; gap: var(--space-sm); color: var(--color-fg-muted); font-size: var(--text-caption); line-height: 1.45; }
+.divider::before, .divider::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--color-border); }
+.notice { padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-fg-muted); font-size: var(--text-caption); line-height: 1.45; overflow-wrap: anywhere; }
+.spinner { flex: 0 0 auto; width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill); animation: spin var(--motion-standard) linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.success-panel { align-items: flex-start; gap: var(--space-md); padding: var(--space-lg); }
+.success-mark { width: 48px; height: 48px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; background: var(--color-fg); color: var(--color-bg); }
+.success-mark svg { width: 24px; height: 24px; display: block; }
+/* Programmatic focus on the non-interactive success heading is announced by screen readers; no visual ring is needed. */
+.success-panel h2:focus { outline: none; }
+.success-panel h2 { font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; }
+.summary-line { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); font-size: var(--text-body); line-height: 1.45; }
+.summary-line .muted { min-width: 0; overflow-wrap: anywhere; }
+.summary-line strong, .summary-line > span:last-child { flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
+.summary-line.total { padding-top: var(--space-sm); border-top: 1px solid var(--color-border); align-items: baseline; font-weight: 700; }
+.summary-line.total strong { font-size: var(--text-title); line-height: 1.16; }
+.checkout-topbar .topbar-title { padding: 0 var(--space-xs); }
+.address-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.address-block strong { font-size: var(--text-body); }
+.line-list { display: flex; flex-direction: column; }
+.line-item { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border); min-width: 0; }
+.line-item:first-child { padding-top: 0; }
+.line-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.item-thumb { flex: 0 0 auto; width: 48px; height: 48px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface)); color: var(--color-fg); display: inline-flex; align-items: center; justify-content: center; }
+.item-thumb svg { width: 24px; height: 24px; display: block; }
+.item-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.item-info strong { font-size: var(--text-body); line-height: 1.3; overflow-wrap: anywhere; }
+.item-price { font-variant-numeric: tabular-nums; }
+.stepper { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
+.stepper-btn { width: var(--touch-min); height: var(--touch-min); min-width: var(--touch-min); min-height: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-bg); color: var(--color-fg); font-size: var(--text-body); font-weight: 700; cursor: pointer; }
+.stepper-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fg) 7%, transparent); }
+.stepper-btn:disabled { cursor: not-allowed; opacity: 0.45; }
+.qty { min-width: 24px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.option-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-sm); }
+.choice { position: relative; display: flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-sm); border: 1.5px solid var(--color-border); border-radius: var(--field-radius); background: var(--color-bg); color: var(--color-fg); font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.choice:has(input:checked) { border-color: var(--color-focus); background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface)); box-shadow: inset 0 0 0 1px var(--color-focus); }
+.choice:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.pay-option { position: relative; display: flex; align-items: center; gap: var(--space-sm); min-height: calc(var(--touch-min) + 16px); padding: var(--space-sm) var(--space-md); border: 1.5px solid var(--color-border); border-radius: var(--field-radius); background: var(--color-bg); cursor: pointer; }
+.pay-option:has(input:checked) { border-color: var(--color-focus); box-shadow: inset 0 0 0 1px var(--color-focus); }
+.pay-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pay-copy strong { font-size: var(--text-body); line-height: 1.3; }
+.pay-check { flex: 0 0 auto; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); border: 1.5px solid var(--color-border); color: var(--color-fg); opacity: 0.6; }
+.pay-check svg { width: 16px; height: 16px; display: block; opacity: 0; }
+.pay-option:has(input:checked) .pay-check { border-color: var(--color-focus); background: var(--color-focus); color: var(--color-bg); opacity: 1; }
+.pay-option:has(input:checked) .pay-check svg { opacity: 1; }
+.checkout-form { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.checkout-bar { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px)); background: var(--color-surface); border-top: 1px solid var(--color-border); box-shadow: var(--shadow-overlay); z-index: 2; }
+.bar-row { display: flex; align-items: center; gap: var(--space-md); }
+.bar-total { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bar-total strong { font-size: var(--text-title); line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.place-btn { flex: 0 1 auto; min-width: 144px; padding: 0 var(--space-lg); }
+.bar-error { margin: 0; }
+@media (min-width: 380px) {
+  .option-grid { grid-template-columns: 1fr 1fr; }
+  .option-grid .choice:last-child { grid-column: 1 / -1; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon.is-sun { display: none; }
+  :root:not([data-theme="light"]) .theme-icon.is-moon { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .spinner { animation: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
+
+
+/* ---- shared chips, tabs, list and onboarding primitives ---- */
+.topbar-actions { display: flex; align-items: center; gap: var(--space-sm); }
+.app-page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: var(--touch-min); padding: 0 var(--space-md); border: 1.5px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-bg); color: var(--color-fg); font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 600; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--segment-active-bg); color: var(--segment-active-fg); border-color: transparent; }
+.chip:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.tabbar { flex: 0 0 auto; display: flex; align-items: stretch; gap: 4px; padding: 4px var(--space-sm) calc(4px + env(safe-area-inset-bottom, 0px)); background: var(--color-surface); border-top: 1px solid var(--color-border); }
+.tabbar button { position: relative; flex: 1 1 0; min-width: 0; min-height: max(var(--touch-min), 56px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-fg-muted); font-size: max(var(--text-label), 12px); line-height: 1.2; font-weight: 650; cursor: pointer; }
+.tabbar button svg { width: 24px; height: 24px; display: block; }
+.tabbar button[aria-selected="true"] { color: var(--color-fg); background: color-mix(in srgb, var(--color-brand) 10%, transparent); }
+.tabbar button[aria-selected="true"]::before { content: ""; position: absolute; top: 4px; width: 24px; height: 3px; border-radius: var(--radius-pill); background: var(--color-focus); }
+.hero-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--card-radius); background: var(--color-surface); }
+.hero-card::after { content: ""; position: absolute; right: -24px; top: -24px; width: 112px; height: 112px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-brand) 18%, transparent); pointer-events: none; }
+.hero-card > * { position: relative; z-index: 1; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+.stat strong { font-size: var(--text-title); line-height: 1.05; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); }
+.quick-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: calc(var(--touch-min) + 24px); padding: var(--space-sm) 4px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-fg); font-size: max(var(--text-label), 12px); line-height: 1.25; font-weight: 650; cursor: pointer; text-align: center; }
+.quick-btn svg { width: 24px; height: 24px; display: block; }
+.product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.product-card { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--card-radius); background: var(--color-bg); }
+.product-art { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 0.72; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface)); color: var(--color-fg); }
+.product-art svg { width: 48px; height: 48px; display: block; }
+.product-card h3 { margin: 0; font-size: var(--text-body); line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.product-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; margin-top: auto; }
+.price { font-weight: 750; font-variant-numeric: tabular-nums; }
+.btn-sm { min-height: var(--touch-min); padding: 0 var(--space-sm); font-size: max(var(--text-label), 14px); font-weight: 650; }
+.order-card { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--card-radius); background: var(--color-bg); }
+.order-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; }
+.order-head strong { font-size: var(--text-body); }
+.list-tabs { display: flex; flex-direction: column; gap: var(--space-md); }
+.search-box { display: flex; align-items: center; gap: var(--space-sm); min-height: calc(var(--touch-min) + 8px); padding: 0 var(--space-md); border: 1.5px solid var(--color-border); border-radius: var(--field-radius); background: var(--color-bg); }
+.search-box svg { flex: 0 0 auto; width: 20px; height: 20px; color: var(--color-fg-muted); }
+.search-box input { flex: 1 1 auto; min-width: 0; width: 100%; min-height: var(--touch-min); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-fg); font-size: var(--text-body); }
+.search-box input::placeholder { color: var(--color-fg-muted); opacity: 1; }
+.search-box:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 20%, transparent); }
+.result-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; }
+.list-stack { display: flex; flex-direction: column; gap: var(--space-sm); }
+.list-card { display: flex; align-items: stretch; gap: var(--space-xs); min-width: 0; padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--card-radius); background: var(--color-surface); }
+.list-main { flex: 1 1 auto; min-width: 0; min-height: var(--touch-min); display: flex; align-items: flex-start; gap: var(--space-sm); padding: 4px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-fg); text-align: left; cursor: pointer; }
+.list-main:hover { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.list-thumb { flex: 0 0 auto; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface)); color: var(--color-fg); }
+.list-thumb svg { width: 24px; height: 24px; display: block; }
+.list-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.list-copy strong { font-size: var(--text-body); line-height: 1.3; font-weight: 680; overflow-wrap: anywhere; }
+.bookmark-btn { flex: 0 0 auto; align-self: center; }
+.bookmark-btn[aria-pressed="true"] { border-color: var(--color-focus); background: color-mix(in srgb, var(--color-brand) 16%, var(--color-bg)); }
+.bookmark-btn[aria-pressed="true"] svg { fill: currentColor; }
+.bookmark-btn svg { width: 20px; height: 20px; display: block; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-lg) var(--space-md); text-align: center; }
+.empty-state h3 { margin: 0; font-size: var(--text-body); font-weight: 700; }
+.detail-head { display: flex; flex-direction: column; gap: var(--space-sm); }
+.detail-title { font-size: var(--text-title); line-height: 1.18; letter-spacing: -0.015em; font-weight: 720; overflow-wrap: anywhere; }
+.detail-title:focus { outline: none; }
+.detail-cover { display: flex; align-items: center; justify-content: center; min-height: 176px; border: 1px solid var(--color-border); border-radius: var(--card-radius); background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface)); color: var(--color-fg); }
+.detail-cover svg { width: 84px; height: 84px; display: block; }
+.article-body { display: flex; flex-direction: column; gap: var(--space-md); }
+.article-body p { line-height: 1.65; }
+.takeaway { padding: var(--space-sm) var(--space-md); border-left: 3px solid var(--color-focus); border-radius: var(--radius-sm); background: var(--color-surface); font-size: var(--text-body); }
+/* ---- onboarding ---- */
+.onboarding { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-sm) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px)); }
+.progress { display: flex; flex-direction: column; gap: var(--space-sm); }
+.progress-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.progress-track { height: 6px; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); }
+.progress-fill { height: 100%; width: 33.333%; border-radius: var(--radius-pill); background: var(--color-focus); transition: width var(--motion-fast) ease; }
+.step-panel { display: flex; flex-direction: column; gap: var(--space-md); }
+.onboarding-art { display: flex; align-items: center; justify-content: center; min-height: 184px; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--card-radius); background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface)); color: var(--color-fg); }
+.onboarding-art svg { width: 148px; height: 148px; display: block; }
+.step-heading { font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; font-weight: 720; overflow-wrap: anywhere; }
+.step-heading:focus { outline: none; }
+.benefit-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+.benefit-item { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.benefit-num { flex: 0 0 auto; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-fg); color: var(--color-bg); font-size: var(--text-caption); font-weight: 750; }
+.benefit-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.benefit-copy strong { font-size: var(--text-body); line-height: 1.3; }
+.onboarding-actions { display: flex; flex-direction: column; gap: var(--space-sm); margin-top: auto; }
+.link-row { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); flex-wrap: wrap; }
+/* ---- settings ---- */
+.profile-card { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.profile-card .grow { flex: 1 1 140px; }
+.avatar { flex: 0 0 auto; width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-fg); color: var(--color-bg); font-size: var(--text-label); font-weight: 750; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: calc(var(--touch-min) + 14px); padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border); }
+.setting-row:last-of-type { border-bottom: 0; }
+.setting-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.setting-copy strong { font-size: var(--text-body); line-height: 1.3; font-weight: 650; }
+.switch { position: relative; flex: 0 0 auto; width: 56px; min-width: 56px; height: var(--touch-min); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
+.switch::before { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 30px; transform: translateY(-50%); border-radius: var(--radius-pill); background: var(--color-fg-muted); transition: background-color var(--motion-fast) ease; }
+.switch::after { content: ""; position: absolute; left: 8px; top: 50%; width: 24px; height: 24px; transform: translateY(-50%); border-radius: var(--radius-pill); background: var(--color-bg); box-shadow: var(--shadow-card); transition: transform var(--motion-fast) ease; }
+.switch[aria-checked="true"]::before { background: var(--color-focus); }
+.switch[aria-checked="true"]::after { transform: translate(22px, -50%); }
+/* ---- bottom sheet ---- */
+.product-hero { display: flex; flex-direction: column; gap: var(--space-md); }
+.product-visual { display: flex; align-items: center; justify-content: center; min-height: 184px; border: 1px solid var(--color-border); border-radius: var(--card-radius); background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface)); color: var(--color-fg); }
+.product-visual svg { width: 112px; height: 112px; display: block; }
+.product-title { font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; font-weight: 720; }
+.rating-row { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.tag-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface)); color: var(--color-fg); font-size: var(--text-caption); line-height: 1.45; font-weight: 650; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); }
+.sheet { display: flex; flex-direction: column; gap: var(--space-md); width: 100%; max-width: 430px; max-height: 88dvh; overflow-y: auto; padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--color-surface); box-shadow: var(--shadow-overlay); animation: sheet-in var(--motion-standard) ease-out; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.sheet-handle { width: 36px; height: 4px; margin: 0 auto; border-radius: var(--radius-pill); background: var(--color-fg-muted); opacity: 0.55; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-sm); }
+.sheet-head h2 { font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; }
+.sheet-group { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; margin: 0; padding: 0; border: 0; }
+.sheet-group legend { padding: 0; font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 650; }
+.choice-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.choice-row .choice { flex: 1 1 auto; justify-content: center; min-width: 96px; }
+.sheet-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--color-border); font-weight: 650; }
+.sheet-actions { display: flex; gap: var(--space-sm); }
+.sheet-actions .btn { flex: 1 1 0; min-width: 0; padding: 0 var(--space-sm); }
+/* ---- feedback states ---- */
+.state-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.state-btn { min-height: var(--touch-min); padding: 0 var(--space-sm); border: 1.5px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-bg); color: var(--color-fg); font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 650; cursor: pointer; }
+.state-btn[aria-pressed="true"] { background: var(--segment-active-bg); color: var(--segment-active-fg); border-color: transparent; }
+.state-btn:nth-child(5) { grid-column: 1 / -1; }
+.feedback-card { align-items: center; justify-content: center; gap: var(--space-md); min-height: 340px; padding: var(--space-lg) var(--space-md); text-align: center; }
+.feedback-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); width: 100%; }
+.state-illus { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface)); color: var(--color-fg); }
+.state-illus svg { width: 34px; height: 34px; display: block; }
+.state-illus.is-danger { background: color-mix(in srgb, var(--color-danger) 16%, var(--color-surface)); }
+.state-illus.is-success { background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); }
+.state-illus.is-neutral { background: color-mix(in srgb, var(--color-fg) 8%, var(--color-surface)); }
+.feedback-state h2 { font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; }
+.feedback-state h2:focus { outline: none; }
+.feedback-actions { display: flex; flex-direction: column; gap: var(--space-sm); width: 100%; max-width: 280px; }
+.skeleton-stack { display: flex; flex-direction: column; gap: var(--space-sm); width: 100%; }
+.skeleton { height: 16px; border-radius: var(--radius-sm); background: linear-gradient(90deg, color-mix(in srgb, var(--color-fg) 8%, var(--color-surface)) 25%, color-mix(in srgb, var(--color-fg) 16%, var(--color-surface)) 37%, color-mix(in srgb, var(--color-fg) 8%, var(--color-surface)) 63%); background-size: 400% 100%; animation: shimmer var(--motion-standard) linear infinite alternate; }
+.skeleton.w-60 { width: 60%; }
+.skeleton.w-80 { width: 80%; }
+.skeleton.w-100 { width: 100%; }
+.skeleton.is-tall { height: 64px; }
+@keyframes shimmer { from { opacity: 0.55; } to { opacity: 1; } }
+.app { position: relative; }
+.is-ghost { visibility: hidden; pointer-events: none; }
+.iconbtn > svg { width: 20px; height: 20px; display: block; }
+.cart-badge { position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-fg); color: var(--color-bg); font-size: var(--text-caption); line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; }
+.app-toast { position: absolute; left: var(--space-md); right: var(--space-md); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 6; border-color: transparent; background: var(--color-fg); color: var(--color-bg); box-shadow: var(--shadow-overlay); }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+
+.kit-screen { padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)); }
+.kit-group { display: flex; flex-direction: column; gap: var(--space-md); }
+.kit-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
+.kit-group-head h2 { font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; }
+.kit-card { gap: var(--space-md); }
+.kit-card-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
+.kit-card-head h2 { font-size: var(--text-body); line-height: 1.3; font-weight: 720; }
+.kit-demo { display: flex; flex-direction: column; gap: var(--space-md); }
+.kit-stack { display: flex; flex-direction: column; gap: var(--space-sm); }
+.kit-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); }
+.kit-fieldset { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; margin: 0; padding: 0; border: 0; }
+.kit-fieldset legend, .kit-rating-field legend { padding: 0; margin-bottom: 4px; font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 650; color: var(--color-fg); }
+.kit-otp-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-sm); }
+.kit-otp-row input { width: 100%; min-height: var(--touch-min); height: calc(var(--touch-min) + 8px); padding: 0; border: 1.5px solid var(--color-border); border-radius: var(--field-radius); background: var(--color-bg); color: var(--color-fg); text-align: center; font-size: var(--text-title); line-height: 1; font-weight: 700; }
+.kit-otp-row input:focus { border-color: var(--color-focus); }
+.kit-slider { width: 100%; min-height: var(--touch-min); accent-color: var(--color-focus); cursor: pointer; }
+.kit-seg3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kit-density-preview { display: flex; flex-direction: column; gap: 4px; padding: var(--space-sm); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); }
+.kit-density-preview[data-density="紧凑"] { padding: 4px; gap: 0; }
+.kit-density-preview[data-density="大字号"] strong { font-size: calc(var(--text-body) + 3px); line-height: 1.3; }
+.kit-check-list { display: flex; flex-direction: column; gap: 4px; }
+.kit-check { position: relative; display: flex; align-items: center; gap: var(--space-sm); min-height: var(--touch-min); padding: 4px; border-radius: var(--radius-sm); cursor: pointer; }
+.kit-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kit-control { flex: 0 0 auto; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-bg); color: var(--color-bg); }
+.kit-check input[type="radio"] + .kit-control { border-radius: var(--radius-pill); }
+.kit-check input:checked + .kit-control { background: var(--color-focus); border-color: var(--color-focus); }
+.kit-check input[type="checkbox"]:checked + .kit-control::after { content: "✓"; font-size: var(--text-caption); line-height: 1; font-weight: 750; color: var(--color-bg); }
+.kit-check input[type="radio"]:checked + .kit-control::after { content: ""; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-bg); }
+.kit-check input:focus-visible + .kit-control { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.kit-check-copy { font-size: var(--text-body); line-height: 1.3; }
+.kit-rating-field { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; margin: 0; padding: 0; border: 0; }
+.kit-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.rating-star { width: var(--touch-min); height: var(--touch-min); min-width: var(--touch-min); min-height: var(--touch-min); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-fg-muted); font-size: var(--text-title); line-height: 1; cursor: pointer; }
+.rating-star:hover { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.rating-star[aria-checked="true"], .rating-star[data-filled="true"] { color: var(--color-focus); }
+.kit-dialog { width: calc(100% - 32px); max-width: 320px; margin: auto; padding: var(--space-lg); border: 1px solid var(--color-border); border-radius: var(--card-radius); background: var(--color-surface); color: var(--color-fg); box-shadow: var(--shadow-overlay); }
+.kit-dialog[open] { display: flex; flex-direction: column; gap: var(--space-md); }
+.kit-dialog::backdrop, .kit-action-sheet::backdrop { background: var(--scrim); }
+.kit-dialog h3 { margin: 0; font-size: var(--text-title); line-height: 1.16; letter-spacing: -0.015em; }
+.kit-dialog p { margin: 0; }
+.kit-dialog-icon { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-danger) 16%, var(--color-surface)); color: var(--color-fg); font-size: var(--text-title); font-weight: 750; }
+.kit-dialog-actions { display: flex; gap: var(--space-sm); }
+.kit-dialog-actions .btn { flex: 1 1 0; min-width: 0; padding: 0 var(--space-sm); }
+.kit-action-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 430px; height: auto; max-height: 85dvh; overflow-y: auto; margin: 0 auto; padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--color-surface); color: var(--color-fg); box-shadow: var(--shadow-overlay); }
+.kit-action-sheet[open] { display: flex; flex-direction: column; gap: var(--space-sm); }
+.kit-action-sheet h3 { margin: 0; text-align: center; font-size: var(--text-body); line-height: 1.3; }
+.kit-action-list { display: flex; flex-direction: column; gap: var(--space-sm); margin: var(--space-sm) 0; }
+.kit-action-btn { width: 100%; min-height: calc(var(--touch-min) + 8px); padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-fg); font-size: var(--text-body); font-weight: 650; text-align: center; cursor: pointer; }
+.kit-action-btn.is-danger { background: color-mix(in srgb, var(--color-danger) 12%, var(--color-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 35%, transparent); }
+.kit-tooltip-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); }
+.kit-tooltip { display: block; max-width: 280px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--color-fg); color: var(--color-bg); font-size: var(--text-caption); line-height: 1.45; box-shadow: var(--shadow-overlay); }
+.kit-toast { margin: 0; border-color: transparent; background: var(--color-fg); color: var(--color-bg); box-shadow: var(--shadow-overlay); }
+.kit-progress-track { height: 10px; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); }
+.kit-progress-fill { display: block; height: 100%; width: 25%; border-radius: var(--radius-pill); background: var(--color-focus); transition: width var(--motion-fast) ease; }
+.kit-tablist { display: flex; gap: var(--space-xs); border-bottom: 1px solid var(--color-border); }
+.kit-tablist button { flex: 1 1 0; min-width: 0; min-height: var(--touch-min); padding: 0 var(--space-xs); border: 0; border-bottom: 3px solid transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: transparent; color: var(--color-fg-muted); font-size: max(var(--text-label), 14px); line-height: 1.3; font-weight: 650; cursor: pointer; }
+.kit-tablist button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-focus); }
+.kit-tabpanel { display: flex; flex-direction: column; gap: 4px; padding-top: var(--space-sm); }
+.kit-accordion { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+.kit-accordion-item + .kit-accordion-item { border-top: 1px solid var(--color-border); }
+.kit-accordion-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); width: 100%; min-height: var(--touch-min); padding: var(--space-sm) var(--space-md); border: 0; background: transparent; color: var(--color-fg); font-size: var(--text-body); line-height: 1.3; font-weight: 650; text-align: left; cursor: pointer; }
+.kit-acc-panel { padding: 0 var(--space-md) var(--space-md); }
+.kit-acc-icon { flex: 0 0 auto; font-size: var(--text-title); line-height: 1; font-weight: 400; }
+.kit-select { display: flex; flex-direction: column; gap: var(--space-sm); }
+.kit-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); width: 100%; min-height: calc(var(--touch-min) + 8px); padding: 0 var(--space-md); border: 1.5px solid var(--color-border); border-radius: var(--field-radius); background: var(--color-bg); color: var(--color-fg); font-size: var(--text-body); font-weight: 600; text-align: left; cursor: pointer; }
+.kit-select-trigger[aria-expanded="true"] { border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 20%, transparent); }
+.kit-select-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.kit-select-list li { display: flex; align-items: center; justify-content: space-between; min-height: var(--touch-min); padding: 0 var(--space-md); border-radius: var(--radius-sm); font-size: var(--text-body); cursor: pointer; }
+.kit-select-list li[aria-selected="true"] { background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface)); font-weight: 700; }
+.kit-select-list li[aria-selected="true"]::after { content: "✓"; color: var(--color-fg); }
+.kit-select-list li:hover { background: color-mix(in srgb, var(--color-fg) 7%, transparent); }
+.kit-chip-box { display: flex; flex-wrap: wrap; gap: var(--space-sm); min-height: var(--touch-min); }
+.kit-removable-chip { gap: 8px; }
+.kit-chip-x { font-size: var(--text-title); line-height: 1; font-weight: 400; }
+.kit-swipe-shell { position: relative; overflow: hidden; min-height: calc(var(--touch-min) + 24px); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+.kit-swipe-actions { position: absolute; inset: 0 0 0 auto; display: flex; align-items: stretch; width: 132px; }
+.kit-swipe-btn { flex: 1 1 0; min-width: 66px; min-height: var(--touch-min); padding: 0 var(--space-sm); border: 0; background: var(--color-bg); color: var(--color-fg); font-size: max(var(--text-label), 14px); font-weight: 650; cursor: pointer; }
+.kit-swipe-archive { background: color-mix(in srgb, var(--color-focus) 18%, var(--color-bg)); }
+.kit-swipe-delete { background: color-mix(in srgb, var(--color-danger) 22%, var(--color-bg)); }
+.kit-swipe-content { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: calc(var(--touch-min) + 24px); padding: var(--space-sm) var(--space-md); background: var(--color-bg); transform: translateX(0); transition: transform var(--motion-fast) ease; touch-action: pan-y; user-select: none; }
+.kit-swipe-content[data-open="true"] { transform: translateX(-132px); }
+.kit-swipe-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kit-meta-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-left: var(--space-md); color: var(--color-fg-muted); font-size: var(--text-caption); line-height: 1.45; }
+.kit-meta-list li { list-style: disc; }
+@media (max-width: 379px) { .kit-otp-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .kit-progress-fill, .kit-swipe-content { transition: none; } }
+
+  </style>
+</head>
+<body>
+<div class="app" data-platform="harmonyos">
+  <header class="topbar">
+    <div class="brandmark"><span class="mark" aria-hidden="true">D</span><span>Design Hub · 部件库</span></div>
+    <button id="theme-toggle" class="theme-icon-btn iconbtn" type="button" aria-label="切换到深色外观" aria-pressed="false">
+  <svg class="theme-icon is-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg>
+  <svg class="theme-icon is-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path></svg>
+</button>
+  </header>
+  <main class="app-scroll" id="kit-main">
+    <div class="screen kit-screen stack-lg">
+      <div class="hero">
+        <p class="eyebrow">MOBILE KIT · HarmonyOS · 20 个交互模块</p>
+        <h1>交互部件库</h1>
+        <p class="lead">点选、输入或拖动，体验可复用的零部件与不同交互方式。所有状态都由当前平台令牌驱动。</p>
+      </div>
+      <div class="chip-row" role="group" aria-label="按类别筛选模块">
+        <button type="button" class="chip kit-filter" data-kit-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="chip kit-filter" data-kit-filter="input" aria-pressed="false">输入与操作</button>
+          <button type="button" class="chip kit-filter" data-kit-filter="selection" aria-pressed="false">选择控件</button>
+          <button type="button" class="chip kit-filter" data-kit-filter="feedback" aria-pressed="false">反馈与浮层</button>
+          <button type="button" class="chip kit-filter" data-kit-filter="structure" aria-pressed="false">结构与手势</button>
+      </div>
+      <p id="kit-count" class="caption" role="status" aria-live="polite">显示 20 个模块</p>
+      <section class="kit-group" data-kit-group="input" aria-labelledby="kit-cat-input">
+        <div class="kit-group-head"><h2 id="kit-cat-input">输入与操作</h2><span class="caption">5 个模块</span></div>
+        <article class="kit-card card" data-kit-card data-component-id="buttons" data-category="input" aria-labelledby="kit-title-buttons">
+          <div class="kit-card-head">
+            <span class="tag-pill">01 · 输入与操作</span>
+            <h2 id="kit-title-buttons">按钮 Button</h2>
+            <p class="caption">主要、次要、文字与禁用态；加载按钮会防重复点击并在完成后恢复。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="kit-row" role="group" aria-label="按钮样式示例">
+          <button type="button" class="btn btn-primary" data-kit-button="主按钮">主按钮</button>
+          <button type="button" class="btn btn-secondary" data-kit-button="次按钮">次按钮</button>
+          <button type="button" class="btn btn-link" data-kit-button="文字按钮">文字按钮</button>
+          <button type="button" class="btn btn-primary" disabled>禁用</button>
+          <button type="button" class="btn btn-primary" id="kit-btn-loading"><span class="spinner" id="kit-btn-spinner" aria-hidden="true" hidden></span><span id="kit-btn-label">提交订单</span></button>
+        </div>
+        <p id="kit-btn-status" class="notice" role="status" aria-live="polite" hidden></p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="text-field" data-category="input" aria-labelledby="kit-title-text-field">
+          <div class="kit-card-head">
+            <span class="tag-pill">02 · 输入与操作</span>
+            <h2 id="kit-title-text-field">输入框 TextField</h2>
+            <p class="caption">带标签、帮助文本、字数计数、清空按钮与必填校验的文本输入。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="field">
+          <label for="kit-tf-name">显示名称</label>
+          <div class="input-wrap" id="kit-tf-wrap" data-invalid="false">
+            <input id="kit-tf-name" type="text" value="林晓" maxlength="12" autocomplete="off" aria-describedby="kit-tf-help kit-tf-count kit-tf-error">
+            <button type="button" class="btn-link inline-action" id="kit-tf-clear" aria-label="清空显示名称">清空</button>
+          </div>
+          <div class="row between"><p id="kit-tf-help" class="caption">最多 12 个字符，用于订单称呼。</p><span id="kit-tf-count" class="caption" aria-live="polite">2 / 12</span></div>
+          <p id="kit-tf-error" class="field-error" role="alert" hidden></p>
+        </div>
+        <button type="button" id="kit-tf-save" class="btn btn-secondary btn-block">保存名称</button>
+        <p id="kit-tf-status" class="notice" role="status" aria-live="polite" hidden></p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="search-field" data-category="input" aria-labelledby="kit-title-search-field">
+          <div class="kit-card-head">
+            <span class="tag-pill">03 · 输入与操作</span>
+            <h2 id="kit-title-search-field">搜索框 SearchField</h2>
+            <p class="caption">搜索图标、清除按钮、推荐关键词与实时匹配结果提示。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="search-box" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="kit-search" type="search" placeholder="搜索灵感关键词" aria-label="搜索灵感关键词" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-link inline-action" id="kit-search-clear" aria-label="清空搜索" hidden>清空</button>
+        </div>
+        <div class="chip-row" aria-label="推荐搜索">
+          <button type="button" class="chip" data-kit-suggestion="拿铁">拿铁</button>
+          <button type="button" class="chip" data-kit-suggestion="亚麻">亚麻</button>
+          <button type="button" class="chip" data-kit-suggestion="手作">手作</button>
+        </div>
+        <p id="kit-search-status" class="caption" role="status" aria-live="polite">输入关键词试试，例如“拿铁”或“亚麻”。</p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="otp-input" data-category="input" aria-labelledby="kit-title-otp-input">
+          <div class="kit-card-head">
+            <span class="tag-pill">04 · 输入与操作</span>
+            <h2 id="kit-title-otp-input">验证码输入 OTPInput</h2>
+            <p class="caption">六位数字分格输入、自动前进、退格回退、整段粘贴与验证按钮。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="field">
+          <span class="field-label" id="kit-otp-label">6 位验证码</span>
+          <div class="kit-otp-row" id="kit-otp-row" role="group" aria-labelledby="kit-otp-label"><input id="kit-otp-1" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="验证码第 1 位" aria-describedby="kit-otp-help kit-otp-status"><input id="kit-otp-2" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="验证码第 2 位" aria-describedby="kit-otp-help kit-otp-status"><input id="kit-otp-3" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="验证码第 3 位" aria-describedby="kit-otp-help kit-otp-status"><input id="kit-otp-4" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="验证码第 4 位" aria-describedby="kit-otp-help kit-otp-status"><input id="kit-otp-5" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="验证码第 5 位" aria-describedby="kit-otp-help kit-otp-status"><input id="kit-otp-6" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="验证码第 6 位" aria-describedby="kit-otp-help kit-otp-status"></div>
+          <p id="kit-otp-help" class="caption">演示验证码：123456 · 输入后会自动跳转下一格。</p>
+          <p id="kit-otp-status" class="notice" role="status" aria-live="polite" hidden></p>
+        </div>
+        <button type="button" id="kit-otp-verify" class="btn btn-primary btn-block" disabled>验证验证码</button>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="slider" data-category="input" aria-labelledby="kit-title-slider">
+          <div class="kit-card-head">
+            <span class="tag-pill">05 · 输入与操作</span>
+            <h2 id="kit-title-slider">滑块 Slider</h2>
+            <p class="caption">原生 range 输入配实时输出与 aria-valuetext，适合预算、音量与筛选阈值。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="row between"><label for="kit-slider" class="field-label">每日预算</label><output id="kit-slider-value" for="kit-slider" class="price">¥35</output></div>
+        <input id="kit-slider" class="kit-slider" type="range" min="20" max="80" step="5" value="35" aria-valuetext="¥35" aria-describedby="kit-slider-hint">
+        <div class="row between"><span class="caption">¥20</span><span class="caption">¥80</span></div>
+        <p id="kit-slider-hint" class="caption">拖动滑块或使用方向键调整，输出会同步更新。</p>
+      </div></div>
+        </article>
+      </section>
+      <section class="kit-group" data-kit-group="selection" aria-labelledby="kit-cat-selection">
+        <div class="kit-group-head"><h2 id="kit-cat-selection">选择控件</h2><span class="caption">5 个模块</span></div>
+        <article class="kit-card card" data-kit-card data-component-id="segmented-control" data-category="selection" aria-labelledby="kit-title-segmented-control">
+          <div class="kit-card-head">
+            <span class="tag-pill">06 · 选择控件</span>
+            <h2 id="kit-title-segmented-control">分段控件 SegmentedControl</h2>
+            <p class="caption">三选一的分段控件，用单选语义与焦点环表达当前密度，并联动预览内容。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <fieldset class="segmented segmented-radio kit-seg3" aria-labelledby="kit-density-legend">
+          <legend class="sr-only" id="kit-density-legend">列表显示密度</legend>
+          <label><input type="radio" name="kit-density" value="舒适" checked><span>舒适</span></label>
+          <label><input type="radio" name="kit-density" value="紧凑"><span>紧凑</span></label>
+          <label><input type="radio" name="kit-density" value="大字号"><span>大字号</span></label>
+        </fieldset>
+        <div id="kit-density-preview" class="kit-density-preview" data-density="舒适" aria-live="polite"><strong>桂花拿铁</strong><span class="caption">中杯 · 热 · 少糖 · ¥28.00</span></div>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="checkbox-radio" data-category="selection" aria-labelledby="kit-title-checkbox-radio">
+          <div class="kit-card-head">
+            <span class="tag-pill">07 · 选择控件</span>
+            <h2 id="kit-title-checkbox-radio">复选与单选 Checkbox / Radio</h2>
+            <p class="caption">自定义外观的原生 checkbox 与 radio，分组选择并实时汇总已选项。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <fieldset class="kit-fieldset">
+          <legend>接收哪些内容</legend>
+          <div class="kit-check-list">
+            <label class="kit-check"><input type="checkbox" name="kit-topic" value="咖啡与烘焙" checked><span class="kit-control" aria-hidden="true"></span><span class="kit-check-copy">咖啡与烘焙</span></label>
+            <label class="kit-check"><input type="checkbox" name="kit-topic" value="器物与材质"><span class="kit-control" aria-hidden="true"></span><span class="kit-check-copy">器物与材质</span></label>
+            <label class="kit-check"><input type="checkbox" name="kit-topic" value="城市小店" checked><span class="kit-control" aria-hidden="true"></span><span class="kit-check-copy">城市小店</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="kit-fieldset">
+          <legend>主要使用场景</legend>
+          <div class="kit-check-list">
+            <label class="kit-check"><input type="radio" name="kit-scene" value="通勤路上" checked><span class="kit-control" aria-hidden="true"></span><span class="kit-check-copy">通勤路上</span></label>
+            <label class="kit-check"><input type="radio" name="kit-scene" value="居家时光"><span class="kit-control" aria-hidden="true"></span><span class="kit-check-copy">居家时光</span></label>
+            <label class="kit-check"><input type="radio" name="kit-scene" value="周末探店"><span class="kit-control" aria-hidden="true"></span><span class="kit-check-copy">周末探店</span></label>
+          </div>
+        </fieldset>
+        <p id="kit-choice-summary" class="caption" role="status" aria-live="polite">已选内容：咖啡与烘焙、城市小店；场景：通勤路上</p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="switch" data-category="selection" aria-labelledby="kit-title-switch">
+          <div class="kit-card-head">
+            <span class="tag-pill">08 · 选择控件</span>
+            <h2 id="kit-title-switch">开关 Switch</h2>
+            <p class="caption">语义为 role=switch 的两项偏好开关，带描述关联与开启计数。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="setting-row">
+          <div class="setting-copy"><strong id="kit-switch-anim-label">自动播放动效</strong><span class="caption" id="kit-switch-anim-desc">开启页面内的轻量过渡与加载动画</span></div>
+          <button type="button" id="kit-switch-anim" class="switch" role="switch" aria-checked="false" aria-labelledby="kit-switch-anim-label" aria-describedby="kit-switch-anim-desc"></button>
+        </div>
+        <div class="setting-row" style="border-bottom:0">
+          <div class="setting-copy"><strong id="kit-switch-wifi-label">仅 Wi-Fi 下载</strong><span class="caption" id="kit-switch-wifi-desc">避免消耗移动数据流量</span></div>
+          <button type="button" id="kit-switch-wifi" class="switch" role="switch" aria-checked="true" aria-labelledby="kit-switch-wifi-label" aria-describedby="kit-switch-wifi-desc"></button>
+        </div>
+        <p id="kit-switch-summary" class="caption" role="status" aria-live="polite">已开启 1 / 2 项</p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="stepper" data-category="selection" aria-labelledby="kit-title-stepper">
+          <div class="kit-card-head">
+            <span class="tag-pill">09 · 选择控件</span>
+            <h2 id="kit-title-stepper">数字步进器 Stepper</h2>
+            <p class="caption">带最小值、最大值、禁用态、焦点回退与金额小计的数量步进器。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="row between">
+          <div class="stack"><strong id="kit-stepper-label">数量</strong><span class="caption">最多 6 件</span></div>
+          <div class="stepper" role="group" aria-labelledby="kit-stepper-label">
+            <button type="button" id="kit-stepper-dec" class="stepper-btn" aria-label="减少数量" disabled>−</button>
+            <output id="kit-stepper-value" class="qty" aria-live="polite">1</output>
+            <button type="button" id="kit-stepper-inc" class="stepper-btn" aria-label="增加数量">+</button>
+          </div>
+        </div>
+        <p id="kit-stepper-total" class="price">小计：¥28.00</p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="rating" data-category="selection" aria-labelledby="kit-title-rating">
+          <div class="kit-card-head">
+            <span class="tag-pill">10 · 选择控件</span>
+            <h2 id="kit-title-rating">评分 Rating</h2>
+            <p class="caption">五颗可交互星标，支持点击与方向键、Home/End，并实时给出满意度文字。</p>
+          </div>
+          <div class="kit-demo"><fieldset class="kit-rating-field" aria-describedby="kit-rating-desc">
+        <legend>这次体验怎么样？</legend>
+        <div class="kit-rating" role="radiogroup" aria-label="评分，1 到 5 星"><button type="button" class="rating-star" role="radio" id="kit-rating-1" aria-label="1 星" aria-checked="false" tabindex="0" data-rating="1">★</button><button type="button" class="rating-star" role="radio" id="kit-rating-2" aria-label="2 星" aria-checked="false" tabindex="-1" data-rating="2">★</button><button type="button" class="rating-star" role="radio" id="kit-rating-3" aria-label="3 星" aria-checked="false" tabindex="-1" data-rating="3">★</button><button type="button" class="rating-star" role="radio" id="kit-rating-4" aria-label="4 星" aria-checked="false" tabindex="-1" data-rating="4">★</button><button type="button" class="rating-star" role="radio" id="kit-rating-5" aria-label="5 星" aria-checked="false" tabindex="-1" data-rating="5">★</button></div>
+        <p id="kit-rating-desc" class="caption" aria-live="polite">尚未评分，点选或使用方向键选择 1–5 星。</p>
+      </fieldset></div>
+        </article>
+      </section>
+      <section class="kit-group" data-kit-group="feedback" aria-labelledby="kit-cat-feedback">
+        <div class="kit-group-head"><h2 id="kit-cat-feedback">反馈与浮层</h2><span class="caption">5 个模块</span></div>
+        <article class="kit-card card" data-kit-card data-component-id="toast" data-category="feedback" aria-labelledby="kit-title-toast">
+          <div class="kit-card-head">
+            <span class="tag-pill">11 · 反馈与浮层</span>
+            <h2 id="kit-title-toast">轻提示 Toast</h2>
+            <p class="caption">非阻塞的购物袋提示，带撤销操作、件数状态与自动消失计时。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="kit-row">
+          <button type="button" id="kit-toast-add" class="btn btn-primary">加入购物袋</button>
+          <button type="button" id="kit-toast-undo" class="btn btn-secondary" disabled>撤销</button>
+        </div>
+        <div class="kit-toast-slot"><p id="kit-toast" class="kit-toast notice" role="status" aria-live="polite" aria-atomic="true" hidden></p></div>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="alert-dialog" data-category="feedback" aria-labelledby="kit-title-alert-dialog">
+          <div class="kit-card-head">
+            <span class="tag-pill">12 · 反馈与浮层</span>
+            <h2 id="kit-title-alert-dialog">确认对话框 AlertDialog</h2>
+            <p class="caption">原生 dialog 的模态确认，带标题、说明、取消与危险操作；Esc 可关闭。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <button type="button" id="kit-alert-open" class="btn btn-primary">删除草稿</button>
+        <p id="kit-alert-status" class="notice" role="status" aria-live="polite" hidden></p>
+        <dialog id="kit-alert-dialog" class="kit-dialog" aria-labelledby="kit-alert-title" aria-describedby="kit-alert-desc">
+          <div class="kit-dialog-icon" aria-hidden="true">!</div>
+          <h3 id="kit-alert-title">删除这条草稿？</h3>
+          <p id="kit-alert-desc" class="lead">删除后无法恢复，已发布的灵感不会受影响。</p>
+          <div class="kit-dialog-actions">
+            <button type="button" id="kit-alert-cancel" class="btn btn-secondary">取消</button>
+            <button type="button" id="kit-alert-confirm" class="btn btn-primary">确认删除</button>
+          </div>
+        </dialog>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="action-sheet" data-category="feedback" aria-labelledby="kit-title-action-sheet">
+          <div class="kit-card-head">
+            <span class="tag-pill">13 · 反馈与浮层</span>
+            <h2 id="kit-title-action-sheet">操作菜单 ActionSheet</h2>
+            <p class="caption">从底部弹出的原生 dialog 操作菜单，选择一项、关闭或按 Esc 返回结果。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <button type="button" id="kit-sheet-open" class="btn btn-secondary btn-block" aria-haspopup="dialog">打开操作菜单</button>
+        <p id="kit-sheet-status" class="notice" role="status" aria-live="polite" hidden></p>
+        <dialog id="kit-action-sheet" class="kit-action-sheet" aria-labelledby="kit-action-title">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <h3 id="kit-action-title">订单操作</h3>
+          <p class="caption" style="text-align:center">选择后立即执行，本样板仅本地演示。</p>
+          <div class="kit-action-list">
+            <button type="button" class="kit-action-btn" data-kit-action="查看小票">查看小票</button>
+            <button type="button" class="kit-action-btn" data-kit-action="再来一单">再来一单</button>
+            <button type="button" class="kit-action-btn is-danger" data-kit-action="取消订单">取消订单</button>
+          </div>
+          <button type="button" id="kit-sheet-close" class="btn btn-secondary btn-block">关闭</button>
+        </dialog>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="tooltip" data-category="feedback" aria-labelledby="kit-title-tooltip">
+          <div class="kit-card-head">
+            <span class="tag-pill">14 · 反馈与浮层</span>
+            <h2 id="kit-title-tooltip">工具提示 Tooltip</h2>
+            <p class="caption">通过按钮切换的解释性提示，使用 role=tooltip、aria-expanded 与 Esc 关闭。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-tooltip-wrap">
+        <button type="button" id="kit-tip-btn" class="btn btn-secondary" aria-describedby="kit-tip-bubble" aria-expanded="false" aria-controls="kit-tip-bubble">什么是灵感积分？</button>
+        <span id="kit-tip-bubble" class="kit-tooltip" role="tooltip" hidden>完成订单与收藏可获得积分，积分可兑换会员礼遇。</span>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="progress" data-category="feedback" aria-labelledby="kit-title-progress">
+          <div class="kit-card-head">
+            <span class="tag-pill">15 · 反馈与浮层</span>
+            <h2 id="kit-title-progress">进度与加载 Progress</h2>
+            <p class="caption">原生 progressbar 语义的线性进度，按阶段推进并支持重置。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="row between"><span id="kit-progress-label" class="field-label">上传进度</span><span id="kit-progress-value" class="caption" aria-live="polite">25%</span></div>
+        <div class="kit-progress-track" role="progressbar" id="kit-progress-bar" aria-labelledby="kit-progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"><span id="kit-progress-fill" class="kit-progress-fill"></span></div>
+        <div class="kit-row">
+          <button type="button" id="kit-progress-next" class="btn btn-primary">下一阶段</button>
+          <button type="button" id="kit-progress-reset" class="btn btn-secondary">重置</button>
+        </div>
+        <p id="kit-progress-stage" class="caption" role="status" aria-live="polite">阶段：上传中</p>
+      </div></div>
+        </article>
+      </section>
+      <section class="kit-group" data-kit-group="structure" aria-labelledby="kit-cat-structure">
+        <div class="kit-group-head"><h2 id="kit-cat-structure">结构与手势</h2><span class="caption">5 个模块</span></div>
+        <article class="kit-card card" data-kit-card data-component-id="tabs" data-category="structure" aria-labelledby="kit-title-tabs">
+          <div class="kit-card-head">
+            <span class="tag-pill">16 · 结构与手势</span>
+            <h2 id="kit-title-tabs">顶部标签页 Tabs</h2>
+            <p class="caption">三段顶部标签页，支持点击、左右方向键与 Home/End，并切换对应内容面板。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <div class="kit-tablist" role="tablist" aria-label="内容分类">
+          <button type="button" role="tab" id="kit-tab-1" aria-controls="kit-tabpanel-1" aria-selected="true" tabindex="0">精选</button>
+          <button type="button" role="tab" id="kit-tab-2" aria-controls="kit-tabpanel-2" aria-selected="false" tabindex="-1">附近</button>
+          <button type="button" role="tab" id="kit-tab-3" aria-controls="kit-tabpanel-3" aria-selected="false" tabindex="-1">新品</button>
+        </div>
+        <div id="kit-tabpanel-1" role="tabpanel" aria-labelledby="kit-tab-1" class="kit-tabpanel"><strong>今日精选</strong><p class="caption">雨后的桂花香，配上刚出炉的可颂。</p></div>
+        <div id="kit-tabpanel-2" role="tabpanel" aria-labelledby="kit-tab-2" class="kit-tabpanel" hidden><strong>步行 8 分钟</strong><p class="caption">初蘅咖啡 · 花城店，营业至 21:30。</p></div>
+        <div id="kit-tabpanel-3" role="tabpanel" aria-labelledby="kit-tab-3" class="kit-tabpanel" hidden><strong>本周上新</strong><p class="caption">青柠冷萃与手作陶杯已到店。</p></div>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="accordion" data-category="structure" aria-labelledby="kit-title-accordion">
+          <div class="kit-card-head">
+            <span class="tag-pill">17 · 结构与手势</span>
+            <h2 id="kit-title-accordion">折叠面板 Accordion</h2>
+            <p class="caption">单开式常见问题折叠面板，按钮切换 aria-expanded，并带加减图标。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-accordion">
+        <div class="kit-accordion-item">
+          <button type="button" class="kit-accordion-toggle" id="kit-acc-1-btn" aria-expanded="true" aria-controls="kit-acc-1-panel"><span>如何保存我的灵感？</span><span aria-hidden="true" class="kit-acc-icon">−</span></button>
+          <div id="kit-acc-1-panel" class="kit-acc-panel" role="region" aria-labelledby="kit-acc-1-btn"><p class="caption">点按任意列表项右侧的心形按钮即可收藏，本样板保存在页面内存中。</p></div>
+        </div>
+        <div class="kit-accordion-item">
+          <button type="button" class="kit-accordion-toggle" id="kit-acc-2-btn" aria-expanded="false" aria-controls="kit-acc-2-panel"><span>数据会同步到其他设备吗？</span><span aria-hidden="true" class="kit-acc-icon">+</span></button>
+          <div id="kit-acc-2-panel" class="kit-acc-panel" role="region" aria-labelledby="kit-acc-2-btn" hidden><p class="caption">这是本地演示，不会同步到真实账号；接入后端后由你的账户同步策略决定。</p></div>
+        </div>
+        <div class="kit-accordion-item">
+          <button type="button" class="kit-accordion-toggle" id="kit-acc-3-btn" aria-expanded="false" aria-controls="kit-acc-3-panel"><span>可以关闭动效吗？</span><span aria-hidden="true" class="kit-acc-icon">+</span></button>
+          <div id="kit-acc-3-panel" class="kit-acc-panel" role="region" aria-labelledby="kit-acc-3-btn" hidden><p class="caption">系统开启“减少动态效果”时，所有样板的过渡与旋转都会降级。</p></div>
+        </div>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="select-menu" data-category="structure" aria-labelledby="kit-title-select-menu">
+          <div class="kit-card-head">
+            <span class="tag-pill">18 · 结构与手势</span>
+            <h2 id="kit-title-select-menu">下拉选择菜单 SelectMenu</h2>
+            <p class="caption">自定义 listbox 排序菜单，支持点击、方向键、Enter 选择和 Esc 关闭。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-select">
+        <span class="field-label" id="kit-sort-label">排序方式</span>
+        <button type="button" id="kit-sort-button" class="kit-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="kit-sort-label kit-sort-value" aria-controls="kit-sort-listbox"><span id="kit-sort-value">综合排序</span><span aria-hidden="true">▾</span></button>
+        <ul id="kit-sort-listbox" class="kit-select-list" role="listbox" aria-labelledby="kit-sort-label" hidden>
+          <li role="option" id="kit-sort-opt-0" aria-selected="true" tabindex="-1">综合排序</li>
+          <li role="option" id="kit-sort-opt-1" aria-selected="false" tabindex="-1">销量优先</li>
+          <li role="option" id="kit-sort-opt-2" aria-selected="false" tabindex="-1">距离最近</li>
+          <li role="option" id="kit-sort-opt-3" aria-selected="false" tabindex="-1">价格从低到高</li>
+        </ul>
+        <p id="kit-sort-status" class="caption" role="status" aria-live="polite">当前：综合排序</p>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="removable-chips" data-category="structure" aria-labelledby="kit-title-removable-chips">
+          <div class="kit-card-head">
+            <span class="tag-pill">19 · 结构与手势</span>
+            <h2 id="kit-title-removable-chips">可删除标签 Chips</h2>
+            <p class="caption">可添加、可移除的兴趣标签，带最多 5 项限制与实时摘要。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <span class="field-label" id="kit-chips-label">已选兴趣</span>
+        <div class="kit-chip-box" id="kit-chip-box" role="group" aria-labelledby="kit-chips-label"></div>
+        <p id="kit-chips-status" class="caption" role="status" aria-live="polite"></p>
+        <div class="chip-row" aria-label="推荐添加">
+          <button type="button" class="chip" data-kit-add-chip="摄影">+ 摄影</button>
+          <button type="button" class="chip" data-kit-add-chip="旅行">+ 旅行</button>
+          <button type="button" class="chip" data-kit-add-chip="音乐">+ 音乐</button>
+        </div>
+      </div></div>
+        </article>
+        <article class="kit-card card" data-kit-card data-component-id="swipe-actions" data-category="structure" aria-labelledby="kit-title-swipe-actions">
+          <div class="kit-card-head">
+            <span class="tag-pill">20 · 结构与手势</span>
+            <h2 id="kit-title-swipe-actions">滑动操作 SwipeActions</h2>
+            <p class="caption">向左拖动列表行露出归档与删除；键盘与读屏可通过“更多操作”按钮等价完成。</p>
+          </div>
+          <div class="kit-demo"><div class="kit-stack">
+        <p class="caption">在行上向左拖动，或用键盘点击“更多操作”展开归档与删除。</p>
+        <div class="kit-swipe-shell" id="kit-swipe-shell">
+          <div class="kit-swipe-actions" id="kit-swipe-actions" aria-hidden="true">
+            <button type="button" class="kit-swipe-btn kit-swipe-archive" id="kit-swipe-archive" tabindex="-1">归档</button>
+            <button type="button" class="kit-swipe-btn kit-swipe-delete" id="kit-swipe-delete" tabindex="-1">删除</button>
+          </div>
+          <div class="kit-swipe-content" id="kit-swipe-content" data-open="false">
+            <div class="kit-swipe-copy"><strong>桂花拿铁 · 草稿</strong><span class="caption">上次编辑：昨天 21:14</span></div>
+            <button type="button" id="kit-swipe-more" class="btn btn-secondary btn-sm" aria-label="更多操作：桂花拿铁草稿">更多操作</button>
+          </div>
+        </div>
+        <p id="kit-swipe-status" class="notice" role="status" aria-live="polite" hidden></p>
+      </div></div>
+        </article>
+      </section>
+      <p class="caption">原创建模样板 · 令牌包 2026.12.1 · 每个部件均为本地演示，不访问网络、不发真实通知或支付。</p>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  function isDark(){ var attr = root.getAttribute("data-theme"); return attr ? attr === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches; }
+  function sync(){ var dark = isDark(); btn.setAttribute("aria-label", dark ? "切换到浅色外观" : "切换到深色外观"); btn.setAttribute("aria-pressed", dark ? "true" : "false"); }
+  btn.addEventListener("click", function(){ root.setAttribute("data-theme", isDark() ? "light" : "dark"); sync(); });
+  sync();
+})();
+</script>
+<script>
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var status = byId("kit-btn-status");
+  document.querySelectorAll("[data-kit-button]").forEach(function(button){ button.addEventListener("click", function(){ status.textContent = "已点击：" + button.getAttribute("data-kit-button") + "（本地演示）"; status.hidden = false; }); });
+  var busy = false; var button = byId("kit-btn-loading"); var spinner = byId("kit-btn-spinner"); var label = byId("kit-btn-label");
+  button.addEventListener("click", function(){ if (busy) return; busy = true; button.disabled = true; spinner.hidden = false; label.textContent = "处理中…"; window.setTimeout(function(){ busy = false; button.disabled = false; spinner.hidden = true; label.textContent = "已完成"; status.textContent = "加载按钮已完成，可再次触发。"; status.hidden = false; }, 900); });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var input = byId("kit-tf-name"); var clear = byId("kit-tf-clear"); var count = byId("kit-tf-count"); var error = byId("kit-tf-error"); var status = byId("kit-tf-status");
+  function sync(){ count.textContent = input.value.length + " / 12"; clear.hidden = input.value.length === 0; }
+  function clearError(){ error.hidden = true; error.textContent = ""; input.setAttribute("aria-invalid", "false"); byId("kit-tf-wrap").setAttribute("data-invalid", "false"); }
+  input.addEventListener("input", function(){ clearError(); sync(); });
+  clear.addEventListener("click", function(){ input.value = ""; clearError(); sync(); input.focus(); });
+  byId("kit-tf-save").addEventListener("click", function(){ var value = input.value.trim(); if (value === "") { error.textContent = "名称不能为空。"; error.hidden = false; input.setAttribute("aria-invalid", "true"); byId("kit-tf-wrap").setAttribute("data-invalid", "true"); status.hidden = true; input.focus(); return; } clearError(); status.textContent = "已保存：" + value + "（本地演示，不会写入账户）。"; status.hidden = false; });
+  sync();
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var input = byId("kit-search"); var clear = byId("kit-search-clear"); var status = byId("kit-search-status");
+  var entries = ["桂花拿铁 · 热饮", "青柠冷萃 · 冰饮", "亚麻桌布 · 材质", "手作陶杯 · 器物", "海盐可颂 · 烘焙"];
+  function search(){ var query = input.value.trim().toLowerCase(); clear.hidden = input.value.length === 0; if (query === "") { status.textContent = "输入关键词试试，例如“拿铁”或“亚麻”。"; return; } var matches = entries.filter(function(entry){ return entry.toLowerCase().indexOf(query) !== -1; }); status.textContent = matches.length === 0 ? "没有匹配结果，试试更短的关键词。" : "找到 " + matches.length + " 个匹配结果：" + matches.join("、"); }
+  input.addEventListener("input", search);
+  clear.addEventListener("click", function(){ input.value = ""; search(); input.focus(); });
+  document.querySelectorAll("[data-kit-suggestion]").forEach(function(button){ button.addEventListener("click", function(){ input.value = button.getAttribute("data-kit-suggestion"); search(); input.focus(); }); });
+  search();
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var boxes = [byId("kit-otp-1"), byId("kit-otp-2"), byId("kit-otp-3"), byId("kit-otp-4"), byId("kit-otp-5"), byId("kit-otp-6")];
+  var verify = byId("kit-otp-verify"); var status = byId("kit-otp-status"); var row = byId("kit-otp-row");
+  function code(){ return boxes.map(function(box){ return box.value; }).join(""); }
+  function sync(){ verify.disabled = !/^\d{6}$/.test(code()); status.hidden = true; }
+  boxes.forEach(function(box, index){ box.addEventListener("input", function(){ var value = box.value.replace(/\D/g, ""); box.value = value.slice(-1); sync(); if (box.value && index < boxes.length - 1) boxes[index + 1].focus(); }); box.addEventListener("keydown", function(event){ if (event.key === "Backspace" && box.value === "" && index > 0) { boxes[index - 1].focus(); boxes[index - 1].value = ""; sync(); } }); });
+  row.addEventListener("paste", function(event){ var text = (event.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6); if (!text) return; event.preventDefault(); boxes.forEach(function(box, index){ box.value = text.charAt(index) || ""; }); sync(); var target = boxes[Math.min(text.length, 5)]; if (target) target.focus(); });
+  verify.addEventListener("click", function(){ if (code() === "123456") { status.textContent = "验证码正确，验证成功（本地演示）。"; status.hidden = false; } else { status.textContent = "验证码不正确，请重试（演示码 123456）。"; status.hidden = false; } });
+  sync();
+})();
+(function(){
+  var input = document.getElementById("kit-slider"); var output = document.getElementById("kit-slider-value");
+  function sync(){ output.textContent = "¥" + input.value; input.setAttribute("aria-valuetext", "¥" + input.value); }
+  input.addEventListener("input", sync); sync();
+})();
+(function(){
+  var preview = document.getElementById("kit-density-preview");
+  document.querySelectorAll('input[name="kit-density"]').forEach(function(input){ input.addEventListener("change", function(){ if (input.checked) preview.setAttribute("data-density", input.value); }); });
+})();
+(function(){
+  function summarize(){ var topics = Array.from(document.querySelectorAll('input[name="kit-topic"]:checked')).map(function(input){ return input.value; }); var scene = document.querySelector('input[name="kit-scene"]:checked'); document.getElementById("kit-choice-summary").textContent = "已选内容：" + (topics.length ? topics.join("、") : "未选择") + "；场景：" + (scene ? scene.value : "未选择"); }
+  document.querySelectorAll('input[name="kit-topic"], input[name="kit-scene"]').forEach(function(input){ input.addEventListener("change", summarize); });
+  summarize();
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var animation = byId("kit-switch-anim"); var wifi = byId("kit-switch-wifi");
+  function update(){ var count = (animation.getAttribute("aria-checked") === "true" ? 1 : 0) + (wifi.getAttribute("aria-checked") === "true" ? 1 : 0); byId("kit-switch-summary").textContent = "已开启 " + count + " / 2 项"; }
+  [animation, wifi].forEach(function(button){ button.addEventListener("click", function(){ var on = button.getAttribute("aria-checked") !== "true"; button.setAttribute("aria-checked", on ? "true" : "false"); update(); }); });
+  update();
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var value = 1; var dec = byId("kit-stepper-dec"); var inc = byId("kit-stepper-inc");
+  function sync(){ byId("kit-stepper-value").textContent = String(value); byId("kit-stepper-total").textContent = "小计：¥" + (28 * value).toFixed(2); dec.disabled = value <= 1; inc.disabled = value >= 6; }
+  dec.addEventListener("click", function(){ if (value > 1) { value -= 1; sync(); if (value === 1 && document.activeElement === dec) inc.focus(); } });
+  inc.addEventListener("click", function(){ if (value < 6) { value += 1; sync(); if (value === 6 && document.activeElement === inc) dec.focus(); } });
+  sync();
+})();
+(function(){
+  var stars = Array.prototype.slice.call(document.querySelectorAll(".rating-star")); var desc = document.getElementById("kit-rating-desc"); var labels = ["", "很不满意", "不太满意", "还不错", "满意", "非常满意"]; var rating = 0;
+  function paint(){ stars.forEach(function(star, index){ var value = index + 1; var selected = value === rating; star.setAttribute("aria-checked", selected ? "true" : "false"); if (value <= rating) star.setAttribute("data-filled", "true"); else star.removeAttribute("data-filled"); star.tabIndex = (rating === 0 ? index === 0 : selected) ? 0 : -1; }); if (rating > 0) desc.textContent = "已选 " + rating + " 星 · " + labels[rating]; }
+  function select(value, focus){ rating = Math.max(1, Math.min(5, value)); paint(); if (focus) stars[rating - 1].focus(); }
+  stars.forEach(function(star, index){ star.addEventListener("click", function(){ select(index + 1, false); }); star.addEventListener("keydown", function(event){ var next = null; if (event.key === "ArrowRight" || event.key === "ArrowUp") next = index + 2; else if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = index; else if (event.key === "Home") next = 1; else if (event.key === "End") next = 5; if (next !== null) { event.preventDefault(); select(next, true); } }); });
+  paint();
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var count = 0; var timer = null; var toast = byId("kit-toast"); var undo = byId("kit-toast-undo");
+  function show(text){ toast.textContent = text; toast.hidden = false; if (timer) window.clearTimeout(timer); timer = window.setTimeout(function(){ toast.hidden = true; undo.disabled = true; }, 2800); }
+  byId("kit-toast-add").addEventListener("click", function(){ count += 1; undo.disabled = false; show("已加入购物袋 · 共 " + count + " 件"); });
+  undo.addEventListener("click", function(){ if (count <= 0) return; count -= 1; undo.disabled = count === 0; show("已撤销上一次操作 · 共 " + count + " 件"); });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var dialog = byId("kit-alert-dialog"); var status = byId("kit-alert-status"); var opener = byId("kit-alert-open");
+  opener.addEventListener("click", function(){ dialog.showModal(); });
+  byId("kit-alert-cancel").addEventListener("click", function(){ dialog.close("cancel"); });
+  byId("kit-alert-confirm").addEventListener("click", function(){ dialog.close("confirm"); });
+  dialog.addEventListener("close", function(){ if (dialog.returnValue === "confirm") { status.textContent = "已删除草稿（本地演示，不会修改真实数据）。"; } else { status.textContent = "已取消删除，草稿保持不变。"; } status.hidden = false; if (typeof opener.focus === "function") opener.focus(); });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var sheet = byId("kit-action-sheet"); var status = byId("kit-sheet-status"); var opener = byId("kit-sheet-open");
+  opener.addEventListener("click", function(){ sheet.returnValue = ""; sheet.showModal(); });
+  document.querySelectorAll("[data-kit-action]").forEach(function(button){ button.addEventListener("click", function(){ sheet.close(button.getAttribute("data-kit-action")); }); });
+  byId("kit-sheet-close").addEventListener("click", function(){ sheet.close(""); });
+  sheet.addEventListener("close", function(){ if (sheet.returnValue) { status.textContent = "已选择：" + sheet.returnValue + "（本地演示，不会执行真实操作）。"; } else { status.textContent = "已关闭操作菜单，未执行操作。"; } status.hidden = false; opener.focus(); });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var button = byId("kit-tip-btn"); var bubble = byId("kit-tip-bubble");
+  function set(open){ bubble.hidden = !open; button.setAttribute("aria-expanded", open ? "true" : "false"); }
+  button.addEventListener("click", function(){ set(bubble.hidden); });
+  document.addEventListener("keydown", function(event){ if (event.key === "Escape" && !bubble.hidden) { event.preventDefault(); set(false); button.focus(); } });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var value = 25; var stages = { 0: "准备文件", 25: "上传中", 50: "处理中", 75: "即将完成", 100: "已完成" };
+  function paint(){ var text = stages[value] || "准备文件"; byId("kit-progress-value").textContent = value + "%"; byId("kit-progress-bar").setAttribute("aria-valuenow", String(value)); byId("kit-progress-fill").style.width = value + "%"; byId("kit-progress-stage").textContent = "阶段：" + text; byId("kit-progress-next").disabled = value >= 100; }
+  byId("kit-progress-next").addEventListener("click", function(){ value = Math.min(100, value + 25); paint(); });
+  byId("kit-progress-reset").addEventListener("click", function(){ value = 25; paint(); });
+  paint();
+})();
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".kit-tablist [role=tab]"));
+  function select(next, focus){ tabs.forEach(function(tab, index){ var on = tab === next; tab.setAttribute("aria-selected", on ? "true" : "false"); tab.tabIndex = on ? 0 : -1; document.getElementById("kit-tabpanel-" + (index + 1)).hidden = !on; }); if (focus) next.focus(); }
+  tabs.forEach(function(tab, index){ tab.addEventListener("click", function(){ select(tab, false); }); tab.addEventListener("keydown", function(event){ var next = null; if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length]; else if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length]; else if (event.key === "Home") next = tabs[0]; else if (event.key === "End") next = tabs[tabs.length - 1]; if (next) { event.preventDefault(); select(next, true); } }); });
+})();
+(function(){
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".kit-accordion-toggle"));
+  buttons.forEach(function(button){ button.addEventListener("click", function(){ var willOpen = button.getAttribute("aria-expanded") !== "true"; buttons.forEach(function(other){ var isCurrent = other === button; var open = isCurrent && willOpen; other.setAttribute("aria-expanded", open ? "true" : "false"); var panel = document.getElementById(other.getAttribute("aria-controls")); panel.hidden = !open; var icon = other.querySelector(".kit-acc-icon"); if (icon) icon.textContent = open ? "−" : "+"; }); }); });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var trigger = byId("kit-sort-button"); var listbox = byId("kit-sort-listbox"); var valueLabel = byId("kit-sort-value"); var status = byId("kit-sort-status");
+  var options = Array.prototype.slice.call(listbox.querySelectorAll("[role=option]")); var selectedIndex = 0;
+  function open(focusSelected){ listbox.hidden = false; trigger.setAttribute("aria-expanded", "true"); if (focusSelected) options[selectedIndex].focus(); }
+  function close(refocus){ listbox.hidden = true; trigger.setAttribute("aria-expanded", "false"); if (refocus) trigger.focus(); }
+  function choose(index){ selectedIndex = index; options.forEach(function(option, i){ option.setAttribute("aria-selected", i === index ? "true" : "false"); }); var value = options[index].textContent.trim(); valueLabel.textContent = value; status.textContent = "当前：" + value; close(true); }
+  trigger.addEventListener("click", function(){ if (listbox.hidden) open(true); else close(true); });
+  trigger.addEventListener("keydown", function(event){ if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); if (listbox.hidden) open(true); } else if (event.key === "Escape") { close(true); } });
+  options.forEach(function(option, index){ option.addEventListener("click", function(){ choose(index); }); option.addEventListener("keydown", function(event){ var next = null; if (event.key === "ArrowDown") next = Math.min(options.length - 1, index + 1); else if (event.key === "ArrowUp") next = Math.max(0, index - 1); else if (event.key === "Home") next = 0; else if (event.key === "End") next = options.length - 1; else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(index); return; } else if (event.key === "Escape") { event.preventDefault(); close(true); return; } if (next !== null) { event.preventDefault(); options[next].focus(); } }); });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var selected = ["咖啡", "烘焙", "器物"]; var max = 5; var box = byId("kit-chip-box"); var status = byId("kit-chips-status"); var addButtons = Array.prototype.slice.call(document.querySelectorAll("[data-kit-add-chip]"));
+  function render(){ box.innerHTML = ""; selected.forEach(function(value){ var button = document.createElement("button"); button.type = "button"; button.className = "chip kit-removable-chip"; button.setAttribute("data-chip-value", value); button.setAttribute("aria-label", "移除兴趣：" + value); var label = document.createElement("span"); label.textContent = value; var cross = document.createElement("span"); cross.className = "kit-chip-x"; cross.setAttribute("aria-hidden", "true"); cross.textContent = "×"; button.appendChild(label); button.appendChild(cross); box.appendChild(button); }); status.textContent = "已选 " + selected.length + " 项：" + (selected.length ? selected.join("、") : "暂无"); addButtons.forEach(function(button){ var value = button.getAttribute("data-kit-add-chip"); button.disabled = selected.indexOf(value) !== -1 || selected.length >= max; }); }
+  box.addEventListener("click", function(event){ var button = event.target.closest("[data-chip-value]"); if (!button) return; var value = button.getAttribute("data-chip-value"); selected = selected.filter(function(entry){ return entry !== value; }); render(); });
+  addButtons.forEach(function(button){ button.addEventListener("click", function(){ var value = button.getAttribute("data-kit-add-chip"); if (selected.indexOf(value) === -1 && selected.length < max) { selected.push(value); render(); } }); });
+  render();
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var content = byId("kit-swipe-content"); var actions = byId("kit-swipe-actions"); var archive = byId("kit-swipe-archive"); var remove = byId("kit-swipe-delete"); var more = byId("kit-swipe-more"); var status = byId("kit-swipe-status");
+  var open = false; var startX = null; var startY = null; var dragging = false; var lastX = 0;
+  function setOpen(next, moveFocus){ open = next; content.setAttribute("data-open", next ? "true" : "false"); actions.setAttribute("aria-hidden", next ? "false" : "true"); [archive, remove].forEach(function(button){ button.tabIndex = next ? 0 : -1; }); if (moveFocus) { if (next) archive.focus(); else more.focus(); } }
+  function finish(text){ setOpen(false, false); status.textContent = text; status.hidden = false; more.focus(); }
+  more.addEventListener("click", function(){ setOpen(!open, true); });
+  archive.addEventListener("click", function(){ finish("已归档：桂花拿铁草稿（本地演示）。"); });
+  remove.addEventListener("click", function(){ finish("已删除：桂花拿铁草稿（本地演示，刷新可恢复）。"); });
+  content.addEventListener("pointerdown", function(event){ if (event.pointerType === "mouse" && event.button !== 0) return; startX = event.clientX; startY = event.clientY; dragging = false; lastX = open ? -132 : 0; try { content.setPointerCapture(event.pointerId); } catch (error) {} });
+  content.addEventListener("pointermove", function(event){ if (startX === null) return; var dx = event.clientX - startX; var dy = event.clientY - startY; if (!dragging) { if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { startX = null; return; } dragging = true; content.style.transition = "none"; } var base = open ? -132 : 0; lastX = Math.max(-132, Math.min(0, base + dx)); content.style.transform = "translateX(" + lastX + "px)"; });
+  function endDrag(){ if (startX === null) return; var wasDragging = dragging; startX = null; dragging = false; content.style.transition = ""; content.style.transform = ""; if (wasDragging) setOpen(lastX < -64, false); }
+  content.addEventListener("pointerup", endDrag); content.addEventListener("pointercancel", endDrag);
+  document.addEventListener("keydown", function(event){ if (event.key === "Escape" && open) { event.preventDefault(); setOpen(false, true); } });
+})();
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".kit-filter"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll("[data-kit-card]"));
+  var groups = Array.prototype.slice.call(document.querySelectorAll("[data-kit-group]"));
+  function apply(category){ buttons.forEach(function(button){ button.setAttribute("aria-pressed", button.getAttribute("data-kit-filter") === category ? "true" : "false"); }); var visible = 0; var counts = {}; cards.forEach(function(card){ var show = category === "all" || card.getAttribute("data-category") === category; card.hidden = !show; if (show) { visible += 1; counts[card.getAttribute("data-category")] = (counts[card.getAttribute("data-category")] || 0) + 1; } }); groups.forEach(function(group){ var count = counts[group.getAttribute("data-kit-group")] || 0; group.hidden = count === 0; var badge = group.querySelector(".kit-group-head .caption"); if (badge) badge.textContent = count + " 个模块"; }); byId("kit-count").textContent = "显示 " + visible + " 个模块"; }
+  buttons.forEach(function(button){ button.addEventListener("click", function(){ apply(button.getAttribute("data-kit-filter")); }); });
+})();
+</script>
+</body>
+</html>

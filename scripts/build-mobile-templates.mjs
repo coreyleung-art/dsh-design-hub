@@ -19,4 +19,8 @@ for (const platformId of ['ios', 'android', 'harmonyos']) {
     writeFileSync(file, result.html, 'utf8')
     console.log(result.filename, result.bytes + ' bytes')
   }
+  const kit = runMobile({ action: 'kit', platformId })
+  if (kit.ok !== true) throw new Error(platformId + '/component-kit: ' + kit.error)
+  writeFileSync(join(OUT, kit.filename), kit.html, 'utf8')
+  console.log(kit.filename, kit.bytes + ' bytes')
 }

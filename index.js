@@ -43,8 +43,11 @@ import { importTokens, renderTokens } from './lib/tokens.js'
 import {
   MOBILE_ACTIONS,
   MOBILE_EXPORT_TARGETS,
+  renderMobileComponent,
+  renderMobileComponents,
   renderMobileCompare,
   renderMobileExport,
+  renderMobileKit,
   renderMobileList,
   renderMobileProfile,
   renderMobileScaffold,
@@ -163,7 +166,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.33.0'
+const CLI_VERSION = '2.34.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -629,6 +632,9 @@ function renderMobileResult(value) {
   if (action === 'compare') return renderMobileCompare(value)
   if (action === 'export') return renderMobileExport(value)
   if (action === 'scaffold') return renderMobileScaffold(value)
+  if (action === 'components') return renderMobileComponents(value)
+  if (action === 'component') return renderMobileComponent(value)
+  if (action === 'kit') return renderMobileKit(value)
   return renderMobileList(value)
 }
 
@@ -637,15 +643,18 @@ function mobileDefinition() {
     name: 'design_mobile',
     description:
       '移动端设计规范与令牌模块：iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的官方交互规则、' +
-      '设计引擎、带来源与证据状态的分层令牌包、8 个原创移动交互模板；可生成与现有 12 语义槽互通的令牌，导出 DTCG、CSS、Swift、Android XML 与 ArkTS 文件，并生成 sign-in / checkout 三端可交互 HTML 样板（scaffold）。' +
+      '设计引擎、带来源与证据状态的分层令牌包、8 个原创移动交互模板；可生成与现有 12 语义槽互通的令牌，导出 DTCG、CSS、Swift、Android XML 与 ArkTS 文件，生成全部 8 个流程的三端可交互 HTML 样板（scaffold），并提供整合 20 个组件与交互模块的移动部件库（components / component / kit）。' +
       '所有官方事实与 Design Hub 适配值分开标注，不包含专有字体、图标或截图。',
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: MOBILE_ACTIONS, description: '默认 list；list / profile / tokens / templates / template / compare / export / scaffold' },
+        action: { type: 'string', enum: MOBILE_ACTIONS, description: '默认 list；list / profile / tokens / templates / template / compare / export / scaffold / components / component / kit' },
         platformId: { type: 'string', description: '移动平台：ios / android / harmonyos（别名如 material3、hmos 也可）' },
         platformIds: { type: 'array', items: { type: 'string' }, description: 'compare 的对比平台；默认 ios,android,harmonyos' },
-        templateId: { type: 'string', description: '模板 id：spec 模板 onboarding / sign-in / home-tabs / list-detail / settings / bottom-sheet / checkout / feedback-states；scaffold 支持 sign-in / checkout' },
+        templateId: { type: 'string', description: '模板 id：onboarding / sign-in / home-tabs / list-detail / settings / bottom-sheet / checkout / feedback-states；scaffold 全部支持' },
+        componentId: { type: 'string', description: 'components / component 的部件 id，如 buttons / text-field / otp-input / alert-dialog / swipe-actions 等 20 个' },
+        category: { type: 'string', description: 'components 分类过滤：input / selection / feedback / structure' },
+        query: { type: 'string', description: 'components 关键词过滤（名称、标签、简介、交互）' },
         prefix: { type: 'string', description: '导出变量/资源前缀，默认平台 id' },
         brand: { type: 'string', description: '可选品牌色 #RRGGBB，仅覆盖 color.brand 浅色值；暗色保留平台基线并需复核对比度' },
         dark: { type: 'boolean', description: 'tokens 是否返回暗色核心槽，默认 true；export 始终输出可用暗色值' },
@@ -3905,6 +3914,9 @@ export const __internals = {
   renderTokens,
   renderMobileResult,
   renderMobileScaffold,
+  renderMobileComponents,
+  renderMobileComponent,
+  renderMobileKit,
   renderExport,
   renderArtifact,
   renderRun,

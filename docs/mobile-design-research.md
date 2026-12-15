@@ -128,6 +128,8 @@ CLI：`design-hub mobile action=list`、`design-hub mobile action=tokens platfor
 
 v2.33 起全部 8 个模板（`onboarding`、`sign-in`、`home-tabs`、`list-detail`、`settings`、`bottom-sheet`、`checkout`、`feedback-states`）均可通过 `design_mobile({ action: 'scaffold', platformId, templateId })` 生成三端自包含可交互 HTML 样板，并可交给 `design_prototype`：引导步骤与权限准备、登录校验、底部 Tab / 筛选 / 购物袋、列表详情与收藏、设置开关、底弹层焦点陷阱与 Esc、结算金额联动、五种反馈态重试等。详见 [移动可交互样板](mobile-scaffolds.md)。
 
+v2.34 起另有 **20 个可复用零部件与交互方式模块**（输入与操作 / 选择控件 / 反馈与浮层 / 结构与手势），通过 `design_mobile({ action: 'components' | 'component' | 'kit' })` 查询目录、获取单模块独立演示或整合部件库页面；详见 [移动组件与交互模块库](mobile-kit.md)。
+
 ### 4.4 12 语义槽映射原则
 
 - `color.bg/surface/fg/fg.muted/border/brand`、`radius.md`、`space.md`、`font.sans`、`text.md`、`shadow.overlay`、`motion.fast` 与原有 `design_bridge` / `design_export` 互通。

@@ -2,6 +2,38 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.34.0] - 2026-12-15
+
+### Added
+
+- `design_mobile` 新增三个动作：
+  - `components`：查询/过滤 20 个移动组件与交互模块的目录（id、名称、分类、简介、交互、无障碍、标签）。
+  - `component`：读取单个模块的交互与无障碍说明；传入 `platformId` 时同时在 `demo.html` 返回可独立打开的自包含演示页面。
+  - `kit`：返回整合全部 20 个模块、带分类筛选的三端交互部件库 `html`（支持 `brand` 覆盖），默认版本同步检入为 `templates/mobile/component-kit-<platform>.html`。
+- 新增 **20 个原创交互模块**，分为四类各 5 个：
+  - 输入与操作：`buttons`、`text-field`、`search-field`、`otp-input`、`slider`。
+  - 选择控件：`segmented-control`、`checkbox-radio`、`switch`、`stepper`、`rating`。
+  - 反馈与浮层：`toast`（撤销/自动隐藏）、`alert-dialog`（原生 modal 确认）、`action-sheet`（模态底部操作菜单）、`tooltip`、`progress`。
+  - 结构与手势：`tabs`、`accordion`、`select-menu`（自定义 listbox）、`removable-chips`、`swipe-actions`（真实指针左拖 + 键盘“更多操作”等价入口）。
+- 新增 `scripts/mobile-kit-acceptance.mjs` 与 `npm run test:kit`：Chrome CDP 真实浏览器回归，三端各 58 项、共 **174/174** 通过；并对 20 × 3 = 60 个单模块 demo 做真实页面 smoke（全部通过）。
+- 新增 `tests/mobile-kit.test.mjs`（**358 项检查**）：20 模块顺序/分类/元数据、过滤/查询/错误、3 个 kit 与 60 个 demo 生成、令牌与字体、零外部 URL、脚本语法、validate 零 error、检入 kit 与生成器逐字节同步。
+- 新增 `docs/mobile-kit.md` 与 `docs/assets/mobile-kit/` 下 **29 张真实浏览器截图**（3 张 gallery 初始、3 张深色、3 张 ActionSheet 状态、20 张 iOS 单模块演示）；README、design-mobile 技能、移动调研与维护手册同步更新。
+- 验收项目新增 3 个「交互部件库」Prototype（iOS / Android / HarmonyOS），项目总计 27 个原型；`design_gate` QA pass。
+
+### Fixed
+
+- 修复部件库 ActionSheet 原生 dialog 被拉满到视口底部的问题：改用底锚定位（`inset: auto 0 0 0`）、内容自适应高度、`max-height: 85dvh` 与内部滚动，现为紧凑底部菜单。
+- 修复评分模块的 radio 语义：`aria-checked="true"` 仅标记当前选中的一颗星（不再把 1–N 全部标为 checked），视觉填充改由 `data-filled` 表达，保持读屏语义与视觉一致。
+- 滑动操作行显式输出初始 `data-open="false"`；关闭时归档/删除按钮 `tabindex=-1` 且 `aria-hidden=true`，不进入 Tab 顺序。
+- 真实浏览器回归修复并验证了原生 dialog 关闭事件异步时序、底部弹层与 ActionSheet 关闭后回焦触发按钮，以及全部模块在 430px 与 320px 下的触控尺寸（iOS 44px、Android / HarmonyOS 48px）。
+
+### Changed
+
+- `scripts/build-mobile-templates.mjs` 现在同时生成 24 个流程样板与 3 个 `component-kit` 页面（共 27 个检入 HTML）；`tests/mobile-scaffold.test.mjs`（601 项）与既有流程样板真实回归 **366/366** 保持通过。
+- 部件库与流程样板共用同一移动文档外壳、令牌变量表、字体栈与基础组件样式（`lib/mobile-scaffolds.js` 导出 `renderMobileShell` 与主题按钮供 `lib/mobile-kit.js` 复用）；新模块只需在 `DEFS` 中定义即可同时进入目录、单模块演示与整合部件库。
+- `design_validate`：3 个 kit + 60 个 demo 共 **63/63 零 error**；Android 21 页均 100 分；iOS 21 页均 90 分（既有 2 类 warning）；HarmonyOS 21 页均 95 分（既有 1 类 warning）；既有 `design_context` 例外覆盖，无新增 warning 类别。
+- npm 包 `files` 纳入 `lib/mobile-kit.js`、`docs/mobile-kit.md` 与 `docs/assets/mobile-kit/*.png`；CLI 沿用 `design-hub mobile action=...`。
+
 ## [2.33.0] - 2026-12-15
 
 ### Added

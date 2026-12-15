@@ -19,6 +19,7 @@
 3. **测试**：`node scripts/verify.mjs`。默认运行全部确定性测试，并显式跳过依赖真实浏览器的视觉证据测试；可用 `node scripts/verify.mjs --browser` 在具备可用 Chrome/Edge 的环境强制启用。视频帧测试在 ffmpeg 或测试素材缺失时自动跳过。
    涉及移动导出格式改动时再加做原生验收：`node scripts/native-acceptance.mjs --out <dir>`。Android 需设置 `ANDROID_HOME` 指向 SDK；HarmonyOS 需先加载含 `hvigorw` 的环境（或设置 `HVIGORW`/`DEVECO_SDK_HOME`）；Swift 在 `swiftc` 可用时自动编译。缺失工具链会明确标记 SKIP，不能把 SKIP 计为通过。
    改动移动 HTML 样板时：先 `node scripts/build-mobile-templates.mjs` 重新生成 `templates/mobile/*.html`，再跑 `node tests/mobile-scaffold.test.mjs`（默认随 `verify` 自动运行）；有独立 `chrome-headless-shell` 时用 `node scripts/mobile-scaffold-acceptance.mjs --browser <path> --out <dir>` 跑真实浏览器回归。Windows 上若常驻 Chrome GUI 正在运行，普通 Chrome 的 headless 可能退出 21；本仓库支持 `DSH_DESIGN_BROWSER=<chrome-headless-shell.exe>` 让 `lib/evidence.js` 使用独立 headless shell（自动补 `--no-sandbox`、省略不兼容的 `--headless=new`、临时 profile 放在项目 evidence 目录内），可用 `node scripts/verify.mjs --browser` 一并运行 evidence 测试。详细结果与限制见 `docs/mobile-scaffolds.md`。
+   改动移动组件与交互模块库时：`build-mobile-templates.mjs` 同时生成 3 个 `templates/mobile/component-kit-<platform>.html`；运行 `node tests/mobile-kit.test.mjs`（检查 20 模块、3 个 kit、60 个单模块 demo 的生成与同步），并用 `node scripts/mobile-kit-acceptance.mjs --browser <path> --out <dir>` 跑真实浏览器回归（模块交互 + 60 demo smoke）。新增或修改 `lib/mobile-kit.js` 的 `DEFS` 后同步更新元数据测试、文档与预览图；详细说明见 `docs/mobile-kit.md`。
 4. **准备版本**：把本版本 Markdown 变更说明写入临时文件，然后：
 
    ```powershell

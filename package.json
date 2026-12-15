@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.33.0",
+  "version": "2.34.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node scripts/verify.mjs",
     "test:native": "node scripts/native-acceptance.mjs",
+    "test:kit": "node scripts/mobile-kit-acceptance.mjs",
     "build:templates": "node scripts/build-mobile-templates.mjs",
     "verify": "node scripts/verify.mjs",
     "release:prepare": "node scripts/release.mjs prepare",
@@ -38,6 +39,7 @@
     "lib/mobile-data.js",
     "lib/mobile-templates.js",
     "lib/mobile-scaffolds.js",
+    "lib/mobile-kit.js",
     "lib/adapters.js",
     "lib/export.js",
     "lib/context.js",
@@ -78,6 +80,7 @@
     "docs/*.md",
     "docs/mobile-research/*.md",
     "docs/assets/mobile-scaffolds/*.png",
+    "docs/assets/mobile-kit/*.png",
     "scripts/*.mjs",
     "templates/mobile/*.html",
     "README.md"
