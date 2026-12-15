@@ -38,7 +38,7 @@
    ```
 
    它会依次：运行 `verify` → 提交未提交的发布改动 → 推送 `origin main` → 若存在 `gitee` remote 则推送 `gitee main` → **把发布包安装到稳定目录 `installed/releases/<version>`、切换 `installed/current` 并把 profile 指向稳定 current**（`scripts/runtime-install.mjs`；幂等，不覆盖已有 live release，profile 首次切换前自动备份）→ 检查本地 profile 安装版本与当前运行 Host → 写入本地升级日志。需要只发布仓库、不更新本机运行态时可加 `--no-runtime-install`。
-7. **让运行态生效**：发布完成后必须重载插件/重启桌面应用，因为 Host 进程不会自动从旧 loaded 模块切到新 release 文件（且 `/design-hub/cli?render=1` 等 Host 侧改动需要新模块生效）。Host 已加载 design-hub 时可用 `plugin_manager` 的 `set_plugin(target: 'include:design-hub', enabled: true)` 触发重载；若重载后 Host 条目暂时缺失或 CLI 端点失联，请重启 DSH 再检查。重载后再次运行 `node scripts/release.mjs publish`（幂等）以记录 runtime 与本地包版本一致，再核对：
+7. **让运行态生效**：发布完成后必须重载插件/重启桌面应用，因为 Host 进程不会自动从旧 loaded 模块切到新 release 文件（且 `/design-hub/cli?render=1` 等 Host 侧改动需要新模块生效）。**切换稳定运行目录后的重载必须让插件真正重新 import**：用 `plugin_manager` 连续执行 `set_plugin(target: 'include:design-hub', enabled: false)`（确认 `changed: true`）再 `set_plugin(target: 'include:design-hub', enabled: true)`（确认 `changed: true`），或直接重启 DSH。单纯对已启用插件调用 `set_plugin(enabled: true)` 是幂等 no-op（`changed:false`），不会重新加载新的 release 真实路径；判断是否切到稳定运行态可看 `~\.dsh\design-hub\design-hub.cmd` 是否指向 `installed\releases\<version>\bin\design-hub.mjs`，以及 `node scripts/install-runtime.mjs status` 的 `profileRealPath`。若重载后 Host 条目暂时缺失或 CLI 端点失联，请重启 DSH 再检查。重载后再次运行 `node scripts/release.mjs publish`（幂等）以记录 runtime 与本地包版本一致，再核对：
 
    ```powershell
    & "$env:USERPROFILE\.dsh\design-hub\design-hub.cmd" entry
