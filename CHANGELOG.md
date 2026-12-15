@@ -2,6 +2,18 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.37.2] - 2026-12-15
+
+### Fixed
+
+- 修复 `design_mobile` 原生工具 schema 描述与 v2.35+ 实际目录不一致：`description` 从“20 个组件”更新为 **25 个交互部件与手势模块（5 类：输入与操作 / 选择控件 / 反馈与浮层 / 结构与手势 / 手势动作）**；`componentId` 示例补充 `pull-refresh / drag-sort / swipe-dismiss / long-press-menu / double-tap-zoom` 并标注 25 个；`category` 说明补充 `gesture` 及 5 个手势模块。模型读原生工具说明或 MCP `tools/list` 时不再误以为只有 20 个模块 / 4 个分类。
+- 重新生成 `lib/mcp-tool-manifest.json`（`design_mobile` 描述 3 行同步更新），MCP 静态清单与真实 Host 定义保持逐项一致；`tests/mcp.test.mjs` 增加 design_mobile 清单描述/分类/25 个模块断言，`tests/entry.test.mjs` 增加原生 schema 同步断言。
+
+### Verification
+
+- `node tests/mcp.test.mjs`（87 项）、`node tests/entry.test.mjs`（80 项）、`node scripts/verify.mjs`：**34 passed, 2 skipped, 0 failed**。
+- 发布经稳定运行态安装流程自动更新 `installed/releases/2.37.2` 并切换 `installed/current`；重载 Host 后确认 2.37.2 / 21 工具 / `design_mobile` 新描述，MCP 客户端实测 `serverInfo.version` 为 2.37.2。
+
 ## [2.37.1] - 2026-12-15
 
 ### Changed — 运行态与开发工作树分离（路径风险修复）

@@ -119,7 +119,7 @@ MCP 客户端通常会把 `tools/list` 的全部描述放进模型上下文。21
 - `tests/mcp.test.mjs`：**86 项检查**，使用确定性 fake Host + 真实 stdio 子进程覆盖握手、版本协商、tools/list（21 个与真实定义同步）、tools/call（渲染文本 / JSON 回退 / isError / HTTP 错误）、未知工具/参数/方法、解析错误后恢复、stdin 关闭干净退出、`core` 与自定义 `--tools` 过滤、Host 离线时静态 tools/list 与明确错误、端点解析（回环限制/优先级/缺失）、配置输出、CLI `mcp` 子命令、package bin/files 与注册表能力。
 - 真实客户端验证：
   - `@modelcontextprotocol/sdk 1.32.2`（profile 中可用副本）`StdioClientTransport` + `Client`：连接成功，`listTools` 21 个，`callTool` 的 `design_entry({goal})` 与 `design_mobile({action:'list'})` 返回原生渲染文本，`design_recipe({id:'nope'})` 返回 `isError: true`。
-  - DSH 内置 `@modelcontextprotocol/client 2.2.0`（用 DSH 自带 Electron Node 运行 `@deepseek-ai/dsh-mcp-client` 同款 Client/StdioClientTransport）：协商 `2025-11-25`，`serverInfo {name:'design-hub', title:'设计中心（Design Hub）', version:'2.37.1'}`，`listTools` 21 个，`callTool design_entry / design_mobile` 均成功，stderr 为空。
+  - DSH 内置 `@modelcontextprotocol/client 2.2.0`（用 DSH 自带 Electron Node 运行 `@deepseek-ai/dsh-mcp-client` 同款 Client/StdioClientTransport）：协商 `2025-11-25`，`serverInfo {name:'design-hub', title:'设计中心（Design Hub）', version:'2.37.2'}`，`listTools` 21 个，`callTool design_entry / design_mobile` 均成功，stderr 为空。
 - 运行中的 Host 通过 `design-hub/cli?render=1` 返回实际渲染文本：`design_entry({goal:'移动端拖拽排序手势组件'})` 返回 2955 字符路线文本（含 `drag-sort` 与 `design_mobile({action:"components",category:"gesture"})`），`design_mobile({action:'components',category:'gesture'})` 返回 966 字符模块目录（含 `pull-refresh`、`long-press-menu`）。
 - 全仓 `node scripts/verify.mjs`：包含新的 MCP 测试与既有测试全部通过（具体数字见发布记录）。
 

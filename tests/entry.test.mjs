@@ -43,6 +43,8 @@ check('tool set equals registry', names.slice().sort().join(',') === registryEnt
 check('registry advertises AI entry', registryEntry.capabilities.includes('ai-entry') && registryEntry.capabilities.includes('capability-map') && registryEntry.capabilities.includes('ai-goal-routing') && registryEntry.associations.some((item) => item.target === 'ai-capability-entry'))
 const definition = __internals.entryDefinition()
 check('tool definition name', definition.name === 'design_entry')
+const mobileDefinition = __internals.mobileDefinition()
+check('design_mobile schema reflects gesture catalog', mobileDefinition.description.includes('25 个交互部件与手势模块') && mobileDefinition.description.includes('手势动作') && mobileDefinition.parameters.properties.category.description.includes('gesture') && mobileDefinition.parameters.properties.componentId.description.includes('double-tap-zoom') && !mobileDefinition.description.includes('20 个组件'))
 check('tool schema goal/section', typeof definition.parameters.properties.goal.description === 'string' && definition.parameters.properties.section.enum.join(',') === DESIGN_ENTRY_SECTIONS.join(',') && definition.parameters.additionalProperties === false)
 const toolResult = await definition.execute({ section: 'tools' })
 check('tool executes', toolResult.ok === true && toolResult.action === 'entry' && toolResult.section === 'tools' && toolResult.tools.length === 21)

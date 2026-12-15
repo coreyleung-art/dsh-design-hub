@@ -293,7 +293,7 @@
     },
     {
       "name": "design_mobile",
-      "description": "移动端设计规范与令牌模块：iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的官方交互规则、设计引擎、带来源与证据状态的分层令牌包、8 个原创移动交互模板；可生成与现有 12 语义槽互通的令牌，导出 DTCG、CSS、Swift、Android XML 与 ArkTS 文件，生成全部 8 个流程的三端可交互 HTML 样板（scaffold），并提供整合 20 个组件与交互模块的移动部件库（components / component / kit）。所有官方事实与 Design Hub 适配值分开标注，不包含专有字体、图标或截图。",
+      "description": "移动端设计规范与令牌模块：iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的官方交互规则、设计引擎、带来源与证据状态的分层令牌包、8 个原创移动交互模板；可生成与现有 12 语义槽互通的令牌，导出 DTCG、CSS、Swift、Android XML 与 ArkTS 文件，生成全部 8 个流程的三端可交互 HTML 样板（scaffold），并提供整合 25 个交互部件与手势模块（5 类：输入与操作 / 选择控件 / 反馈与浮层 / 结构与手势 / 手势动作）的移动部件库（components / component / kit）。所有官方事实与 Design Hub 适配值分开标注，不包含专有字体、图标或截图。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -331,11 +331,11 @@
           },
           "componentId": {
             "type": "string",
-            "description": "components / component 的部件 id，如 buttons / text-field / otp-input / alert-dialog / swipe-actions 等 20 个"
+            "description": "components / component 的部件 id，如 buttons / text-field / otp-input / alert-dialog / swipe-actions / pull-refresh / drag-sort / swipe-dismiss / long-press-menu / double-tap-zoom 等 25 个"
           },
           "category": {
             "type": "string",
-            "description": "components 分类过滤：input / selection / feedback / structure"
+            "description": "components 分类过滤：input / selection / feedback / structure / gesture（手势动作：pull-refresh、drag-sort、swipe-dismiss、long-press-menu、double-tap-zoom）"
           },
           "query": {
             "type": "string",

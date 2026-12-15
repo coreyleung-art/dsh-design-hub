@@ -46,6 +46,8 @@ check('manifest 21 tools', manifest.length === 21 && manifestRaw.tools.length ==
 check('manifest sync with real definitions', JSON.stringify(manifest) === JSON.stringify(actualTools))
 check('manifest tool names match entry', manifest.map((tool) => tool.name).sort().join(',') === entryManifest.tools.map((tool) => tool.name).sort().join(','))
 check('manifest starts with design_entry', manifest[0].name === 'design_entry' && manifest[0].inputSchema.properties.section.enum.includes('modules') && manifest[0].inputSchema.properties.goal.type === 'string')
+const manifestMobile = manifest.find((tool) => tool.name === 'design_mobile')
+check('manifest design_mobile reflects 25 modules / gesture 2.37.2', manifestMobile.description.includes('25 个交互部件与手势模块') && manifestMobile.description.includes('手势动作') && manifestMobile.inputSchema.properties.category.description.includes('gesture') && manifestMobile.inputSchema.properties.componentId.description.includes('25 个') && manifestMobile.inputSchema.properties.componentId.description.includes('pull-refresh'))
 check('manifest descriptors shape', manifest.every((tool) => typeof tool.description === 'string' && tool.description.length > 20 && tool.inputSchema && tool.inputSchema.type === 'object' && typeof tool.inputSchema.properties === 'object' && !('outputSchema' in tool) && !('$schema' in tool.inputSchema)))
 check('manifest has no outputSchema anywhere', !JSON.stringify(manifestRaw).includes('"outputSchema"'))
 check('manifest has no local machine paths', !JSON.stringify(manifestRaw).includes('C:\\') && !JSON.stringify(manifestRaw).includes('D:\\') && !JSON.stringify(manifestRaw).includes('/mnt/'))
