@@ -2,6 +2,18 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.37.3] - 2026-12-15
+
+### Fixed
+
+- 修复 `scripts/runtime-install.mjs` 幂等复用逻辑：此前只比对 `releases/<version>` 基准目录；若同版本因内容变更已发布到 `releases/<version>-<timestamp>-<pid>` 且它就是 `current` 指向的版本，下一次幂等 `publish`/`install` 仍会再次创建新的时间戳目录（实测 v2.37.2 连续两次 publish 生成重复 release）。现在先检查 `installed/current` 目标的 `package.json` name/version 与源文件清单哈希，完全一致即复用当前 release；并扫描同版本的其他 release 目录（回滚后再次安装的场景），匹配哈希则复用；确实没有匹配才创建新的时间戳目录。仍绝不覆盖任何现有 release。
+- `tests/runtime-install.test.mjs` 增加“时间戳 release 后再次安装必须复用同一目录、release 数量不增加、history 不重复追加”两项检查（共 25 项）；`docs/mcp.md` 验证版本更新为 2.37.3。
+
+### Verification
+
+- `node tests/runtime-install.test.mjs`：**25 项通过**；全仓 `node scripts/release.mjs publish` → verify **34 passed, 2 skipped, 0 failed**。
+- 发布后连续两次幂等 `publish` 均应复用 `installed/releases/2.37.3`（不再生成重复时间戳目录）；重载 Host 后核对 `current`、launcher、profile realpath、`runtime == 2.37.3`、MCP `--print-config` 的稳定 `current` 路径与 DSH 内置 MCP 客户端实测。
+
 ## [2.37.2] - 2026-12-15
 
 ### Fixed

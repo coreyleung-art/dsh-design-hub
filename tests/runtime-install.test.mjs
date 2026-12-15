@@ -4,7 +4,7 @@
  * idempotent re-install, status inspection, and rollback (new release + first
  * migration). Uses only temporary fixture directories; never touches the real DSH profile.
  */
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { installRuntime, inspectRuntime, rollbackRuntime, runtimePaths, switchDirLink } from '../scripts/runtime-install.mjs'
@@ -69,6 +69,12 @@ try {
   check('old release preserved', readFileSync(join(first.releaseDir, 'index.js'), 'utf8').includes('runtime-a') && readFileSync(join(second.releaseDir, 'index.js'), 'utf8').includes('runtime-b'))
   check('current switched to new release', resolve(readlinkSync(paths.current).replace(/^\\\\\?\\/, '')) === resolve(second.releaseDir) && inspectRuntime({ runtimeRoot, profileDir, env: {} }).profilePackageVersion === '9.9.9' && inspectRuntime({ runtimeRoot, profileDir, env: {} }).historyCount === 2)
   check('profile link still stable current', readFileSync(paths.profilePackage, 'utf8').includes(expectedDep) && inspectRuntime({ runtimeRoot, profileDir, env: {} }).profileIsStable === true)
+
+  // Re-running after a timestamped release must reuse that release, not create a duplicate directory.
+  const releasesBefore = readdirSync(join(runtimeRoot, 'releases')).length
+  const third = installRuntime({ root: source, runtimeRoot, profileDir, env: {} })
+  check('timestamped release idempotent reuse', third.ok === true && third.unchanged === true && third.reused === true && third.releaseDir === second.releaseDir && third.profileChanged === false)
+  check('no duplicate release directory on rerun', readdirSync(join(runtimeRoot, 'releases')).length === releasesBefore && inspectRuntime({ runtimeRoot, profileDir, env: {} }).historyCount === 2)
 
   // Rollback one step: current goes back to first release, profile stays stable.
   const back1 = rollbackRuntime({ runtimeRoot, profileDir, env: {} })

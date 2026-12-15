@@ -12,7 +12,7 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
-  chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync,
+  chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync,
   realpathSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, rmdirSync, writeFileSync,
 } from 'node:fs'
 import { homedir } from 'node:os'
@@ -194,21 +194,47 @@ export function installRuntime(options = {}) {
     copyRelease(root, stageDir, filePaths)
     const stagedPkg = readJson(join(stageDir, 'package.json'))
     if (stagedPkg.version !== version || stagedPkg.name !== pkg.name) throw new Error('staged 包元数据与源不一致。')
-    let baseDir = join(paths.releases, version)
-    if (existsSync(baseDir)) {
-      if (lstatSafe(baseDir) && isLinkLike(baseDir)) throw new Error('releases 下同名路径是符号链接，拒绝覆盖：' + baseDir)
-      let existingHash = null
-      try { existingHash = expectedHash(baseDir, filePaths) } catch (error) { existingHash = null }
-      if (existingHash === sourceHash) {
-        releaseDir = baseDir; reused = true
+    // Idempotency: if the current release already has exactly this content
+    // (even when it lives in a timestamped directory), reuse it instead of
+    // creating another duplicate on every publish/status rerun.
+    const currentTarget = linkTarget(paths.current)
+    if (currentTarget !== null && existsSync(join(currentTarget, 'package.json'))) {
+      try {
+        const currentPkg = readJson(join(currentTarget, 'package.json'))
+        if (currentPkg.name === pkg.name && currentPkg.version === version && expectedHash(currentTarget, filePaths) === sourceHash) {
+          releaseDir = currentTarget; reused = true
+          rmSync(stageDir, { recursive: true, force: true })
+        }
+      } catch (error) { /* fall through to versioned directory lookup */ }
+    }
+    if (releaseDir === null) {
+      let baseDir = join(paths.releases, version)
+      let matchedDir = null
+      if (existsSync(baseDir)) {
+        if (lstatSafe(baseDir) && isLinkLike(baseDir)) throw new Error('releases 下同名路径是符号链接，拒绝覆盖：' + baseDir)
+        let existingHash = null
+        try { existingHash = expectedHash(baseDir, filePaths) } catch (error) { existingHash = null }
+        if (existingHash === sourceHash) matchedDir = baseDir
+      }
+      if (matchedDir === null) {
+        const candidates = readdirSync(paths.releases).filter((name) => name.startsWith(version + '-')).sort()
+        for (const name of candidates) {
+          const candidate = join(paths.releases, name)
+          if (!existsSync(join(candidate, 'package.json')) || isLinkLike(candidate)) continue
+          try {
+            const candidatePkg = readJson(join(candidate, 'package.json'))
+            if (candidatePkg.name === pkg.name && candidatePkg.version === version && expectedHash(candidate, filePaths) === sourceHash) { matchedDir = candidate; break }
+          } catch (error) { /* try next candidate */ }
+        }
+      }
+      if (matchedDir !== null) {
+        releaseDir = matchedDir; reused = true
         rmSync(stageDir, { recursive: true, force: true })
       } else {
-        baseDir = join(paths.releases, version + '-' + stamp() + '-' + String(process.pid))
+        if (existsSync(baseDir)) baseDir = join(paths.releases, version + '-' + stamp() + '-' + String(process.pid))
         if (existsSync(baseDir)) throw new Error('发布目录已存在，拒绝覆盖：' + baseDir)
         renameSync(stageDir, baseDir); releaseDir = baseDir
       }
-    } else {
-      renameSync(stageDir, baseDir); releaseDir = baseDir
     }
     if (releaseDir === null || !existsSync(join(releaseDir, 'package.json'))) throw new Error('稳定发布目录创建失败。')
   } catch (error) {
