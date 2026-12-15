@@ -57,6 +57,10 @@
     "lib/evidence.js",
     "lib/direction-board.js",
     "lib/asset-library.js",
+    "lib/run-ops.js",
+    "lib/project-snapshot.js",
+    "lib/model-registry.js",
+    "lib/workflow-store.js",
     "lib/thumbs.js",
     "lib/canvas.js",
     "lib/engines/comfyui.js",
@@ -113,7 +117,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.2",
+    "dsh": ">=0.2.1-rc.5 <0.4.0 || >=0.3.0-0 <0.4.0",
     "node": ">=20"
   }
 }

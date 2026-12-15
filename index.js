@@ -54,7 +54,8 @@ import {
 import { applyPrototype, getPrototype, getSelection, listPrototypes, prototypeHtml, setSelection } from './lib/prototype.js'
 import { getGate, renderGate, saveBrief, saveDirections, saveQa, selectDirection } from './lib/gate.js'
 import { capturePrototype, listEvidence } from './lib/evidence.js'
-import { addToCollection, cleanupOrphans, createCollection, deleteCollection, exportLibrary, getAsset, getAssetFile, getAssetThumbnail, importLocal, importManifest, libraryStats, linkAllAssets, linkAsset, listCollections, queryAssets, removeFromCollection, renderAsset, unlinkAsset, updateAssetRights, updateCollection, verifyLibrary } from './lib/asset-library.js'
+import { addToCollection, assetProvenance, cleanupOrphans, compareAssetProvenance, createCollection, deleteCollection, exportLibrary, gallery, getAsset, getAssetFile, getAssetThumbnail, importLocal, importManifest, libraryStats, linkAllAssets, linkAsset, listCollections, queryAssets, removeFromCollection, renderAsset, setAssetCover, setAssetFavorite, unlinkAsset, updateAssetRights, updateCollection, verifyLibrary } from './lib/asset-library.js'
+import { listModels, registerModel, scanModels } from './lib/model-registry.js'
 import { appendEntry, formatContext, mergePatch, readContext, resetContext, writeContext } from './lib/context.js'
 import { EXPORT_TARGETS, exportTokens, renderExport } from './lib/export.js'
 import { TOKEN_FORMATS } from './lib/adapters.js'
@@ -106,6 +107,7 @@ import {
   CANVAS_NODE_WIDTH,
   connectNodes,
   createBoard,
+  collectBranch,
   emptyBoard,
   latestBoard,
   listBoards,
@@ -114,6 +116,7 @@ import {
   removeNode,
   renderBoard,
   updateEdge,
+  validateLinks,
   writeBoard,
 } from './lib/canvas.js'
 import {
@@ -149,6 +152,9 @@ import {
   summarizeComfyHistory,
 } from './lib/engines/comfyui.js'
 import { MANUAL_CHECKS, RULES, STANDARDS_VERSION } from './lib/standards.js'
+import { assertRunAllowed, buildRunLock, classifyRunRisk, deleteComfyQueueItem, fetchComfyHistory, fetchComfyQueue, historyEntries, interruptComfy, preflightComfyWorkflow, queueSummary, readRunLock, readRunPolicy, setRunKillSwitch, writeRunLock } from './lib/run-ops.js'
+import { createSnapshot, listSnapshots, restoreSnapshot } from './lib/project-snapshot.js'
+import { getWorkflow, instantiateTemplate, listWorkflows, restoreWorkflow, saveWorkflow } from './lib/workflow-store.js'
 import { validateDesign } from './lib/validate.js'
 import { registerDesignPrompt, registerDesignSkills } from './lib/skill.js'
 
@@ -201,6 +207,9 @@ const ASSETS_COLLECTIONS_PATH = ROUTE_PREFIX + '/assets/collections'
 const ASSETS_RIGHTS_PATH = ROUTE_PREFIX + '/assets/rights'
 const ASSETS_CANVAS_PATH = ROUTE_PREFIX + '/assets/canvas'
 const ASSETS_CLEANUP_PATH = ROUTE_PREFIX + '/assets/cleanup'
+const ASSETS_GALLERY_PATH = ROUTE_PREFIX + '/assets/gallery'
+const ASSETS_FAVORITE_PATH = ROUTE_PREFIX + '/assets/favorite'
+const ASSETS_COVER_PATH = ROUTE_PREFIX + '/assets/cover'
 const MAX_BODY_BYTES = 16 * 1024
 
 const OUTPUT = {
@@ -1545,7 +1554,7 @@ function assetDefinition(ctx) {
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['import', 'import-local', 'query', 'get', 'link', 'link-all', 'unlink', 'verify', 'export', 'stats', 'collections', 'collection-create', 'collection-update', 'collection-delete', 'collection-add', 'collection-remove', 'rights', 'canvas', 'cleanup'], description: '默认 stats' },
+        action: { type: 'string', enum: ['import', 'import-local', 'query', 'get', 'link', 'link-all', 'unlink', 'verify', 'export', 'stats', 'collections', 'collection-create', 'collection-update', 'collection-delete', 'collection-add', 'collection-remove', 'rights', 'canvas', 'cleanup', 'provenance', 'compare', 'favorite', 'cover', 'gallery', 'model-register', 'model-list', 'model-scan'], description: '默认 stats' },
         projectPath: { type: 'string', description: '项目根目录；默认当前会话工作目录' },
         from: { type: 'string', description: 'import：manifest 路径；默认 .design-hub/workbench/manifest.json' },
         dryRun: { type: 'boolean', description: 'import/import-local：默认 true；确认后再设 false' },
@@ -1560,11 +1569,20 @@ function assetDefinition(ctx) {
         boardId: { type: 'string', description: 'canvas：目标画布 id；默认最近画布' },
         assetIds: { type: 'array', items: { type: 'string' }, description: 'canvas/collection-add：资产 id 列表' },
         rights: { type: 'object', additionalProperties: true, description: 'rights：status/license/allowedUses/attribution/expiresAt' },
+        rightsStatus: { type: 'string', description: 'query：权利状态' },
         text: { type: 'string', description: 'query：全文搜索' },
         kind: { type: 'string', description: 'query：类型' },
         status: { type: 'string', description: 'query：资产状态' },
-        rights: { type: 'object', additionalProperties: true, description: 'rights：status/license/allowedUses/attribution/expiresAt' },
-        rightsStatus: { type: 'string', description: 'query：权利状态' },
+        compareId: { type: 'string', description: 'compare：第二张资产 id' },
+        favorite: { type: 'boolean', description: 'favorite/query：收藏' },
+        runId: { type: 'string', description: 'gallery/query：按 run 分组' },
+        roots: { type: 'array', items: { type: 'string' }, description: 'model-scan：模型目录' },
+        modelPath: { type: 'string', description: 'model-register：模型路径' },
+        baseModel: { type: 'string', description: 'model-register：基础模型' },
+        modelType: { type: 'string', description: 'model-register：checkpoint/lora/vae/...' },
+        triggerWords: { type: 'array', items: { type: 'string' }, description: 'model-register：触发词' },
+        preview: { type: 'string', description: 'model-register：预览图路径' },
+        license: { type: 'string', description: 'model-register：许可证' },
         tag: { type: 'string', description: 'query：标签' },
         project: { type: 'string', description: 'query：限定项目路径' },
         limit: { type: 'number', description: 'query：1–100，默认 30' },
@@ -1584,7 +1602,7 @@ function assetDefinition(ctx) {
       const base = { root }
       if (options.action === 'import') return importManifest({ ...base, projectPath: projectDir, from: options.from, dryRun: options.dryRun !== false })
       if (options.action === 'import-local') return importLocal({ ...base, projectPath: projectDir, dryRun: options.dryRun !== false })
-      if (options.action === 'query') return queryAssets({ ...base, text: options.text, kind: options.kind, status: options.status, rights: options.rightsStatus || (typeof options.rights === 'string' ? options.rights : undefined), tag: options.tag, collection: options.collection, project: options.project, limit: options.limit, offset: options.offset })
+      if (options.action === 'query') return queryAssets({ ...base, text: options.text, kind: options.kind, status: options.status, rights: options.rightsStatus || (typeof options.rights === 'string' ? options.rights : undefined), tag: options.tag, collection: options.collection, project: options.project, favorite: options.favorite === true, runId: options.runId, limit: options.limit, offset: options.offset })
       if (options.action === 'get') return getAsset({ ...base, id: options.id })
       if (options.action === 'link') return linkAsset({ ...base, projectPath: projectDir, id: options.id, revisionId: options.revisionId, role: options.role, localName: options.localName })
       if (options.action === 'link-all') return linkAllAssets({ ...base, projectPath: projectDir, kind: options.kind, status: options.status, rights: options.rights, role: options.role || 'library' })
@@ -1598,6 +1616,14 @@ function assetDefinition(ctx) {
       if (options.action === 'rights') return updateAssetRights({ ...base, id: options.id, rights: options.rights })
       if (options.action === 'canvas') return addAssetsToCanvas({ ...base, projectPath: projectDir, boardId: options.boardId, assetIds: options.assetIds, id: options.id, title: options.title })
       if (options.action === 'cleanup') return cleanupOrphans({ ...base, dryRun: options.dryRun !== false })
+      if (options.action === 'provenance') return assetProvenance({ ...base, id: options.id })
+      if (options.action === 'compare') return compareAssetProvenance({ ...base, id: options.id, compareId: options.compareId })
+      if (options.action === 'favorite') return setAssetFavorite({ ...base, id: options.id, favorite: options.favorite !== false })
+      if (options.action === 'cover') return setAssetCover({ ...base, id: options.id })
+      if (options.action === 'gallery') return gallery({ ...base, runId: options.runId })
+      if (options.action === 'model-register') return registerModel(projectDir, { path: options.modelPath || options.path, name: options.name, baseModel: options.baseModel, type: options.modelType, triggerWords: options.triggerWords, preview: options.preview, license: options.license, notes: options.notes })
+      if (options.action === 'model-list') return listModels(projectDir, { type: options.modelType, baseModel: options.baseModel, q: options.text })
+      if (options.action === 'model-scan') return scanModels(projectDir, { roots: options.roots })
       if (options.action === 'verify') return verifyLibrary({ ...base })
       if (options.action === 'export') return exportLibrary({ ...base })
       return libraryStats({ ...base })
@@ -1767,7 +1793,7 @@ function boardDefinition(ctx) {
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['create', 'list', 'get', 'save', 'autoLayout', 'addNodes', 'addDomainNodes', 'buildCatalog', 'removeNode', 'connect', 'updateEdge', 'removeEdge', 'listArchives', 'restoreArchive', 'purgeArchives'], description: '默认 create' },
+        action: { type: 'string', enum: ['create', 'list', 'get', 'save', 'autoLayout', 'addNodes', 'addDomainNodes', 'buildCatalog', 'removeNode', 'connect', 'updateEdge', 'removeEdge', 'listArchives', 'restoreArchive', 'purgeArchives', 'branch', 'validateLinks'], description: '默认 create' },
         projectPath: { type: 'string', description: '可选：项目根目录；默认当前会话工作目录' },
         id: { type: 'string', description: '画布 id（get/save/autoLayout/addNodes/addDomainNodes/removeNode/connect）' },
         title: { type: 'string' },
@@ -1839,7 +1865,7 @@ function boardDefinition(ctx) {
             text: value.boards.map((board) => '- `' + board.id + '` ' + board.title + ' · ' + String(board.nodes.length) + ' nodes · ' + String(board.edges.length) + ' edges').join('\n'),
           }]
         }
-        return [{ type: 'text', text: value && value.board !== undefined ? renderBoard(value.board) : 'No canvas board.' }]
+        return [{ type: 'text', text: value && value.board !== undefined ? renderBoard(value.board) : JSON.stringify(value, null, 2) }]
       },
     },
     async execute(args) {
@@ -1863,6 +1889,18 @@ function boardDefinition(ctx) {
           const found = readBoard(projectDir, options.id)
           if (found.board === undefined) return { ok: false, error: '未知画布：' + options.id }
           return { ok: true, board: found.board, path: found.path }
+        }
+        if (action === 'branch') {
+          if (typeof options.id !== 'string' || typeof options.nodeId !== 'string') return { ok: false, error: 'branch 需要 id 与 nodeId。' }
+          const found = readBoard(projectDir, options.id)
+          if (found.board === undefined) return { ok: false, error: '未知画布：' + options.id }
+          return collectBranch(found.board, options.nodeId)
+        }
+        if (action === 'validateLinks') {
+          if (typeof options.id !== 'string') return { ok: false, error: 'validateLinks 需要 id。' }
+          const found = readBoard(projectDir, options.id)
+          if (found.board === undefined) return { ok: false, error: '未知画布：' + options.id }
+          return validateLinks(found.board, read.manifest.artifacts)
         }
         if (action === 'save') {
           if (options.board === null || typeof options.board !== 'object') return { ok: false, error: 'save 需要 board 对象。' }
@@ -2138,12 +2176,12 @@ function runDefinition(ctx) {
     name: 'design_run',
     description:
       '设计生成过程索引（Host-only）：记录 ComfyUI 等引擎的一次 Run（engine、status、input、logs、error、outputs），' +
-      '支持 ComfyUI submit / status / collect / cancel，并把输出 Artifact 挂到 Run 上；其他引擎用 create/update 记录。' +
+      '支持 submit / status / collect / cancel / retry，并新增 preflight（节点/模型/必填输入预检）、queue/history、lockfile、风险闸门、快照、命名 workflow 修订与模板变量。' +
       '它不管理 Docker；输出预览仍用官方 present/右侧栏。',
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['create', 'submit', 'list', 'get', 'update', 'attach', 'status', 'collect', 'cancel'], description: '默认 create' },
+        action: { type: 'string', enum: ['create', 'submit', 'list', 'get', 'update', 'attach', 'status', 'collect', 'cancel', 'retry', 'preflight', 'queue', 'history', 'lock', 'policy', 'kill-switch', 'risk', 'snapshot', 'snapshots', 'restore', 'workflow-save', 'workflow-list', 'workflow-get', 'workflow-restore', 'template'], description: '默认 create' },
         projectPath: { type: 'string', description: '可选：项目根目录；默认当前会话工作目录' },
         id: { type: 'string', description: 'get/update/attach/status/collect/cancel 的 run id' },
         engine: { type: 'string', description: 'comfyui / figma / browser / manual / other' },
@@ -2160,6 +2198,17 @@ function runDefinition(ctx) {
         error: { type: 'string' },
         outputs: { type: 'array', items: { type: 'string' }, description: 'artifact id 列表' },
         artifactIds: { type: 'array', items: { type: 'string' }, description: 'attach 的 artifact id 列表' },
+        snapshotId: { type: 'string', description: 'restore：快照 id' },
+        snapshotLabel: { type: 'string', description: 'snapshot：标签' },
+        killSwitch: { type: 'boolean', description: 'kill-switch：是否开启' },
+        reason: { type: 'string', description: 'kill-switch：原因' },
+        workflowId: { type: 'string', description: 'workflow-get/restore：命名 workflow id' },
+        revision: { type: 'number', description: 'workflow-get/restore：修订号' },
+        note: { type: 'string', description: 'workflow-save：修订备注' },
+        template: { type: 'object', additionalProperties: true, description: 'template：带 {{变量}} 的 workflow' },
+        objectInfo: { type: 'object', additionalProperties: true, description: 'preflight：离线 object_info（测试/缓存）' },
+        bindings: { type: 'object', additionalProperties: true, description: 'template：变量绑定' },
+        maxItems: { type: 'number', description: 'history：最多条数' },
         filter: {
           type: 'object',
           properties: {
@@ -2175,7 +2224,7 @@ function runDefinition(ctx) {
     output: {
       schema: { type: 'object', additionalProperties: true },
       render(_args, value) {
-        return [{ type: 'text', text: renderRun(value) }]
+        return [{ type: 'text', text: value !== null && typeof value === 'object' && value.run !== undefined ? renderRun(value) : JSON.stringify(value, null, 2) }]
       },
     },
     async execute(args) {
@@ -2184,6 +2233,46 @@ function runDefinition(ctx) {
       const projectDir = resolveProjectDir(ctx, options.projectPath)
       try {
         const read = readWorkbench(projectDir)
+        if (action === 'preflight') {
+          const workflow = loadWorkflow(projectDir, options)
+          const baseUrl = normalizeComfyBaseUrl(options.baseUrl, options.allowRemote === true)
+          const result = await preflightComfyWorkflow({ baseUrl, workflow, allowRemote: options.allowRemote === true, objectInfo: options.objectInfo })
+          return { ...result, next: result.ok ? { tool: 'design_run', args: { action: 'submit', baseUrl, workflow }, why: '预检通过，可以提交' } : undefined }
+        }
+        if (action === 'queue') {
+          const baseUrl = normalizeComfyBaseUrl(options.baseUrl, options.allowRemote === true)
+          const queue = await fetchComfyQueue(baseUrl, { allowRemote: options.allowRemote === true })
+          return { ok: true, baseUrl, ...queueSummary(queue) }
+        }
+        if (action === 'history') {
+          const localRuns = listRuns(read.manifest, { limit: options.maxItems || 20 })
+          if (typeof options.baseUrl !== 'string' || options.baseUrl === '') return { ok: true, runs: localRuns, remote: [], warning: '未提供 baseUrl，仅返回本地运行记录。' }
+          const baseUrl = normalizeComfyBaseUrl(options.baseUrl, options.allowRemote === true)
+          try {
+            const remote = await fetchComfyHistory(baseUrl, { allowRemote: options.allowRemote === true, limit: options.maxItems })
+            return { ok: true, baseUrl, runs: localRuns, remote: historyEntries(remote).map((entry) => ({ promptId: entry.promptId, status: summarizeComfyHistory(entry.entry).status, outputCount: Object.keys(entry.entry.outputs || {}).length })) }
+          } catch (error) {
+            return { ok: true, baseUrl, runs: localRuns, remote: [], warning: String(error.message || error) }
+          }
+        }
+        if (action === 'policy') return { ok: true, policy: readRunPolicy(projectDir) }
+        if (action === 'kill-switch') return setRunKillSwitch(projectDir, options.killSwitch === true, options.reason || '')
+        if (action === 'risk') {
+          const risk = classifyRunRisk({ engine: options.engine || 'comfyui', baseUrl: options.baseUrl, actions: options.input?.actions })
+          return { ok: true, risk, policy: readRunPolicy(projectDir), allowed: assertRunAllowed(projectDir, risk) }
+        }
+        if (action === 'snapshot') return createSnapshot(projectDir, { label: options.snapshotLabel || options.label })
+        if (action === 'snapshots') return listSnapshots(projectDir)
+        if (action === 'restore') return restoreSnapshot(projectDir, options.snapshotId || options.id)
+        if (action === 'workflow-save') return saveWorkflow(projectDir, { id: options.workflowId || options.id, title: options.title || options.label, workflow: options.workflow, note: options.note })
+        if (action === 'workflow-list') return listWorkflows(projectDir)
+        if (action === 'workflow-get') return getWorkflow(projectDir, options.workflowId || options.id, options.revision)
+        if (action === 'workflow-restore') return restoreWorkflow(projectDir, options.workflowId || options.id, options.revision)
+        if (action === 'template') return instantiateTemplate(options.template, options.bindings)
+        if (action === 'lock') {
+          if (typeof options.id !== 'string') return { ok: false, error: 'lock 需要 run id。' }
+          return readRunLock(projectDir, options.id)
+        }
         if (action === 'create') {
           const created = createRun(read.manifest, options)
           const written = writeWorkbench(projectDir, read.manifest)
@@ -2192,13 +2281,18 @@ function runDefinition(ctx) {
         if (action === 'submit') {
           const baseUrl = normalizeComfyBaseUrl(options.baseUrl, options.allowRemote === true)
           const workflow = loadWorkflow(projectDir, options)
+          const risk = classifyRunRisk({ engine: 'comfyui', baseUrl })
+          const allowed = assertRunAllowed(projectDir, risk)
+          if (allowed.ok !== true) return { ok: false, error: allowed.error, risk }
           const input = options.input !== null && typeof options.input === 'object' ? options.input : {}
+          const lock = buildRunLock({ workflow, environment: { comfyBaseUrl: baseUrl } })
           const created = createRun(read.manifest, {
             engine: 'comfyui',
             label: typeof options.label === 'string' ? options.label : 'ComfyUI run',
             status: 'queued',
-            input,
+            input: { ...input, workflow, lock, overrides: options.overrides, params: options.params },
           })
+          writeRunLock(projectDir, created.run.id, lock)
           const outputDir = outputDirFor(projectDir, created.run.id)
           try {
             const submitted = await submitComfyRun({
@@ -2245,7 +2339,8 @@ function runDefinition(ctx) {
           const run = getRun(read.manifest, options.id)
           if (run === undefined) return { ok: false, error: '未知 run：' + options.id }
           const artifacts = (run.outputs || []).map((artifactId) => getArtifact(read.manifest, artifactId)).filter(Boolean)
-          return { ok: true, run, artifacts, path: read.path }
+          const lock = readRunLock(projectDir, run.id)
+          return { ok: true, run, artifacts, lock: lock.ok === true ? lock.lock : undefined, path: read.path }
         }
         if (action === 'update') {
           if (typeof options.id !== 'string') return { ok: false, error: 'update 需要 id。' }
@@ -2352,6 +2447,30 @@ function runDefinition(ctx) {
           const output = { ok: result.cancelled, cancelled: result.cancelled, errors: result.errors, run: updated.run, path: written.path }
           if (result.mode !== undefined) output.mode = result.mode
           return output
+        }
+        if (action === 'retry') {
+          if (typeof options.id !== 'string') return { ok: false, error: 'retry 需要 id。' }
+          const source = getRun(read.manifest, options.id)
+          if (source === undefined) return { ok: false, error: '未知 run：' + options.id }
+          const input = source.input !== null && typeof source.input === 'object' ? source.input : {}
+          if (source.engine !== 'comfyui' || input.workflow === undefined) return { ok: false, error: '该 run 没有保存可重试的 ComfyUI workflow。' }
+          const baseUrl = normalizeComfyBaseUrl(input.baseUrl || options.baseUrl, input.allowRemote === true)
+          const risk = classifyRunRisk({ engine: 'comfyui', baseUrl })
+          const allowed = assertRunAllowed(projectDir, risk)
+          if (allowed.ok !== true) return { ok: false, error: allowed.error, risk }
+          const created = createRun(read.manifest, { engine: 'comfyui', label: (source.label || 'ComfyUI run') + ' · retry', status: 'queued', input: { ...input, baseUrl } })
+          writeRunLock(projectDir, created.run.id, buildRunLock({ workflow: input.workflow, environment: { comfyBaseUrl: baseUrl } }))
+          try {
+            const submitted = await submitComfyRun({ projectDir, baseUrl, workflow: input.workflow, overrides: input.overrides, params: input.params, allowRemote: input.allowRemote === true })
+            const updated = updateRun(read.manifest, created.run.id, { status: 'running', remoteId: submitted.promptId, input: { ...input, baseUrl, promptId: submitted.promptId, workflowHash: submitted.hash, outputDir: outputDirFor(projectDir, created.run.id), allowRemote: input.allowRemote === true } })
+            const written = writeWorkbench(projectDir, read.manifest)
+            return { ok: true, run: updated.run, promptId: submitted.promptId, path: written.path, next: { tool: 'design_run', args: { action: 'status', id: created.run.id }, why: '轮询重试运行' } }
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error)
+            const failed = updateRun(read.manifest, created.run.id, { status: 'failed', error: message })
+            writeWorkbench(projectDir, read.manifest)
+            return { ok: false, error: message, run: failed.run }
+          }
         }
         return { ok: false, error: '未知 action：' + action }
       } catch (error) {
@@ -2637,6 +2756,19 @@ function createRouteHandler(options = {}) {
         let payload
         try { payload = await readJsonBody(request) } catch (error) { sendJson(response, 400, { ok: false, error: String(error) }); return }
         sendJson(response, 200, cleanupOrphans({ dryRun: payload.dryRun !== false }))
+        return
+      }
+      if (pathname === ASSETS_GALLERY_PATH) {
+        if (method !== 'GET') { sendJson(response, 405, { ok: false, error: '画廊需要 GET。' }); return }
+        sendJson(response, 200, gallery({ runId: requestUrl === null ? '' : String(requestUrl.searchParams.get('runId') || '') }))
+        return
+      }
+      if (pathname === ASSETS_FAVORITE_PATH || pathname === ASSETS_COVER_PATH) {
+        if (method !== 'POST') { sendJson(response, 405, { ok: false, error: '需要 POST。' }); return }
+        let payload
+        try { payload = await readJsonBody(request) } catch (error) { sendJson(response, 400, { ok: false, error: String(error) }); return }
+        if (pathname === ASSETS_FAVORITE_PATH) sendJson(response, 200, setAssetFavorite({ id: payload.id, favorite: payload.favorite !== false }))
+        else sendJson(response, 200, setAssetCover({ id: payload.id }))
         return
       }
       if (pathname === ASSETS_STATS_PATH) {

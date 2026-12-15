@@ -4,10 +4,10 @@
 
 ## 1. 当前仓库与本地安装关系
 
-- 工作副本：`D:\C盘备份\_gitee_scan\gh_dsh-design-hub`（profile 通过 `link:` 直接引用这个目录）。
+- 工作副本：本机 clone 出来的 `dsh-design-hub` 仓库目录（profile 通过 `link:` 直接引用该目录；实际绝对路径用 `node scripts/release.mjs status` 查看，不在文档里写死）。
 - 主远端 `origin`：`https://github.com/coreyleung-art/dsh-design-hub`。
 - Gitee 镜像 `gitee`：`https://gitee.com/coreyleung/dsh-design-hub`（2026-12-15 经授权创建为私有镜像，`main` 随发布同步）。
-- 本机 profile：`C:\Users\Administrator\.dsh\profiles\desktop`；其 `node_modules\dsh-design-hub` 指向上述工作副本。因此版本文件更新后，**本地包文件立即是新版**，但 DSH 已加载的 Host 模块需要重载/重启后才能暴露新工具。
+- 本机 profile：`%USERPROFILE%\.dsh\profiles\desktop`（或当前 `DSH_PROFILE_DIR`）；其 `node_modules\dsh-design-hub` 指向上述工作副本。因此版本文件更新后，**本地包文件立即是新版**，但 DSH 已加载的 Host 模块需要重载/重启后才能暴露新工具。
 - 稳定 CLI：`~\.dsh\design-hub\design-hub.cmd`；Host 端点写入 `~\.dsh\design-hub\cli-endpoint.json`。
 
 未经维护者明确决定，不要改写 Git 历史、强制推送或删除历史版本；优先追加提交或回滚提交。

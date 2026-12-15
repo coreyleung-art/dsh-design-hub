@@ -518,7 +518,7 @@ JSON `integration.recommendedMappings` 给出同样映射；下表是整合摘�
 
 ## 10. 交付与验证记录
 
-- 写入文件：`D:\dsh-tools\research\ios.md`（本报告）与 `D:\dsh-tools\research\ios.json`（机器可读数据）。除此之外未主动写入其他工作区文件。
+- 写入文件：本次调研的 `ios.md`（本报告）与 `ios.json`（机器可读数据）。除此之外未主动写入其他工作区文件。
 - **语法验证**：`node` 读取 `research/ios.json` 并 `JSON.parse` 成功。
 - **结构校验**：`platform === "ios"`；52 个唯一 sources；4 个 engines；78 个唯一 token 对象（8 类、71 confirmed/confirmed-rule/role + 7 null unconfirmed）；132 条 Dynamic Type 行；34 条 interactions；10 个 templates（各 5 条 patterns、15–19 个 requiredTokens）；17 条 unconfirmed；每个 token 都具有 id、原始名、原始值、value、unit、platform、version、sourceIds/sourceUrls、evidence、evidenceType、redistributable、status、notes。所有模板 requiredTokens 均可解析且不引用 null unconfirmed 项；全部 sourceIds 均可解析；52 条来源均被引用。
 - **范围边界**：不含 Apple UI Kit/字体/图标/截图二进制；不含原创新增资产文件，仅报告与 JSON。若后续要落地模板，可据 `templates[].requiredTokens` 与 `integration.recommendedMappings` 生成 Design Hub 自有页面/令牌，但不得修改证据标签把开源参考写成官方。

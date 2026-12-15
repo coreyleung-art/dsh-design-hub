@@ -468,6 +468,6 @@ Design Hub 的 12 语义槽位可增加 `platform: harmonyos` profile；下表 `
 
 ## 11. 交付验证与许可声明
 
-- 交付文件仅写入 `D:\dsh-tools\research\harmony.md` 与 `D:\dsh-tools\research\harmony.json`，未修改其他文件。
+- 交付文件仅写入本次调研的 `harmony.md` 与 `harmony.json`，未修改其他文件。
 - 已用 Node：`JSON.parse` 通过；tokens 共 199 条（layout 19、spacing 29、radius 8、typography 17、color 25、motion 15、material 10、icon 8、components 40、accessibility 28）；sources 38；engines 7；interactions 34；templates 8；unconfirmed 14。校验了必需字段、sourceIds 引用、tokens 全局唯一 ID、evidenceType 取值、templates 的 requiredTokens 与映射引用，错误数 0。
 - 本报告是设计/工程调研，不构成法律意见。数值事实可引用但请保留来源；字体、图标、设计资源、SDK 及第三方框架代码的许可应以其原始许可文本和法务复核为准。

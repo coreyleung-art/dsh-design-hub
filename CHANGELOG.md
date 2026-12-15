@@ -18,6 +18,7 @@
 
 ### Changed
 
+- 合并 `origin/main` 的最新脱敏与运行治理改动（ComfyUI run preflight/queue/retry/lock/snapshot/risk gate、workflow 修订、provenance compare、model registry 等），保留其 `engines.dsh` 放宽后的兼容范围；发布说明、技能与文档不包含个人用户名或凭据。
 - 令牌/目录总数更新为 21 个设计系统 × 22 个设计引擎；技能 10 个、工具 20 个。
 - 文档与技能包同步移动规范入口、版本与维护说明；`package.json` 打包清单加入移动模块、CHANGELOG、docs 与维护脚本。
 - 视频帧测试在 ffmpeg 或视频夹具缺失时显式跳过；浏览器截图测试支持 `DSH_DESIGN_SKIP_BROWSER_TESTS=1`，发布校验默认跳过该环境依赖项并明确列出跳过原因。
