@@ -2,6 +2,28 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.32.0] - 2026-12-15
+
+### Added
+
+- `design_mobile` 新增 `scaffold` 动作：`sign-in` 与 `checkout` × iOS / Android / HarmonyOS 共 6 个自包含、可交互的 HTML 样板，直接由当前平台令牌包生成（支持 `brand` 覆盖）。返回完整 `html`、`filename`、交互 `features` 与下一步提示，可交给 `design_prototype` 保存预览。
+- 新增检入模板 `templates/mobile/*.html`（6 个，逐字节由生成器同步）与 `npm run build:templates`；npm 包包含生成器、脚本与模板。
+- 登录样板：密码/验证码切换（含键盘方向键）、邮箱/手机号与密码/验证码校验、密码显隐、发送验证码倒计时、加载与成功状态、焦点管理、深浅色与 reduced-motion。
+- 结算样板：配送/自提切换、地址切换、商品数量步进、时段与支付方式单选（含已约满禁用）、小计/配送费/满减/合计实时联动、加载、成功与离线错误重试。
+- 新增 `scripts/mobile-scaffold-acceptance.mjs`：通过 Chrome DevTools Protocol 驱动真实浏览器回归，当前 6 个样板共 93 项通过；覆盖触控目标尺寸、320px 无横向溢出、键盘 Tab 顺序、深浅色、reduced-motion、表单错误与成功状态、结算金额联动和离线重试。
+- 新增 `tests/mobile-scaffold.test.mjs`（148 项静态契约）与 `docs/mobile-scaffolds.md`（用法、交互、平台映射、验证结果与边界；附 8 张由真实浏览器生成的原型截图）。
+- 6 个 HTML 样板已保存为验收项目的 Prototype 修订并完成 gate QA：6/6 `design_validate` 零 error；Android 100 分，iOS 90 分，HarmonyOS 95 分；两类 warning 例外已登记 design context。
+
+### Fixed
+
+- `lib/evidence.js` 支持独立的 `chrome-headless-shell`：不传其不兼容的 `--headless=new`，补 `--no-sandbox`；临时页面与浏览器 profile 放进项目 `.design-hub/evidence/.capture-*`，避免 Windows 下 Chrome 网络沙箱对系统 Temp 的写入拒绝。`tests/evidence.test.mjs` 改用工作区内临时目录，在配置 headless shell 时 5 项检查全部通过。
+- `node scripts/verify.mjs --browser`（`DSH_DESIGN_BROWSER` 指向独立 headless shell）现为 30 通过、1 个视频帧环境跳过、0 失败；默认 `verify` 仍显式跳过浏览器证据测试。
+
+### Changed
+
+- 更新 README、移动调研报告、design-mobile 技能与维护手册，补充 scaffold 用法、截图环境配置与更新模板的再生成流程。
+- 明确边界：HTML 样板是本地演示起点，不是生产认证/支付或原生 App；未做真机/WebView 与读屏软件人工验收；iOS Swift 真实编译继续按决定跳过。
+
 ## [2.31.1] - 2026-12-15
 
 ### Fixed

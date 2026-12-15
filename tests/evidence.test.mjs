@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { browserCandidates, captureHtml, capturePrototype, constrainHtml, listEvidence } from '../lib/evidence.js'
 import { applyPrototype } from '../lib/prototype.js'
@@ -12,7 +11,7 @@ function check(name, value) {
   if (!value) throw new Error('failed: ' + name)
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'design-hub-evidence-'))
+const dir = mkdtempSync(join(process.cwd(), '.tmp-evidence-test-'))
 try {
   const constrained = constrainHtml('<html><head></head><body><img src="https://example.com/x.png"><a href="file:///C:/secret">x</a></body></html>')
   check('external urls stripped', constrained.includes('https://example.com') === false && constrained.includes('file:///C:/secret') === false)

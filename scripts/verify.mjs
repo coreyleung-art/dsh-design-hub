@@ -31,7 +31,7 @@ if (indexVersion !== pkg.version) fail('index.js CLI_VERSION=' + indexVersion + 
 if (registryBlock !== pkg.version) fail('plugin-registry design-hub version=' + registryBlock + ' != package.json ' + pkg.version)
 if (!registrySource.includes("'design_mobile'")) fail('plugin-registry tools missing design_mobile')
 if (!registrySource.includes("'design-mobile'")) fail('plugin-registry skills missing design-mobile')
-for (const file of ['lib/mobile.js', 'lib/mobile-data.js', 'lib/mobile-templates.js', 'skills/design-mobile.md', 'CHANGELOG.md', 'docs/mobile-design-research.md', 'docs/acceptance-2026-12-15.md', 'scripts/release.mjs', 'scripts/native-acceptance.mjs']) {
+for (const file of ['lib/mobile.js', 'lib/mobile-data.js', 'lib/mobile-templates.js', 'lib/mobile-scaffolds.js', 'skills/design-mobile.md', 'CHANGELOG.md', 'docs/mobile-design-research.md', 'docs/mobile-scaffolds.md', 'docs/acceptance-2026-12-15.md', 'scripts/release.mjs', 'scripts/native-acceptance.mjs', 'scripts/mobile-scaffold-acceptance.mjs', 'scripts/build-mobile-templates.mjs', 'templates/mobile/sign-in-ios.html', 'templates/mobile/checkout-harmonyos.html']) {
   if (!existsSync(join(ROOT, file))) fail('missing deliverable ' + file)
 }
 const requiredPackageFiles = ['index.js', 'client.js', 'lib/mobile.js', 'lib/mobile-data.js', 'lib/mobile-templates.js', 'skills/*.md', 'CHANGELOG.md', 'README.md']
