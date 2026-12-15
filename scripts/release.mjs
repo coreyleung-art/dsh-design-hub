@@ -17,6 +17,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { installRuntime, inspectRuntime } from './runtime-install.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
@@ -145,7 +146,9 @@ function status() {
   const dirty = output(run(['status', '--porcelain'])).trim() !== ''
   const remotes = output(run(['remote', '-v'])).split(/\r?\n/).filter(Boolean).map((line) => sanitizeOutput(line.replace(/\t/g, ' ')))
   const local = readLocalState()
-  process.stdout.write(JSON.stringify({ version: pkg.version, branch, dirty, remotes, ...local }, null, 2) + '\n')
+  let runtimeInstall = null
+  try { runtimeInstall = inspectRuntime() } catch (error) { runtimeInstall = { error: String(error && error.message ? error.message : error) } }
+  process.stdout.write(JSON.stringify({ version: pkg.version, branch, dirty, remotes, ...local, runtimeInstall }, null, 2) + '\n')
 }
 
 function publish() {
@@ -186,14 +189,29 @@ function publish() {
     remoteResults.push({ name: remote, ok: pushed.status === 0, detail: pushed.status === 0 ? 'pushed main' : sanitizeOutput(output(pushed)).trim().slice(0, 400) })
     if (pushed.status !== 0) process.stderr.write('push ' + remote + ' failed: ' + remoteResults[remoteResults.length - 1].detail + '\n')
   }
+  // Publish runtime: copy this release into the stable installed/releases/<version>
+  // directory, switch installed/current and point the DSH profile at current.
+  // Never overwrites a live release; `--no-runtime-install` skips this step.
+  const skipRuntimeInstall = argv.includes('--no-runtime-install') || process.env.DESIGN_HUB_NO_RUNTIME_INSTALL === '1'
+  let runtimeInstall = { ok: true, skipped: true }
+  let runtimeInstallError = null
+  if (!skipRuntimeInstall) {
+    try {
+      runtimeInstall = installRuntime({ root: ROOT })
+    } catch (error) {
+      runtimeInstallError = String(error && error.message ? error.message : error)
+      runtimeInstall = { ok: false, error: runtimeInstallError }
+    }
+  }
   const local = readLocalState()
   const entry = {
     timestamp: new Date().toISOString(),
-    event: remoteResults.every((remote) => remote.ok) ? 'publish' : 'publish-push-failed',
+    event: !remoteResults.every((remote) => remote.ok) ? 'publish-push-failed' : (runtimeInstallError !== null ? 'publish-runtime-install-failed' : 'publish'),
     version,
     branch,
     commit,
     remotes: remoteResults,
+    runtimeInstall,
     verify: { ok: verify.status === 0 },
     ...local,
   }
@@ -201,9 +219,12 @@ function publish() {
   const logPath = appendAudit(entry)
   process.stdout.write('version ' + version + ' · commit ' + commit.slice(0, 12) + '\n')
   for (const remote of remoteResults) process.stdout.write('  ' + remote.name + ': ' + (remote.ok ? 'pushed main' : 'FAILED — ' + remote.detail) + '\n')
+  if (runtimeInstallError !== null) process.stderr.write('runtime install failed: ' + runtimeInstallError + '\n')
+  else if (runtimeInstall.skipped === true) process.stdout.write('  runtime install: skipped\n')
+  else process.stdout.write('  runtime install: ' + runtimeInstall.version + ' → ' + runtimeInstall.releaseDir + (runtimeInstall.unchanged === true ? '（无变化）' : (runtimeInstall.profileChanged === true ? '（profile 已切到稳定 current）' : '')) + '\n')
   process.stdout.write('local package: ' + (local.localInstalledVersion || 'not detected') + ' · runtime: ' + (local.runtimeVersion || 'not detected') + (local.runtimeReloadRequired === true ? '（需重载/重启 DSH 生效；文件链接已更新）' : '') + '\n')
   if (logPath) process.stdout.write('audit log: ' + logPath + '\n')
-  if (!remoteResults.every((remote) => remote.ok)) process.exitCode = 1
+  if (!remoteResults.every((remote) => remote.ok) || runtimeInstallError !== null) process.exitCode = 1
 }
 
 if (command === 'prepare') prepare()
@@ -216,8 +237,9 @@ else {
     '  node scripts/release.mjs status',
     '  node scripts/release.mjs prepare <x.y.z> --notes-file <path>',
     '  node scripts/release.mjs publish',
+    '  node scripts/release.mjs publish --no-runtime-install',
     '',
     'prepare 更新 package.json / index.js CLI_VERSION / plugin-registry.js / CHANGELOG.md。',
-    'publish 要求位于 main：运行 verify，提交待发布改动，推送 origin 与 gitee（若存在），并写入本地升级日志。',
+    'publish 要求位于 main：运行 verify，提交待发布改动，推送 origin 与 gitee（若存在），把发布包安装到稳定运行目录 ~/.dsh/design-hub/installed/releases/<version> 并切换 current 与 DSH profile，随后写入本地升级日志。--no-runtime-install 可跳过稳定运行目录安装。',
   ].join('\n') + '\n')
 }

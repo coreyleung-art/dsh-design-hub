@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.37.0",
+  "version": "2.37.1",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
@@ -13,6 +13,9 @@
     "test:kit": "node scripts/mobile-kit-acceptance.mjs",
     "build:templates": "node scripts/build-mobile-templates.mjs",
     "verify": "node scripts/verify.mjs",
+    "runtime:install": "node scripts/install-runtime.mjs install",
+    "runtime:status": "node scripts/install-runtime.mjs status",
+    "runtime:rollback": "node scripts/install-runtime.mjs rollback",
     "release:prepare": "node scripts/release.mjs prepare",
     "release:publish": "node scripts/release.mjs publish"
   },

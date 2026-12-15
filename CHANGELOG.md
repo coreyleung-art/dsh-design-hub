@@ -2,6 +2,29 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.37.1] - 2026-12-15
+
+### Changed — 运行态与开发工作树分离（路径风险修复）
+
+- 新增**稳定运行态安装**：`scripts/runtime-install.mjs` 与 `scripts/install-runtime.mjs`，把 `npm pack` 文件清单中的发布文件复制到 `~/.dsh/design-hub/installed/releases/<version>/`，创建/切换 `installed/current` 目录联接（Windows 用 junction，非 Windows 用目录符号链接），并把 DSH profile 的 `dsh-design-hub` 依赖、`pnpm-lock.yaml` 与 `node_modules/dsh-design-hub` 链接迁移到 `link:<runtime>/current`。**开发仓库不再被 DSH 运行时直接加载**，保存中的半成品文件不会因重载被加载；旧问题（`D:/C盘备份/_gitee_scan/gh_dsh-design-hub` 下 `lib/mobile-data.js` 尚在写入时 import 失败）从运行方式上隔离。
+- **版本化发布目录、绝不原地覆盖**：`releases/<version>` 已存在时比对源文件清单哈希；内容相同则复用（幂等），内容不同则新建 `releases/<version>-<timestamp>-<pid>`，绝不覆盖正在运行或保留的旧版本。复制先写 `installed/.staging-*`，成功校验 staged `package.json`（name/version）后再 `rename` 到正式 release；`.git`、debug.log、未打包文件不会进入运行态。
+- **profile 安全迁移与回滚**：首次修改 profile 前把 `package.json`、`pnpm-lock.yaml`、旧依赖与链接目标备份到 `installed/backups/profile-<timestamp>-<pid>/`；只改 `dsh-design-hub` 的单条依赖（校验 JSON 其他字段不变）、pnpm-lock 唯一匹配条目与 profile 链接；任一步失败自动恢复备份/原链接/原 current。新增 `node scripts/install-runtime.mjs status|install|rollback`（`npm run runtime:status|runtime:install|runtime:rollback`）：`rollback` 恢复最近一次 profile 变更或回指上一 release；`install`/`publish` 幂等，不重复写历史。
+- **发布流程集成**：`node scripts/release.mjs publish` 在 verify → 提交 → 推送 origin/gitee 之后，自动执行 `installRuntime({ root: ROOT })`（打包清单 → 稳定 releases → 切换 current → 迁移 profile 链接），审计行新增 `runtimeInstall` 字段与 `publish-runtime-install-failed` 事件；可用 `--no-runtime-install` 或 `DESIGN_HUB_NO_RUNTIME_INSTALL=1` 跳过。`release.mjs status` 新增 `runtimeInstall`（当前 current 目标、profile 依赖/解析路径、是否已稳定化、历史条数）。**稳定运行态更新后需重载/重启 DSH**，再运行一次幂等 `publish` 记录 runtime == package 版本。
+- **外部 MCP 配置稳定路径**：`lib/mcp-server.js` 的 `mcpAdapterScriptPath()` 在从 `.../releases/<version>/bin/design-hub-mcp.mjs` 运行时返回 `.../current/bin/design-hub-mcp.mjs`（存在时），因此 `design-hub mcp --print-config` 在稳定运行态输出的是跨升级稳定的 `installed/current` 路径；开发仓库内仍输出仓库绝对路径。`docs/mcp.md` 更新说明与实测版本（2.37.1）。
+- **维护手册与包脚本**：`docs/MAINTENANCE.md` 更新为“工作副本（仅开发/发布） ↔ 稳定运行态 `installed/releases` + `current` ↔ profile link”的关系，补充发布自动安装、重载要求、失败处理、`install-runtime.mjs` 回滚、运行态备份/状态位置与 `tests/runtime-install.test.mjs` 说明；`package.json` 新增 `runtime:install` / `runtime:status` / `runtime:rollback` 脚本；`scripts/verify.mjs` 纳入新脚本与测试文件为必需项。
+
+### Verification
+
+- 新增 `tests/runtime-install.test.mjs`：**23 项检查**在临时 fixture（不触碰真实 profile）中通过：npm pack 清单复制、未打包文件排除、`current` 链接指向 release、profile `package.json`/lock/链接迁移且其他依赖不变、备份创建、幂等重复安装、不覆盖同版本 live release（新内容进入新 release 目录并保留旧版）、`status` 解析、两步回滚（先回上一 release，再恢复首次迁移前的 profile 原文与旧 dev 链接）、拒绝替换真实目录。
+- 全仓 `node scripts/verify.mjs`：**34 passed, 2 skipped（evidence 浏览器与 video 帧环境）, 0 failed**。
+- `release.mjs status` / `install-runtime.mjs status` 迁移前确认：profile → 开发仓库（`profileIsStable:false`），runtime/package 2.37.0、21 工具；迁移后确认见运行态报告（稳定 current、profile 解析到 release、版本一致）。
+
+### Migration / Rollback
+
+- 本次 `v2.37.0 → v2.37.1` 发布首先自动安装稳定运行态 `installed/releases/2.37.1`、切换 `installed/current`、把 profile 从 `link:D:/C盘备份/_gitee_scan/gh_dsh-design-hub` 迁移到 `link:<runtime>/current`；随后重载 DSH 并验证 Host 2.37.1 / 21 工具 / MCP `--print-config` 的 `current` 路径。
+- 回滚：`node scripts/install-runtime.mjs rollback` 恢复上一版本或首次迁移前 profile（依赖、锁文件、旧链接）；开发仓库与设计数据（各项目 `.design-hub/`、全局 `~/.dsh/design-hub/library`）不随迁移移动。
+- 注意：稳定运行态下开发仓库保存不再自动影响 DSH；每次发布必须走 `release:publish`（或 `runtime:install`）更新 stable release 并重载 Host，否则运行态停留在旧版本。
+
 ## [2.37.0] - 2026-12-15
 
 ### Added

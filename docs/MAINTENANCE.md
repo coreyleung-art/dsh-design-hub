@@ -4,10 +4,11 @@
 
 ## 1. 当前仓库与本地安装关系
 
-- 工作副本：本机 clone 出来的 `dsh-design-hub` 仓库目录（profile 通过 `link:` 直接引用该目录；实际绝对路径用 `node scripts/release.mjs status` 查看，不在文档里写死）。
+- 工作副本：本机 clone 出来的 `dsh-design-hub` 仓库目录（只用于开发与发布；实际绝对路径用 `node scripts/release.mjs status` 查看，不在文档里写死）。**DSH profile 不再链接开发工作树**，避免保存中的半成品文件被重载直接加载。
 - 主远端 `origin`：`https://github.com/coreyleung-art/dsh-design-hub`。
 - Gitee 镜像 `gitee`：`https://gitee.com/coreyleung/dsh-design-hub`（2026-12-15 经授权创建为私有镜像，`main` 随发布同步）。
-- 本机 profile：`%USERPROFILE%\.dsh\profiles\desktop`（或当前 `DSH_PROFILE_DIR`）；其 `node_modules\dsh-design-hub` 指向上述工作副本。因此版本文件更新后，**本地包文件立即是新版**，但 DSH 已加载的 Host 模块需要重载/重启后才能暴露新工具。
+- 本机 profile：`%USERPROFILE%\.dsh\profiles\desktop`（或当前 `DSH_PROFILE_DIR`）。其 `package.json` 中 `"dsh-design-hub": "link:<runtime>/current"`，`node_modules\dsh-design-hub` 也指向稳定运行入口 `~\.dsh\design-hub\installed\current`（目录联接/符号链接，实际由 `DESIGN_HUB_RUNTIME_ROOT` 覆盖）。
+- 稳定运行态：`~\.dsh\design-hub\installed\releases\<version>\` 是 `npm pack` 文件清单的只读副本（不含 `.git`/未跟踪文件，不原地覆盖）；`installed\current` 指向当前激活版本。开发仓库改动后**不会自动进入运行态**，必须走 `release:publish` 的“打包 → 安装到新版本目录 → 切换 current”步骤，再重载/重启 DSH。旧版本保留以便回滚。
 - 稳定 CLI：`~\.dsh\design-hub\design-hub.cmd`；Host 端点写入 `~\.dsh\design-hub\cli-endpoint.json`。
 
 未经维护者明确决定，不要改写 Git 历史、强制推送或删除历史版本；优先追加提交或回滚提交。
@@ -36,8 +37,8 @@
    node scripts/release.mjs publish
    ```
 
-   它会依次：运行 `verify` → 提交未提交的发布改动 → 推送 `origin main` → 若存在 `gitee` remote 则推送 `gitee main` → 检查本地 profile 安装版本与当前运行 Host → 写入本地升级日志。
-7. **让运行态生效**：如果日志显示 `runtimeReloadRequired: true` 或 Host 版本仍是旧版，请在 DSH 中重载插件/重启桌面应用（不要在工作进程中热改模块）。Host 已加载 design-hub 时可用 `plugin_manager` 的 `set_plugin(target: 'include:design-hub', enabled: true)` 触发重载；若重载后 Host 条目暂时缺失或 CLI 端点失联，请重启 DSH 再检查。重载后运行：
+   它会依次：运行 `verify` → 提交未提交的发布改动 → 推送 `origin main` → 若存在 `gitee` remote 则推送 `gitee main` → **把发布包安装到稳定目录 `installed/releases/<version>`、切换 `installed/current` 并把 profile 指向稳定 current**（`scripts/runtime-install.mjs`；幂等，不覆盖已有 live release，profile 首次切换前自动备份）→ 检查本地 profile 安装版本与当前运行 Host → 写入本地升级日志。需要只发布仓库、不更新本机运行态时可加 `--no-runtime-install`。
+7. **让运行态生效**：发布完成后必须重载插件/重启桌面应用，因为 Host 进程不会自动从旧 loaded 模块切到新 release 文件（且 `/design-hub/cli?render=1` 等 Host 侧改动需要新模块生效）。Host 已加载 design-hub 时可用 `plugin_manager` 的 `set_plugin(target: 'include:design-hub', enabled: true)` 触发重载；若重载后 Host 条目暂时缺失或 CLI 端点失联，请重启 DSH 再检查。重载后再次运行 `node scripts/release.mjs publish`（幂等）以记录 runtime 与本地包版本一致，再核对：
 
    ```powershell
    & "$env:USERPROFILE\.dsh\design-hub\design-hub.cmd" entry
@@ -46,7 +47,7 @@
    ```
 
    确认 Host 工具数含 `design_mobile`、CLI 显示新版本，再关闭本轮升级。
-8. **失败处理**：若 push 失败，提交仍留在本地；`publish` 返回非零并写 `publish-push-failed` 日志。恢复网络/凭据后重新运行 `publish`（幂等：无新改动时不会重复提交，会重试推送）。若 verify 失败，不会提交或推送。
+8. **失败处理**：若 push 失败，提交仍留在本地；`publish` 返回非零并写 `publish-push-failed` 日志。恢复网络/凭据后重新运行 `publish`（幂等：无新改动时不会重复提交，会重试推送）。若 verify 失败，不会提交或推送。若 runtime 安装失败，`publish` 返回非零并写 `publish-runtime-install-failed`；`scripts/runtime-install.mjs` 会尽量恢复 profile 备份与旧 current 链接，修复后重跑 `publish`。独立回滚运行态用 `node scripts/install-runtime.mjs rollback`（恢复上一版本；首次迁移的回滚会恢复原 profile 依赖/锁文件/旧开发链接），随后重载 Host。
 
 > 当前 `release:publish` 只在 `main` 分支运行。可用 `node scripts/release.mjs status` 随时查看版本、分支、远端是否脱敏、本地安装版本与运行 Host 状态。
 
@@ -58,7 +59,8 @@
 | 版本变更日志（仓库内） | `CHANGELOG.md` |
 | 本地升级审计（每次 publish 追加一行 JSON） | `~\.dsh\design-hub\upgrade-log.jsonl` |
 | 测试与结构核验 | `node scripts/verify.mjs`（可加 `--json`） |
-| 本地 profile 解析检查 | `node scripts/release.mjs status` |
+| 本地 profile 解析检查（含稳定运行态） | `node scripts/release.mjs status`、`node scripts/install-runtime.mjs status` |
+| 稳定运行态、备份与安装状态 | `~\.dsh\design-hub\installed\releases\<version>\`、`installed\current`、`installed\install-state.json`、`installed\backups\profile-*` |
 | 移动规范与来源 | `docs/mobile-design-research.md`、`docs/mobile-research/`、`lib/mobile-data.js` |
 
 `upgrade-log.jsonl` 记录时间、事件、版本、提交、各远端推送结果、测试结果、本地安装版本与运行 Host 版本；不记录任何访问令牌或带凭据的 URL。`CHANGELOG.md` 随发布提交进入两个远端。
@@ -73,6 +75,8 @@
 ## 5. 回滚与数据更新
 
 - **回滚发布**：`git revert <commit>` 后重新走 `verify → publish`，不要 `reset --hard` 强推。
+- **回滚运行态**：`node scripts/install-runtime.mjs rollback` 恢复最近一次 profile/current 变更（随后重载 Host）；首次迁移的回滚会恢复 profile `package.json`、`pnpm-lock.yaml` 与指向开发仓库的旧 `node_modules` 链接。`installed/releases` 的旧版本不会被自动删除，确认无需回滚后再人工清理。
+- **运行态安装测试**：`tests/runtime-install.test.mjs` 用临时 fixture 覆盖 npm pack 清单复制、`.git`/未打包文件不进入 release、同版本不同内容不覆盖 live release、幂等重复安装、profile package/lock/link 迁移、回滚恢复字节级原文与拒绝替换真实目录。改动 `scripts/runtime-install.mjs` 或 `scripts/install-runtime.mjs` 后运行 `node tests/runtime-install.test.mjs` 与 `node scripts/verify.mjs`。
 - **更新移动规范快照**：先在 `docs/mobile-research/` 更新对应报告/JSON 与访问日期，再更新整理脚本或 `lib/mobile-data.js`，运行 `node tests/mobile.test.mjs` 与 `node scripts/verify.mjs`。来源缺失、`sourceIds` 断链或模板令牌无法解析都会导致数据校验失败。
 - **零依赖原则**：当前移动模块不需要新增运行时 npm 依赖；Style Dictionary、Material Color Utilities 等只作为后续可选编译后端，不应为了“看起来齐全”把整套第三方源码拷进仓库。
 - **验收证据**：涉及界面改动的升级，除自动化测试外应在 DSH Web 面板的「移动规范」页做一次人工检查（三端切换、令牌状态标识、模板详情）。若浏览器证据测试因环境不可用而跳过，应在发布说明中如实写明，不把跳过当作通过。
