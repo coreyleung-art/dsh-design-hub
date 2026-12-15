@@ -2,6 +2,18 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.36.1] - 2026-12-15
+
+### Fixed
+
+- `design_entry` 返回的 `version` 改为每次调用时读取 `package.json`（`currentPackageVersion()`），不再在模块顶层缓存。修复 Host 热重载后 `index.js` 已是新版本、但被 Node 模块缓存复用的 `lib/entry.js` 仍把 `version` 报成旧版本（2.36.0 实测曾报 2.35.1）的问题；能力地图现在始终显示当前发布版本。
+
+### Verification
+
+- `tests/entry.test.mjs` 74 项、全仓 `node scripts/verify.mjs` 32 passed / 2 skipped / 0 failed。
+- 运行态验证：重载后 Host 与 `design_entry({})` 的 `version` 一致；随后 `prepare 2.36.1` 不重启 Host 时 `design_entry` 已即时返回 2.36.1，重载后 Host、CLI 与入口版本一致。
+- v2.36.0 的 AI-native 入口功能（`design_entry`、CLI `design-hub entry [目标] [--json]`、自描述 `design_mobile list`、全局提示/技能首步、runtime/portable 技能同步）与兼容性保持不变。
+
 ## [2.36.0] - 2026-12-15
 
 ### Added
