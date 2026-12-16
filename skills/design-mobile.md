@@ -56,7 +56,7 @@
 
 ## 授权登录标准部件与契约（P0 扩充）
 
-从整页原型进一步抽出 **16 个可组合标准部件**（单独 `auth-components` 货架，不改变既有 25 个通用部件计数）：**8 个 P0 授权基础件** + **8 个 P1 账号安全与恢复件**（7 类，支持 `phase: "P0" | "P1"` 过滤），并配套 **2 份逻辑契约**：
+从整页原型进一步抽出 **16 个可组合标准部件**（单独 `auth-components` 货架，不改变既有 25 个通用部件计数）：**8 个 P0 授权基础件** + **8 个 P1 账号安全与恢复件**（7 类，支持 `phase: "P0" | "P1"` 过滤），并配套 **2 份逻辑契约**；另含 **4 家 P2 扩展 Provider 标准件**（passkey / apple / google / enterprise-sso，8 个实现变体）：
 
 1. `design_mobile({ action: 'auth-components' })` 列出 16 个标准部件（P0 8 + P1 8；7 类：P0 `entry` / `authorize` / `binding` / `account`，P1 `recovery-security` / `sessions` / `privacy`；可按 `phase`、`category`、`query`、`providerId` 过滤）；`design_mobile({ action: 'auth-component', componentId })` 看完整契约（`props` / `events` / `stateModel` / `slots` / `composition` / `errorBindings` / `a11y` / `securityNotes` / 令牌）；带 `platformId: 'ios'|'android'|'harmonyos'` 时返回独立演示 `html`（`demo` 字段，文件 `auth-<name>-<platform>.html`），可直接 `design_prototype({ action: 'apply', title, html })`。`design_mobile({ action: 'auth-kit', platformId })` 生成全部 16 个标准部件的整合部件库（约 1.1MB，每个演示在独立 `srcdoc` 沙箱 iframe，文件 `auth-kit-<platform>.html`）。
    - `entry`：`auth-provider-list` 第三方登录入口矩阵（ready / loading / not-installed / disabled / fallback，事件 `select` / `consent-blocked` / `fallback-select`）
@@ -71,6 +71,16 @@
    - **AuthProviderAdapter v1.0.0**：必须属性 `provider / variant / contractVersion / capabilities / evidence`；方法 `buildAuthorizeRequest`、`exchangeCode`、`normalizeIdentity`、`mapError`（必须），可选 `fetchProfile`、`refreshToken`、`revokeToken`；能力字段 `entryType / scopes / codeTTL / supportsState / supportsRefresh / supportsRevoke / requiresInstalledApp / subjectTypes / unknowns`；16 条不变量沿用安全规则。4 家 Provider 能力声明覆盖 10 个实现变体（另有 identity-chain 的 `authorization-code` 编排变体，逻辑模板变体合计 11 个）：**明确写出 unknowns / to_verify**（例如微信 `app-scan-qr` 的 authCode TTL、抖音 WebBridge 参数/TTL、企业微信不同应用形态 token、支付宝 refresh/revoke 与 user_id→open_id 过渡），未在引用文档明确的 refresh/revoke 不假设为 true。另有 17 个一致性场景（allow-new、allow-existing、deny/cancel/expired、state-mismatch、transaction-consumed、provider-unavailable、network-retryable、rate-limited、identity-conflict、account-disabled、risk-challenge、session-issue-failed 等）。工具侧可用 `validateAuthProviderAdapter(adapter)`、`mapProviderSignal(provider, channel, rawSignal)` 辅助校验。
 3. 实现提示：标准件只组合语义令牌与通用部件（`otp-input`、`alert-dialog`、`toast`、`progress` 等），不把 16 个标准件塞进通用部件库；事件通过 `events` 契约上抛，错误统一由 `auth-result-recovery` 消费 `AUTH_*` 呈现；不要在页面里复制 provider 原始错误码/文案。完整契约、错误码表与测试场景见 `design_mobile({ action: 'auth-contracts' })` 与 `docs/mobile-auth-components.md`。
 
+## P2 扩展 Provider 标准件（auth-providers / auth-provider）
+
+在核心 4 家 OAuth Provider 与 16 个标准部件之上，`design_mobile` 新增 **4 家 P2 扩展 Provider 标准件**（8 个实现变体），以官方公开标准/文档 + Design Hub adapter 定义，**复用既有 AuthProviderAdapter v1.0.0 契约、AuthErrorTaxonomy（17 错误码）与 16 个标准部件，不需要重写页面或状态机**：
+
+- `design_mobile({ action: 'auth-providers' })` 列出 4 家 / 8 变体 / 22 官方来源 / 21 专项一致性场景；可加 `category: 'passwordless' | 'consumer-idp' | 'enterprise-sso'` 或 `query`。
+- `design_mobile({ action: 'auth-provider', providerId, variantId? })` 获取单个 Provider/变体详情（`passkey` 的 platform-authenticator / cross-device-hybrid；`apple` 的 native-app-sdk / web-redirect；`google` 的 web-oidc / native-app-sdk；`enterprise-sso` 的 oidc-pkce / saml2-websso；支持别名 webauthn / 通行密钥 / siwa / 苹果登录 / google-oidc / 谷歌登录 / sso / saml / oidc 等）。
+- 每个 Provider 详情含：身份链与作用域、官方入口/请求参数、服务端验证与存储、未知/待核对（unknown/to_verify）、授权步骤、安全护栏、Adapter 方法映射（buildAuthorizeRequest / exchangeCode / normalizeIdentity / mapError 的非 OAuth 语义）、能力声明、Adapter 归一化信号→AUTH_* 映射、专项一致性场景、官方来源（标题/URL/日期/机构）与 UI 复用建议（auth-provider-list.providers 传入即可）。
+- 关键事实（截至 2026-12-16 取证）：**Passkey/WebAuthn**（W3C WebAuthn L3 为 2026-08-25 Recommendation）：服务端一次性随机 challenge、严格验证 clientDataJSON.type/challenge/origin、RP ID hash、UP/UV 策略与保存公钥签名；保存公钥/计数器/BE/BS；signCount 仅风险信号，同步 Passkey 可能为 0；绝不保存生物特征/私钥。**Apple**：authorization code 官方 REST 文档为单次使用、5 分钟有效；sub 在同一开发团队关联 App 间稳定；id_token 用 Apple 公钥验证签名/iss/aud/exp/nonce；client_secret 为 ES256 JWT（Team ID/Key ID/.p8，私钥仅服务端）；姓名/邮箱可能仅首次提供且邮箱可能为私密中继，不作主键；支持 POST /auth/revoke。**Google**：OIDC 授权码流程 + state/nonce（公共客户端 PKCE）；服务端用 Google 公钥/官方验证库校验 ID token 的签名、iss、aud、exp、nonce；以 sub 为主键、email 需 email_verified 且不自动合并；原生 Android 推荐 Credential Manager、iOS 用官方 SDK，后台用 ID token/serverAuthCode 验证/兑换；client_secret 仅服务端。**企业 SSO**：OIDC Authorization Code + PKCE + Discovery（state/nonce、按租户 issuer JWKS 验证 ID token）；SAML 2.0 SP-initiated Web Browser SSO（校验签名/证书/算法、Issuer/Audience/Destination/Recipient/InResponseTo/时间条件、防签名包装与断言重放）；身份键 OIDC=(iss,sub)、SAML=(IdP entityID, NameIDFormat, NameID)；邮箱/UPN 只是发现提示或已验证线索，禁止自动邮箱合并。
+- **边界**：不是平台官方 SDK、RP/SP/IdP 或后端实现；所有 unknown/to_verify（WebAuthn/平台 API 版本、Passkey 同步与 hybrid 支持、Apple 原生 nonce/token 生命周期与 client_secret 轮换、Google SDK 类名/版本/aud 配置、企业 IdP 元数据/证书/NameID/属性/SLO 等）必须接入前按官方最新文档与真实环境复核；不构成认证/合规结论。
+
 ## 证据与边界
 
 - 令牌的 `status` 区分 `official` / `official-source`（可追溯到官方来源）与 `adapter`（官方没有单一固定令牌时，Design Hub 为 12 语义槽互通提供的可替换基线）。**不要把 adapter 值称为平台强制规定。**
@@ -80,7 +90,7 @@
 - `scaffold` 是可交互 HTML 演示起点，不是生产认证、支付、通知或网络 SDK：账号、验证码、通知开关、订单号、金额与库存都是本地演示数据，引导不会请求真实系统权限；正式接入时必须替换为真实认证、幂等提交、支付与风控逻辑。24 个样板交互由真实浏览器脚本 `scripts/mobile-scaffold-acceptance.mjs` 回归（366 项），但仍需在目标平台 WebView/原生容器与读屏软件下复检。
 - 组件与交互模块（`components` / `component` / `kit`）是可复用的语义 HTML/CSS/JS 模式演示，不是 npm 组件包或 React/Vue/ArkUI/Compose/SwiftUI 绑定；原生 `<dialog>` 的顶层模态依赖现代 WebView；指针拖动已在 headless Chromium 验证，但真机触屏、旧 WebView 与读屏软件仍需复检。详见 `docs/mobile-kit.md`。
 - **登录/授权扩充边界**：7 个登录交互原型是本地自包含 HTML 交互模板（演示码 123456、示意二维码不可扫描、不发送真实短信、不连接真实第三方 SDK/网络），不保存真实账号或凭据；它们不是生产认证实现。5 个跨 App 授权逻辑模板（`identity-chain` + 四家 provider）基于 2026-12-16 检索的官方公开文档与 Design Hub adapter 编排（29 个官方来源、19 个状态、16 条安全规则），**不是可直接上线的 SDK 或后端**；API 版本、SDK 方法、scope、返回字段、资格条件（如 unionid 出现条件）、风控与合规要求以对应官方最新文档和实际沙箱为准。不得把模板中的端点/参数示例当作免验证的生产契约，也不得在模板基础上伪造官方授权页面。
-- **标准件与契约边界**：16 个授权标准部件（P0 8 + P1 8）是本地 HTML/CSS/JS 演示 + props/events/stateModel 契约（事件日志、演示码 123456、状态切换均为本地演示；P1 的设备、会话、账号、风控、SDK 清单均为合成演示数据，不连接真实身份/风控/会话/消息系统），不是生产组件包/SDK；`AuthErrorTaxonomy`、`AuthProviderAdapter` 与能力声明是 Design Hub 实现/验收契约，不是可直接运行的 SDK 或后端；能力声明中的 `unknown/to_verify`（以及 provider 的 refresh/revoke、SDK 版本/字段、资格条件）接入前必须按官方最新文档与真实沙箱核对；未在已核实信号映射表中的 Provider 原始错误由 adapter.mapError 映射，不得直接将原始错误/密钥/令牌展示给用户。
+- **标准件与契约边界**：16 个授权标准部件（P0 8 + P1 8）是本地 HTML/CSS/JS 演示 + props/events/stateModel 契约；P2 扩展 Provider 为官方公开标准/文档摘录 + Design Hub adapter 契约与能力声明（事件日志、演示码 123456、状态切换均为本地演示；P1 的设备、会话、账号、风控、SDK 清单均为合成演示数据，不连接真实身份/风控/会话/消息系统），不是生产组件包/SDK；`AuthErrorTaxonomy`、`AuthProviderAdapter` 与能力声明是 Design Hub 实现/验收契约，不是可直接运行的 SDK 或后端；能力声明中的 `unknown/to_verify`（以及 provider 的 refresh/revoke、SDK 版本/字段、资格条件）接入前必须按官方最新文档与真实沙箱核对；未在已核实信号映射表中的 Provider 原始错误由 adapter.mapError 映射，不得直接将原始错误/密钥/令牌展示给用户。
 
 ## 工具
 

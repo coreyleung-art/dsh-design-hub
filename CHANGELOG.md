@@ -2,6 +2,79 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.42.0] - 2026-12-16
+
+# v2.42.0 — P2 扩展 Provider 标准件（passkey / apple / google / enterprise-sso）
+
+在 v2.41 的 16 个授权标准部件与核心 5 个逻辑模板（identity-chain + 企业微信/微信/抖音/支付宝）之上，新增 **4 家 P2 扩展 Provider 标准件 / 8 个实现变体**：Passkey（WebAuthn）、Sign in with Apple、Google OpenID Connect、企业 SSO（OIDC + SAML 2.0）。复用既有 **AuthProviderAdapter v1.0.0**、**AuthErrorTaxonomy（17 个 `AUTH_*` 错误码）** 与 16 个标准部件，**不新增页面模板、不重写状态机**。
+
+## 新增动作与计数
+
+- `design_mobile` 动作 20 → 22：新增 `auth-providers`（列表/分类/关键词过滤）、`auth-provider`（详情，支持 `variantId` 与别名）。
+- 新计数：`authExtensionProviders:4`、`authExtensionVariants:8`、`authExtensionSources:22`、`authExtensionConformanceCases:21`；原有计数保持兼容：`templates:8`、`kitModules:25`、`loginTemplates:7`、`authFlows:5`、`authProviders:4`、`authVariants:11`、`authComponents:16`、`authErrorCodes:17`、`authConformanceCases:17`。
+- 新包 `2026.12.3`、证据捕获 `2026-12-16`；`MOBILE_ACTIONS` 22；`design_mobile` 描述/schema 增加 `auth-providers`/`auth-provider`、`providerId`/`variantId`/`category` 扩展说明（分类 `passwordless` / `consumer-idp` / `enterprise-sso`）。
+- `auth-contracts` 仍返回核心 4 家能力声明，新增 `extensionProviders` 摘要（4 家 / 8 变体）；`validateAuthProviderAdapter(adapter)` 扩展支持核心 4 家 + P2 4 家共 8 家 Provider 变体校验，并在声明 `supportsRefresh=true` 时继续要求 `refreshToken()`。
+
+## 4 家扩展 Provider / 8 个实现变体
+
+### `passkey` 通行密钥（Passkey / WebAuthn）— `passwordless`
+
+- 变体：`platform-authenticator`（平台认证器/同步 Passkey；浏览器 WebAuthn `navigator.credentials.create/get` 或平台原生 API）、`cross-device-hybrid`（另一设备 hybrid；二维码/近距离校验由浏览器/OS 完成，RP 不将其当独立令牌）。
+- 身份：`(provider=passkey, env, rpId, credentialId)`；`userHandle` 为 RP 作用域可选不透明值；保存公钥/算法、计数器、BE/BS；不跨 RP 匹配。
+- 官方事实：W3C WebAuthn L3（官方页面标注 W3C Recommendation, 2026-08-25）与 L2、FIDO Alliance、Apple Passkeys、Google Passkey 支持环境。服务端一次性随机 challenge；验证 `clientDataJSON.type`（webauthn.create/get）、challenge、origin、RP ID hash、UP/UV 策略、签名与策略；注册保存 credentialId/公钥/签名计数/BE/BS；私钥/生物特征永不离开认证器；`signCount` 仅是风险信号，同步 Passkey 可始终为 0/不递增，需结合 BE/BS，不得仅凭计数异常判定克隆。
+- 能力声明：entryType `web-authn-api`；scopes `publicKey`（非 OAuth scope）；`codeTTL` 说明为 N/A — challenge TTL 由服务端策略；`supportsRefresh/Revoke=false / N/A`；subjectTypes credentialId/userHandle。
+- 信号映射（adapter 归一化）：`challenge_expired`→AUTH_EXPIRED；challenge/origin/rpId 不匹配或签名无效→AUTH_STATE_MISMATCH；重放→AUTH_TRANSACTION_CONSUMED；取消/超时→AUTH_CANCELLED；无凭证/认证器不可用→AUTH_PROVIDER_UNAVAILABLE；UV 失败或 signCount 异常→AUTH_RISK_CHALLENGE_REQUIRED。
+- 专项场景 6 项（challenge replay、wrong origin/rpId、UV failed、no credential、signCount 0/anomaly、user cancelled）；并显式列出 unknown/to_verify（浏览器/OS 版本与条件 UI、相关 origin、hybrid 支持、原生平台 API 版本、企业 attestation 策略等）。
+
+### `apple` Sign in with Apple — `consumer-idp`
+
+- 变体：`native-app-sdk`（ASAuthorizationAppleIDProvider / ASAuthorizationAppleIDCredential）、`web-redirect`（Sign in with Apple JS / REST）。
+- 身份：`(provider=apple, env, teamId, sub)`；官方 `id_token` 文档说明 `sub` 为唯一稳定标识且在同一 Apple 开发团队关联的 App 间相同；保留 teamId 作用域；邮箱可能为 `@privaterelay.appleid.com` 私密中继、姓名/邮箱可能仅首次提供，不作主键/自动合并依据。
+- 官方事实：授权码为单次使用、5 分钟有效（Apple REST 文档）；授权端点 `https://appleid.apple.com/auth/authorize`；服务端 token 验证/兑换与 `client_secret` ES256 JWT（Team ID、Key ID、`.p8` 私钥，仅服务端，需轮换）；Apple 公钥验签并校验 iss/aud/exp/nonce；`id_token` 的 nonce 仅在请求传入时存在；撤销端点 `POST https://appleid.apple.com/auth/revoke`。原生使用 ASAuthorizationAppleIDProvider/Request 及 nonce；Web 使用 state/nonce/redirect_uri/response_mode。
+- 能力声明：codeTTL 5 分钟单次；supportsRefresh/Revoke true（按 Apple 文档/响应）；subjectTypes sub/email；`to_verify` 标注原生 nonce 精确哈希/比对流程、client_secret 与 refresh_token 生命周期、各平台 SDK 字段差异、非 Apple 平台支持路径。
+- 信号映射：取消→AUTH_CANCELLED；nonce/aud/iss 不匹配→AUTH_STATE_MISMATCH；code 过期/重放→AUTH_CODE_EXCHANGE_FAILED；无效 client_secret→AUTH_CONFIG_INVALID；invalid_grant/token 过期→AUTH_EXPIRED；上游不可用→AUTH_PROVIDER_UNAVAILABLE。
+- 专项场景 5 项（含 `apple-email-relay-first-auth` 期望无错误且必须用 sub、不得用邮箱/姓名做主键，及 code reuse、invalid client secret、nonce/aud mismatch、取消）。
+
+### `google` Google 登录（OpenID Connect）— `consumer-idp`
+
+- 变体：`web-oidc`（服务端 OIDC 授权码流程）、`native-app-sdk`（Android Credential Manager Sign in with Google / iOS Google Sign-In SDK，具体 API/版本按官方文档）。
+- 身份：`(provider=google, env, sub)`；`sub` 来自服务端验证后的 ID token；`email` 需 `email_verified`，只是可选联系线索，不作唯一主键或自动合并依据。
+- 官方事实：OIDC 授权码流程；authorization endpoint/token endpoint/公钥/JWKS/Discovery 以 Google 官方文档与配置为准（当前文档为 `https://accounts.google.com/o/oauth2/v2/auth`、`https://oauth2.googleapis.com/token`）；`scope` 包含 `openid`（必需）及按最小化的 `profile`/`email`；`state`、`nonce`（仅提供一次、防重放）、`redirect_uri` 精确匹配；公共客户端按 RFC 9700 使用 PKCE；服务端用 Google 公钥/官方验证库校验 ID token 签名、`iss`、`aud`、`exp/iat`、`nonce`；原生客户端只取 ID token/一次性 `serverAuthCode`，由服务端验证/兑换，`client_secret` 与 refresh token 仅在服务端。
+- 能力声明：scopes openid/profile/email；codeTTL 与 refresh/原生部分标 `to_verify`（核心文档未固定授权码秒数，按一次性短时效并测试 invalid_grant）；web supportsState yes；native entryType Credential Manager/SDK；subjectTypes sub/email。
+- 信号映射：取消/拒绝→AUTH_CANCELLED；ID token iss/aud/nonce 不匹配或过期→AUTH_STATE_MISMATCH；invalid_grant/code 重放→AUTH_CODE_EXCHANGE_FAILED；invalid_client/SDK 配置→AUTH_CONFIG_INVALID；email 未验证/必要 claim 缺失→AUTH_IDENTITY_INCOMPLETE；上游不可用→AUTH_PROVIDER_UNAVAILABLE。
+- 专项场景 4 项（ID token claim mismatch、email unverified、server auth code reuse、SDK misconfigured）。
+
+### `enterprise-sso` 企业单点登录（OIDC / SAML 2.0）— `enterprise-sso`
+
+- 变体：`oidc-pkce`（OIDC Authorization Code + PKCE + Discovery）、`saml2-websso`（SAML 2.0 SP-initiated Web Browser SSO）。
+- 身份：OIDC `(provider=enterprise-sso, env, tenantId, issuer, "sub", sub)`；SAML `(provider=enterprise-sso, env, tenantId, idpEntityId, "NameID", nameIdFormat, nameIdValue)`；`NameID transient` 不适合长期主键；邮箱/UPN 仅作线索，禁止仅凭邮箱自动合并。
+- 官方事实：OpenID Connect Core 1.0（errata 2）/ Discovery 1.0、RFC 7636 PKCE、RFC 9700；OASIS SAML 2.0 Core/Profiles/Bindings。OIDC：管理员登记或受控 Discovery（`/.well-known/openid-configuration`，防 SSRF/开放重定向）；授权码 + state/nonce/PKCE；租户 issuer JWKS 验签并校验 iss/aud/exp/iat/nonce、azp（多 aud 时）。SAML：AuthnRequest 唯一 ID/Issuer/ACS URL、RelayState 绑定 transaction；HTTP-POST 返回 Response 到 ACS；验证签名（预配置 IdP 证书、算法白名单、防 XML 签名包装/重复 ID）、Issuer/Audience/Destination/Recipient/InResponseTo、SubjectConfirmationData/Conditions 时间条件、Assertion ID 重放缓存；SP EntityID、时钟偏差、证书轮换。
+- 能力声明：oidc scopes openid + 可选 profile/email、supportsState yes、refresh/revoke 标 to_verify；SAML supportsRefresh false（无 OAuth refresh）、supportsRevoke to_verify（SLO 依 IdP）、RelayState/InResponseTo 绑定；subjectTypes 区分 (iss,sub) 与 (IdP entityID, NameIDFormat, NameID)。
+- 信号映射：未知租户/IdP 不可用→AUTH_PROVIDER_UNAVAILABLE；OIDC/SAML 签名/受众/InResponseTo 等→AUTH_STATE_MISMATCH；过期→AUTH_EXPIRED；断言/码重放→AUTH_TRANSACTION_CONSUMED；租户配置/证书错误→AUTH_CONFIG_INVALID；未验证邮箱不可自动关联→AUTH_IDENTITY_CONFLICT；无本地绑定/JIT 关闭→AUTH_BINDING_REQUIRED。
+- 专项场景 6 项（unknown domain、OIDC claim mismatch、SAML invalid signature/wrapping、SAML expired/replay、email auto-link、tenant JIT policy）；大量未知项按租户 IdP metadata/官方文档标注为 to_verify。
+
+## 结构化交付与复用
+
+- `auth-provider` 详情返回：身份模型、官方入口/请求、服务端验证、未知/待核对、授权步骤、安全护栏、Adapter 方法映射（`buildAuthorizeRequest / exchangeCode / normalizeIdentity / mapError` 在这四类非传统 OAuth/联邦协议下的语义）、能力声明、归一化信号→`AUTH_*` 映射、专项一致性场景、官方来源（标题/URL/机构/更新时间）、`uiReuse`（`auth-provider-list.providers` 的入口元数据与可复用既有组件列表）。
+- 全部官方来源 22 个、HTTPS 唯一 URL；`unknown/to_verify` 显式标注；不声称厂商审核/合规/认证结论。
+
+## 接入入口/技能/MCP/文档
+
+- `design_entry`：`TOOL_GUIDE`、manifest（新计数/扩展 Provider 列表/扩展目录）、`auth-login` 关键词（passkey/通行密钥/webauthn/fido2/apple/苹果登录/siwa/google/谷歌登录/gmail/企业sso/单点登录/sso/oidc/saml/身份提供方等）、路线/工作流步骤、CLI 命令、护栏与渲染（overview/modules/compact/list）全部同步。
+- 技能：`design-mobile`（内嵌/便携，新增 P2 章节）、`design-master`、`design-hub-cli` 更新；`lib/mcp-server.js` instructions 新增 P2；`lib/plugin-registry.js` 新增能力 `mobile-auth-extension-providers` 及关联。
+- MCP manifest 重新生成（22 工具，紧凑 schema 约 45.7KB）；`package.json` files 与 `scripts/verify.mjs` 必需文件加入 `lib/mobile-auth-p2-data.js`、`lib/mobile-auth-p2.js`、`docs/mobile-auth-providers.md`、`tests/mobile-auth-p2.test.mjs`。
+- 新文档 `docs/mobile-auth-providers.md`；更新 README、ENTRY、docs/mcp.md、docs/mobile-auth.md、docs/mobile-auth-components.md、docs/MAINTENANCE.md、docs/dsh-plugin-design.md、skills/*。
+
+## 测试与验收
+
+- 新增 `tests/mobile-auth-p2.test.mjs`：**70 项检查通过**（目录/来源/能力声明校验、4 家×变体详情、别名、信号映射、21 专项场景、Passkey/Apple/Google/SSO 官方事实与边界断言、Adapter 校验器扩展支持、render、`design_mobile` 动作/错误/schema/工具执行、核心契约回归）。
+- 回归：`mobile-auth-components` 319、`mobile-auth` 170、`entry` 86、`mcp` 96、`skills` 74、`dsh-design` 82；全仓 `node scripts/verify.mjs`：**38 passed, 2 skipped, 0 failed**。
+- 发布后重载并实测原生 `design_mobile` `auth-providers`/`auth-provider`（含别名、variantId）、`design_entry` 路由、CLI、MCP（serverInfo 2.42.0 / listTools 22 / 新动作调用）与最终 publish 审计。
+
+## 边界
+
+P2 扩展 Provider 是官方公开标准/厂商文档摘录 + Design Hub adapter 契约与能力声明，不是平台官方 SDK、RP/SP/IdP 或后端实现；各项 `unknown/to_verify`（WebAuthn/平台 API 版本、Passkey 同步与 hybrid、Apple 原生 nonce/token/密钥生命周期与 client_secret 轮换、Google SDK 类名/版本/aud 配置与授权码 TTL、企业 IdP 元数据/证书/NameID/属性与 SLO 等）必须接入前按官方最新文档与真实环境复核；不构成认证/审核/合规结论。
+
 ## [2.41.0] - 2026-12-16
 
 # v2.41.0 — 账号安全与恢复标准部件（P1 扩充）

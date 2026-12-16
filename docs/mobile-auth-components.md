@@ -123,6 +123,6 @@ P1 演示为 8 个部件 × 3 端 = 24 个独立自包含 HTML（约 58–64KB/�
 ## 5. 验收与边界
 
 - `tests/mobile-auth-components.test.mjs`：**319 项检查通过**，覆盖 17 错误码与 6 类/重试策略/恢复动作/信号映射、Adapter 契约/校验器/能力声明（含 unknown 断言）、17 一致性场景、16 部件契约（P0 8 + P1 8）与 phase/category 分类过滤、16×3=48 个独立演示（生成、自包含、无网络、脚本语法、标记、provider 渲染）、3 个 auth-kit 整合库（16 iframe / sandbox / srcdoc 转义 / 脚本语法）、P1 渲染与工具执行、schema/phase 参数与 validateMobileCatalog。
-- 回归：`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 94 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs` 应为 **37 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
+- 回归：`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 86 项、`tests/mcp.test.mjs` 96 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs` 应为 **38 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
 - **边界**：16 个标准部件（P0 8 + P1 8）是本地 HTML/CSS/JS 演示与契约，不是 npm 组件包/React/Vue/ArkUI/Compose 绑定，也不是生产认证/风控/会话实现；iframe 演示为 `srcdoc` 本地沙箱，不发网络请求。P1 的设备、会话、账号、风控挑战、通知与第三方 SDK 清单均为合成演示数据（SDK 清单明确标注示例，不构成真实合规清单或法律证明）；真实接入需服务端校验验证码/re-auth grant、撤销范围、保存审计，第三方 SDK 披露需按实际上线 SDK/运营方/隐私政策核对。`AuthErrorTaxonomy`、`AuthProviderAdapter`、能力声明是 Design Hub 的设计/实现契约；Provider 的 `unknown` / `to_verify`、能力字段与官方返回字段需在真实接入前按官方最新文档/应用沙箱复核。`providerId` 过滤对 16 个标准件仅做合法值校验（当前所有标准件均适用于四家 Provider 的通用编排，不按 provider 缩减部件列表）。
-- 配套文档：[登录交互原型与跨 App 授权逻辑](mobile-auth.md)、[移动组件与交互模块库](mobile-kit.md)、[Skills](../skills/design-mobile.md)。
+- 配套文档：[登录交互原型与跨 App 授权逻辑](mobile-auth.md)、[P2 扩展 Provider 标准件](mobile-auth-providers.md)、[移动组件与交互模块库](mobile-kit.md)、[Skills](../skills/design-mobile.md)。

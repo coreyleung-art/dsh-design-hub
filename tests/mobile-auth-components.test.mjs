@@ -146,7 +146,7 @@ check('P1 component render', (() => { const text = renderMobileAuthComponent(run
 check('renderers graceful', renderMobileAuthComponents({ ok: false, error: 'x' }).includes('x') && renderMobileAuthComponent({ ok: false, error: 'x' }).includes('x') && renderMobileAuthComponentDemo({ ok: false, error: 'x' }).includes('x') && renderMobileAuthKit({ ok: false, error: 'x' }).includes('x'))
 
 // design_mobile wiring
-check('mobile actions 20', MOBILE_ACTIONS.length === 20 && ['auth-components', 'auth-component', 'auth-kit', 'auth-contracts'].every((action) => MOBILE_ACTIONS.includes(action)))
+check('mobile actions 22', MOBILE_ACTIONS.length === 22 && ['auth-components', 'auth-component', 'auth-kit', 'auth-contracts', 'auth-providers', 'auth-provider'].every((action) => MOBILE_ACTIONS.includes(action)))
 const list = runMobile({})
 check('list counts include auth standards', list.counts.templates === 8 && list.counts.kitModules === 25 && list.counts.authComponents === 16 && list.counts.authComponentCategories === 7 && list.counts.authP0Components === 8 && list.counts.authP1Components === 8 && list.counts.authErrorCodes === 17 && list.counts.authConformanceCases === 17 && list.authComponents.length === 16 && list.authContracts.version === '1.0.0')
 const aComponents = runMobile({ action: 'auth-components', category: 'authorize' })

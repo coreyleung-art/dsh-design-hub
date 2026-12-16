@@ -53,6 +53,8 @@ design-hub mobile action=auth-component componentId=account-recovery-panel platf
 design-hub mobile action=auth-component componentId=auth-result-recovery platformId=ios
 design-hub mobile action=auth-kit platformId=ios
 design-hub mobile action=auth-contracts
+design-hub mobile action=auth-providers
+design-hub mobile action=auth-provider providerId=passkey variantId=platform-authenticator
 design-hub catalog '{"query":"dashboard"}'
 design-hub validate --file audit.json
 design-hub asset action=stats

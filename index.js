@@ -58,6 +58,7 @@ import {
 import { renderMobileLoginTemplates, renderMobileLoginTemplate, renderMobileLoginPrototype, renderMobileAuthFlows, renderMobileAuthFlow } from './lib/mobile-auth.js'
 import { renderMobileAuthComponents, renderMobileAuthComponent, renderMobileAuthComponentDemo, renderMobileAuthKit } from './lib/mobile-auth-components.js'
 import { renderMobileAuthContracts } from './lib/mobile-auth-contracts.js'
+import { renderAuthExtensionProviders, renderAuthExtensionProvider } from './lib/mobile-auth-p2.js'
 import { applyPrototype, getPrototype, getSelection, listPrototypes, prototypeHtml, setSelection } from './lib/prototype.js'
 import { getGate, renderGate, saveBrief, saveDirections, saveQa, selectDirection } from './lib/gate.js'
 import { capturePrototype, listEvidence } from './lib/evidence.js'
@@ -171,7 +172,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.41.0'
+const CLI_VERSION = '2.42.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -711,6 +712,7 @@ function renderMobileResult(value) {
   if (action === 'auth-components' || action === 'auth-component') return value && value.id !== undefined ? renderMobileAuthComponent(value) : renderMobileAuthComponents(value)
   if (action === 'auth-kit') return renderMobileAuthKit(value)
   if (action === 'auth-contracts') return renderMobileAuthContracts(value)
+  if (action === 'auth-providers' || action === 'auth-provider') return action === 'auth-provider' ? renderAuthExtensionProvider(value) : renderAuthExtensionProviders(value)
   return renderMobileList(value)
 }
 
@@ -722,6 +724,7 @@ function mobileDefinition() {
       '设计引擎、带来源与证据状态的分层令牌包、8 个原创移动交互模板；可生成与现有 12 语义槽互通的令牌，导出 DTCG、CSS、Swift、Android XML 与 ArkTS 文件，生成全部 8 个流程的三端可交互 HTML 样板（scaffold），并提供整合 25 个交互部件与手势模块（5 类：输入与操作 / 选择控件 / 反馈与浮层 / 结构与手势 / 手势动作）的移动部件库（components / component / kit）。' +
       ' 授权登录扩充（login-templates / login-template / login-scaffold / auth-flows / auth-flow）：7 个登录交互原型模板（登录方式矩阵、授权同意与数据范围、扫码登录状态机、App 拉起授权与返回结果、首次授权后手机号绑定与已有账号识别、账号中心身份链绑定/解绑、身份冲突/多账号合并确认），每个可生成 ios/android/harmonyos 三端自包含可交互 HTML 原型；5 个跨 App 授权登录逻辑模板：统一身份链编排 identity-chain 与企业微信 wecom、微信 wechat、抖音 douyin、支付宝 alipay 四家官方链路（11 个实现变体、19 个状态、16 条安全规则、29 个官方来源），覆盖原生 SDK、H5 网页授权、Web 扫码/登录组件、开放平台身份（openid/open_id/unionid/userid）作用域、服务端换取边界、账号绑定/冲突决策与安全合规护栏；均为设计/逻辑模板与本地演示，不是可直接上线的 SDK/后端实现。' +
       ' 标准化部件扩充（auth-components / auth-component / auth-kit / auth-contracts）：16 个授权标准部件 = 8 个 P0 授权标准部件（auth-provider-list、auth-scope-consent、auth-transaction-status、qr-login-panel、auth-result-recovery、phone-bind-form、account-conflict-resolver、linked-identity-list；4 类 entry/authorize/binding/account）+ 8 个 P1 账号安全与恢复标准部件（account-recovery-panel、reauth-dialog、risk-challenge-panel、session-device-list、account-switcher、guest-upgrade-sheet、auth-notice-preferences、third-party-sdk-notice；3 类 recovery-security/sessions/privacy），每个含 props/events/stateModel/slots/错误绑定/无障碍/安全规则契约，可生成 ios/android/harmonyos 独立演示 HTML 与整合部件库 auth-kit，支持 phase P0/P1 与 category 过滤；auth-contracts 提供 AuthErrorTaxonomy（17 个 AUTH_* 标准错误码、重试策略、恢复动作、已核实 Provider 信号映射）、AuthProviderAdapter 契约（方法/能力/不变量/17 个一致性场景）与 4 家 Provider 能力声明（未知/待核对项显式标注）。' +
+      ' P2 扩展 Provider 标准件（auth-providers / auth-provider）：4 家 / 8 个实现变体——passkey（WebAuthn 平台认证器 / 跨设备 hybrid）、apple（Sign in with Apple 原生 ASAuthorizationAppleIDProvider / Web REST）、google（Web OIDC / 原生 Credential Manager/SDK）、enterprise-sso（企业 OIDC Authorization Code + PKCE / SAML 2.0 SP-initiated Web Browser SSO）；每家含官方入口与授权步骤、身份作用域、安全护栏、AuthProviderAdapter 方法映射、能力声明、22 个官方来源、21 个专项一致性场景，unknown/to_verify 显式标注；复用既有 16 个标准部件与 AuthErrorTaxonomy/AuthProviderAdapter 契约，不需要重写页面或状态机；不是 SDK/RP/SP/IdP 实现。' +
       '所有官方事实与 Design Hub 适配值分开标注，不包含专有字体、图标或截图。',
     parameters: {
       type: 'object',
@@ -731,12 +734,12 @@ function mobileDefinition() {
         platformIds: { type: 'array', items: { type: 'string' }, description: 'compare 的对比平台；默认 ios,android,harmonyos' },
         templateId: { type: 'string', description: '模板 id：scaffold 支持 onboarding / sign-in / home-tabs / list-detail / settings / bottom-sheet / checkout / feedback-states；登录原型支持 auth-entry / auth-consent / qr-login / app-return-auth / phone-bind / account-link / identity-conflict' },
         componentId: { type: 'string', description: 'components / component 的部件 id（25 个通用部件，如 buttons / text-field / otp-input / alert-dialog / swipe-actions / pull-refresh / drag-sort / swipe-dismiss / long-press-menu / double-tap-zoom 等）；或 auth-component 的标准部件 id（P0：auth-provider-list / auth-scope-consent / auth-transaction-status / qr-login-panel / auth-result-recovery / phone-bind-form / account-conflict-resolver / linked-identity-list；P1：account-recovery-panel / reauth-dialog / risk-challenge-panel / session-device-list / account-switcher / guest-upgrade-sheet / auth-notice-preferences / third-party-sdk-notice）' },
-        category: { type: 'string', description: 'components 分类过滤：input / selection / feedback / structure / gesture；auth-components 分类过滤：entry / authorize / binding / account（P0）+ recovery-security / sessions / privacy（P1）；每个标准部件另有单独 id，不混入 25 个通用部件计数' },
+        category: { type: 'string', description: 'components 分类过滤：input / selection / feedback / structure / gesture；auth-components 分类过滤：entry / authorize / binding / account（P0）+ recovery-security / sessions / privacy（P1）；auth-providers 分类过滤：passwordless / consumer-idp / enterprise-sso；每个标准部件另有单独 id，不混入 25 个通用部件计数' },
         phase: { type: 'string', enum: ['P0', 'P1'], description: 'auth-components 可选阶段过滤：P0（8 个授权基础部件）或 P1（8 个账号安全与恢复部件）；不传返回全部 16 个' },
-        query: { type: 'string', description: 'components / login-templates / auth-flows / auth-components 关键词过滤（名称、标签、简介、交互/契约）' },
+        query: { type: 'string', description: 'components / login-templates / auth-flows / auth-components / auth-providers 关键词过滤（名称、标签、简介、交互/契约/别名）' },
         flowId: { type: 'string', description: 'auth-flow 的逻辑模板 id：identity-chain（统一身份链编排）/ wecom / wechat / douyin / alipay；可用 providerId 别名，providerId 如 weixin、企业微信、微信、抖音、支付宝也可解析。variantId 可聚焦某个实现变体' },
-        providerId: { type: 'string', description: 'auth-flows 过滤或 auth-flow 的别名：wecom / wechat / douyin / alipay（也接受 identity-chain）' },
-        variantId: { type: 'string', description: 'auth-flow 可选：聚焦一个实现变体 id（如 wechat 的 native-app-sdk / web-qr-login / app-scan-qr；wecom 的 in-app-oauth / web-login 等）' },
+        providerId: { type: 'string', description: '核心 auth-flows 过滤或 auth-flow 的别名：wecom / wechat / douyin / alipay（也接受 identity-chain）；或 P2 扩展 auth-provider 的 providerId：passkey（通行密钥/webauthn）/ apple（苹果登录/siwa）/ google（谷歌登录/google-oidc）/ enterprise-sso（sso/企业单点登录/oidc/saml）' },
+        variantId: { type: 'string', description: 'auth-flow / auth-provider 可选：聚焦一个实现变体 id（核心：wechat 的 native-app-sdk / web-qr-login / app-scan-qr，wecom 的 in-app-oauth / web-login 等；P2：passkey platform-authenticator / cross-device-hybrid，apple native-app-sdk / web-redirect，google web-oidc / native-app-sdk，enterprise-sso oidc-pkce / saml2-websso）' },
         prefix: { type: 'string', description: '导出变量/资源前缀，默认平台 id' },
         brand: { type: 'string', description: '可选品牌色 #RRGGBB，仅覆盖 color.brand 浅色值；暗色保留平台基线并需复核对比度' },
         dark: { type: 'boolean', description: 'tokens 是否返回暗色核心槽，默认 true；export 始终输出可用暗色值' },

@@ -7,7 +7,7 @@
 ```js
 design_entry({})                          // 30 秒能力地图：工具、模块、场景路由、工作流、护栏
 design_entry({ goal: '移动端拖拽排序组件' }) // 按自然语言目标返回最相关路线与工具
-design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 7 个登录交互原型 / 5 个跨 App 授权逻辑模板 / 16 个授权标准部件（P0 8 + P1 8，7 类）/ 契约 / 配方 / 系统与引擎
+design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 7 个登录交互原型 / 5 个跨 App 授权逻辑模板 / 16 个授权标准部件（P0 8 + P1 8，7 类）/ 4 家 P2 扩展 Provider（8 变体）/ 契约 / 配方 / 系统与引擎
 design_entry({ section: 'tools' })        // 22 个工具的用途与 actions
 design_entry({ section: 'routes' })       // 全部场景路由与每步调用示例
 design_entry({ section: 'all' })          // 完整能力手册
@@ -23,6 +23,7 @@ design_entry({ section: 'all' })          // 完整能力手册
 - **登录交互原型模板 7 个**：`auth-entry` / `auth-consent` / `qr-login` / `app-return-auth` / `phone-bind` / `account-link` / `identity-conflict`；`design_mobile({ action: 'login-templates' })` 查看，`login-template` 详情，`login-scaffold({ templateId, platformId })` 生成 iOS/Android/HarmonyOS 三端自包含可交互 HTML 原型（本地演示，不连真实 provider、不生成真实二维码/短信）。
 - **跨 App 授权登录逻辑模板 5 个**：统一身份链编排 `identity-chain` + 企业微信 `wecom` / 微信 `wechat` / 抖音 `douyin` / 支付宝 `alipay`（11 个实现变体、19 个状态、16 条必须安全规则、29 个官方来源，捕获 2026-12-16）；`design_mobile({ action: 'auth-flows' })` 列表，`auth-flow({ flowId | providerId, variantId? })` 获取官方入口、服务端换取、身份链、决策表与边界。
 - **授权标准部件 16 个 / 7 类（P0 8 + P1 8）**：P0 `entry` `auth-provider-list`、`authorize` `auth-scope-consent` / `auth-transaction-status` / `qr-login-panel` / `auth-result-recovery`、`binding` `phone-bind-form` / `account-conflict-resolver`、`account` `linked-identity-list`；P1 `recovery-security` `account-recovery-panel` / `reauth-dialog` / `risk-challenge-panel`、`sessions` `session-device-list` / `account-switcher` / `guest-upgrade-sheet`、`privacy` `auth-notice-preferences` / `third-party-sdk-notice`。`auth-components` 列表（可按 `phase: P0|P1`、`category` 过滤）/ `auth-component` 契约（带 `platformId` 生成独立演示 HTML）/ `auth-kit` 16 部件整合库（约 1.1MB，srcdoc 沙箱 iframe）；另 `auth-contracts` 提供 **AuthErrorTaxonomy**（17 个 `AUTH_*` 错误码、重试策略、恢复动作、已核实 Provider 信号映射）与 **AuthProviderAdapter v1.0.0**（方法/能力/不变量/17 一致性场景 + 4 家 10 个实现变体能力声明（另有 identity-chain 的 authorization-code 编排变体，逻辑模板共 11 个变体），`unknown/to_verify` 显式标注）。详见 [docs/mobile-auth-components.md](docs/mobile-auth-components.md)。
+- **P2 扩展 Provider 标准件 4 家 / 8 变体**：`passkey`（WebAuthn 平台认证器 / 跨设备 hybrid）、`apple`（Sign in with Apple 原生 / Web REST）、`google`（Web OIDC / 原生 Credential Manager·SDK）、`enterprise-sso`（企业 OIDC + PKCE / SAML 2.0 Web SSO）；`auth-providers` 列表（可按 category=passwordless / consumer-idp / enterprise-sso 过滤）/ `auth-provider({ providerId, variantId? })` 详情（别名支持 webauthn、通行密钥、苹果登录、siwa、谷歌登录、sso、oidc、saml）。每家含官方入口与授权步骤、身份作用域、安全护栏、AuthProviderAdapter 方法映射、能力声明、22 个官方来源与 21 个专项一致性场景，`unknown/to_verify` 显式标注；复用既有 16 个标准部件与 AuthErrorTaxonomy/AuthProviderAdapter，不重写页面或状态机。不是平台官方 SDK/RP/SP/IdP 实现。详见 [docs/mobile-auth-providers.md](docs/mobile-auth-providers.md)。
   - 页面配方 8 个：dashboard、settings-form、data-table、marketing-hero、mobile-checkout、empty-state、auth、pricing；
 - 设计系统 22 个 / 设计引擎 23 个（`design_catalog({ view: 'compact' })` 查看全部，含 DSH 插件设计引擎）；
 - **场景路由与工作流**：选系统、做令牌、做页面、移动样板/部件库、原型证据与验收、平面/印前、3D、视频、ComfyUI、资产与项目交接；
@@ -65,6 +66,10 @@ design_mobile({ action: 'auth-component', componentId: 'auth-result-recovery' })
 design_mobile({ action: 'auth-component', componentId: 'qr-login-panel', platformId: 'ios' }) // 附独立自包含演示 HTML
 design_mobile({ action: 'auth-kit', platformId: 'ios' }) // 16 部件整合库（srcdoc 沙箱 iframe，约 1.1MB）
 design_mobile({ action: 'auth-contracts' }) // 错误分类 + Provider Adapter 契约 + 能力声明 + 一致性场景
+design_mobile({ action: 'auth-providers' }) // P2 扩展 Provider：4 家 / 8 变体 / 22 官方来源 / 21 专项场景
+design_mobile({ action: 'auth-provider', providerId: 'passkey', variantId: 'platform-authenticator' })
+design_mobile({ action: 'auth-provider', providerId: '苹果登录', variantId: 'web-redirect' }) // 别名解析
+design_mobile({ action: 'auth-provider', providerId: 'enterprise-sso', variantId: 'saml2-websso' })
 ```
 
 - 关键事实：企业微信成员 `userid` / 非成员 `openid`，`snsapi_privateinfo` 必须 `agentid`（否则按 base 且无敏感信息），code 一次 5 分钟；微信 App 原生 scope 只能 `snsapi_userinfo`、网站扫码 `snsapi_login`，`openid` 应用级、`unionid` 同一开放平台账号级；抖音 `open_id` 应用级、`union_id/unionid` 同开发者/同主体条件内，网站应用当前为扫码登录；支付宝 `open_id` 应用级、`user_id` 退役中，`auth_code` 一次有效 3 分钟至 24 小时动态，`auth_base` 静默基础 / `auth_user` 主动同意。
@@ -95,6 +100,8 @@ design-hub mobile action=auth-component componentId=account-recovery-panel platf
 design-hub mobile action=auth-component componentId=auth-result-recovery platformId=ios
 design-hub mobile action=auth-kit platformId=ios
 design-hub mobile action=auth-contracts
+design-hub mobile action=auth-providers
+design-hub mobile action=auth-provider providerId=passkey variantId=platform-authenticator
 ```
 
 没有 `design-hub` 命令时：

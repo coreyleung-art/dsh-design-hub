@@ -4,7 +4,7 @@
 
 Design Hub 把三件事放进同一个 DSH 插件：
 
-1. **设计知识**：22 个设计系统 × 23 个设计引擎，12 个语义槽位，8 个页面配方，3 个移动平台令牌包（iOS / Android / HarmonyOS）、DSH 插件设计引擎、8 个原创移动交互模板、7 个登录交互原型模板、5 个跨 App 授权登录逻辑模板（统一身份链 + 企业微信/微信/抖音/支付宝）与 16 个授权标准部件（P0 8 + P1 8，7 类）+ 错误分类/Provider Adapter 契约，可执行验收标准；
+1. **设计知识**：22 个设计系统 × 23 个设计引擎，12 个语义槽位，8 个页面配方，3 个移动平台令牌包（iOS / Android / HarmonyOS）、DSH 插件设计引擎、8 个原创移动交互模板、7 个登录交互原型模板、5 个跨 App 授权登录逻辑模板（统一身份链 + 企业微信/微信/抖音/支付宝）与 16 个授权标准部件（P0 8 + P1 8，7 类）+ 4 家 P2 扩展 Provider（passkey/apple/google/enterprise-sso，8 变体）+ 错误分类/Provider Adapter 契约，可执行验收标准；
 2. **设计能力**：11 个全局技能（`design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video` / `design-hub-cli` / `design-mobile` / `design-dsh-plugin`）与 22 个全局工具，任何 Agent 都能按需加载；**AI 进入先调 `design_entry`**，一次拿到能力地图、工具索引、模块清单与目标路由；
 3. **设计过程**：项目记忆、Artifact / Run 索引、批注、缩略图、方案画布、平面/印前预检、3D 资产审阅/转台/交互查看/Blender PBR、视频交付预检、官方右侧栏预览、验收与交付卡。
 
@@ -45,7 +45,7 @@ node "<设计中心包目录>/bin/design-hub-mcp.mjs" --help
 - 工具集：默认 `all` 22 个；`core` 9 个高频工具；`entry` 只有 `design_entry`；或逗号分隔自定义名字。`--tools` 或 `DESIGN_HUB_MCP_TOOLS` 控制。
 - 协议：stdio 换行分隔 JSON-RPC 2.0，能力 `tools`；支持 `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05`（更新版本协商回 `2025-11-25`）；`initialize.instructions` 同样引导先调 `design_entry`。工具级 `ok:false` 转为 MCP `isError:true`，Host 故障返回 JSON-RPC 错误。
 - 要求：Node.js >= 20，且本机正在运行启用了设计中心的 DeepSeek Harness（Host 必须运行）；适配器只连本机回环地址，不监听端口、不保存凭据。Host 未运行时仍可从静态清单 `tools/list`，调用会返回明确错误；项目级工具建议显式传 `projectPath`。
-- 真实兼容验证：`@modelcontextprotocol/sdk 1.32.2` 与 DSH 内置 `@modelcontextprotocol/client 2.2.0` 均握手成功（协商 `2025-11-25`），`listTools` 22 个（含 `design_dsh`），`design_entry` / `design_mobile`（含登录原型、授权逻辑、标准部件/契约）/ `design_dsh` 调用返回渲染文本；`tests/mcp.test.mjs` 94 项检查通过。完整配置、DSH YAML 示例、边界与排障见 [docs/mcp.md](docs/mcp.md)。
+- 真实兼容验证：`@modelcontextprotocol/sdk 1.32.2` 与 DSH 内置 `@modelcontextprotocol/client 2.2.0` 均握手成功（协商 `2025-11-25`），`listTools` 22 个（含 `design_dsh`），`design_entry` / `design_mobile`（含登录原型、授权逻辑、标准部件/契约）/ `design_dsh` 调用返回渲染文本；`tests/mcp.test.mjs` 96 项检查通过。完整配置、DSH YAML 示例、边界与排障见 [docs/mcp.md](docs/mcp.md)。
 
 ### 登录交互原型与跨 App 授权登录（v2.39 · `design_mobile` 扩充）
 
@@ -79,7 +79,7 @@ design_mobile({ action: 'auth-contracts' }) // AuthErrorTaxonomy + AuthProviderA
 - **8 个标准件**：`auth-provider-list`（入口矩阵，ready/loading/not-installed/disabled/fallback）、`auth-scope-consent`（必需/可选 scope，可选默认未勾选，同意记录带 policyVersion）、`auth-transaction-status`（阶段/中止/有限重试/终态）、`qr-login-panel`（waiting/scanned/confirming/success/expired/cancelled，generation/TTL，刷新作废旧码）、`auth-result-recovery`（消费标准错误码渲染文案/重试策略/恢复动作）、`phone-bind-form`（手机号/邮箱、验证码节流、已有账号发 `bind-conflict` 不自动合并；复用 `otp-input`）、`account-conflict-resolver`（脱敏候选≤2、默认不选、二次验证后合并/登录已有/切换/取消）、`linked-identity-list`（绑定/解绑确认对话框焦点陷阱+Esc、至少保留一种方式守卫）。
 - **契约要点**：用户取消/拒绝为 info 且不自动重试；`AUTH_STATE_MISMATCH` / `AUTH_TRANSACTION_CONSUMED` 为 blocking、禁止自动重试；有限重试有 `maxAttempts` 且新发起需新 transaction；`AUTH_IDENTITY_CONFLICT` 无自动合并动作；已核实信号映射：微信 SDK `-2`→CANCELLED、`-4`→DENIED，OAuth `40029`→CODE_EXCHANGE_FAILED、`45011`→RATE_LIMITED；未映射信号要求 adapter 显式映射。Adapter 方法 `buildAuthorizeRequest / exchangeCode / normalizeIdentity / mapError`（必须）+ `fetchProfile / refreshToken / revokeToken`（可选）；`unknown/to_verify` 项（如扫码 authCode TTL、抖音 WebBridge 参数、refresh/revoke 能力等）必须接入前核对官方文档。
 - **演示生成物**：8 个部件 × 3 端 = 24 个独立 HTML 演示（约 53–66KB/个）+ 3 个 `auth-kit-<platform>.html` 整合库（约 534KB，含 8 个 `sandbox="allow-scripts"` 的 `srcdoc` iframe；嵌入 HTML 经 `<` 转义防脚本注入）；本地演示不含真实 SDK/二维码/短信/邮件/凭据，不发起网络请求；均使用平台令牌与语义变量，支持深浅色与 reduced-motion。单独 `auth-components` 货架不改变原 25 个通用部件/5 类。
-- **验收（v2.41 更新）**：`tests/mobile-auth-components.test.mjs` **319 项通过**；回归 `mobile-auth` 170、`entry` 85、`mcp` 94，全仓 `verify` **37 passed, 2 skipped, 0 failed**。详见 [授权登录标准部件与契约](docs/mobile-auth-components.md)。
+- **验收（v2.41 更新）**：`tests/mobile-auth-components.test.mjs` **319 项通过**；回归 `mobile-auth` 170、`entry` 86、`mcp` 96，全仓 `verify` **38 passed, 2 skipped, 0 failed**。详见 [授权登录标准部件与契约](docs/mobile-auth-components.md)。
 
 ### 账号安全与恢复标准部件（v2.41 · P1 扩充）
 
@@ -96,6 +96,24 @@ design_mobile({ action: 'auth-kit', platformId: 'ios' }) // 16 部件整合库
 - **P1 `sessions`（3）**：`session-device-list` 登录设备与会话列表（当前/其他设备、风险文本标记、退出单个/其他所有设备确认对话框、本机退出后当前会话结束）；`account-switcher` 多账号切换面板（唯一当前账号、未保存草稿确认、切换后上下文重置、添加账号走完整授权、取消保持原账号）；`guest-upgrade-sheet` 游客升级正式账号（保留/不迁移数据清单、手机号或模拟第三方授权、已有账号冲突不自动合并、暂不升级不丢数据）。
 - **P1 `privacy`（2）**：`auth-notice-preferences` 登录安全通知偏好（强制安全通知不可关闭、可选提醒、渠道不可用原因、保存/失败重试/重置版本）；`third-party-sdk-notice` 第三方 SDK 与数据共享清单（示例配置驱动、运营方/数据类别/目的/必需或可选/隐私政策入口、版本记录、不打开外链）。
 - **演示与验收**：8 个 P1 × 3 端 = 24 个独立自包含 HTML（约 58–64KB/个），连同 P0 共 48 个独立演示；`tests/mobile-auth-components.test.mjs` 扩至 **319 项通过**（P1 元数据/契约、phase/category 筛选、P1 演示自包含与脚本语法、16 iframe 整合库、P1 渲染与工具 schema）；P1 数据均为合成演示（设备/账号/风控/SDK 清单），不连接真实身份、风控、会话、消息系统，不构成合规证明。
+
+### P2 扩展 Provider 标准件（v2.42 · passkey / apple / google / enterprise-sso）
+
+把授权登录从核心四家 Provider 扩展到 `passkey`（WebAuthn 平台认证器 / 跨设备 hybrid）、`apple`（Sign in with Apple 原生 / Web REST）、`google`（Web OIDC / 原生 Credential Manager·SDK）、`enterprise-sso`（企业 OIDC + PKCE / SAML 2.0 SP-initiated Web SSO）：**4 家 / 8 个实现变体 / 22 个官方来源 / 21 个专项一致性场景**；复用既有 `AuthProviderAdapter v1.0.0`、`AuthErrorTaxonomy`（17 错误码）与 16 个标准部件，**不重写页面或状态机**。
+
+```js
+design_mobile({ action: 'auth-providers' }) // 4 家 / 8 变体；可按 category=passwordless|consumer-idp|enterprise-sso 过滤
+design_mobile({ action: 'auth-provider', providerId: 'passkey', variantId: 'platform-authenticator' })
+design_mobile({ action: 'auth-provider', providerId: '苹果登录', variantId: 'web-redirect' }) // 别名解析
+design_mobile({ action: 'auth-provider', providerId: 'enterprise-sso', variantId: 'saml2-websso' })
+```
+
+- **Passkey**：W3C WebAuthn L3（官方页面标注 2026-08-25 Recommendation）服务端一次性 challenge；验证 type/challenge/origin、RP ID hash、UP/UV 策略与保存公钥签名；保存 credentialId/公钥/signCount/BE/BS；signCount 只是风险信号（同步 Passkey 可为 0），绝不保存生物特征/私钥。
+- **Apple**：授权码官方 REST 文档为单次使用、5 分钟有效；`sub` 在同一 Apple 开发团队关联 App 间稳定（保留 teamId 作用域）；ID token 以 Apple 公钥验证签名/iss/aud/exp/nonce；`client_secret` 为 ES256 JWT（Team ID/Key ID/.p8 仅服务端）；姓名/邮箱可能仅首次且邮箱可能为私密中继，不作主键；支持 `POST https://appleid.apple.com/auth/revoke`。
+- **Google**：OIDC 授权码流程 + state/nonce/PKCE；服务端用 Google 公钥/官方验证库校验 ID token 的签名/iss/aud/exp/nonce；以 `sub` 为主键，`email_verified` 未验证不得自动关联；Android 推荐 Credential Manager、iOS 用官方 SDK，客户端仅取 ID token/serverAuthCode，secret 只在服务端。
+- **企业 SSO**：OIDC Authorization Code + PKCE + Discovery（state/nonce、按租户 issuer JWKS 验证）；SAML 2.0 SP-initiated Web Browser SSO（签名/证书/算法、Issuer/Audience/Destination/Recipient/InResponseTo/时间条件、防签名包装与断言重放）；身份键 OIDC=(iss,sub)、SAML=(IdP entityID, NameIDFormat, NameID)；禁止仅凭邮箱自动合并。
+- **验收**：新增 `tests/mobile-auth-p2.test.mjs` **70 项通过**；回归 `mobile-auth-components` 319、`mobile-auth` 170、`entry` 86、`mcp` 96；全仓 `verify` **38 passed, 2 skipped, 0 failed**。
+- **边界**：官方公开标准/文档摘录 + Design Hub adapter 契约与能力声明，**不是平台官方 SDK、RP/SP/IdP 或后端实现**；各项 `unknown/to_verify`（平台 API/版本、Apple 原生 nonce/token 与密钥生命周期、Google SDK 配置与 TTL、企业 IdP 元数据/证书/NameID/属性/SLO 等）需接入前按官方最新文档与真实环境复核。详见 [P2 扩展 Provider 标准件](docs/mobile-auth-providers.md)。
 
 ### DSH 插件设计引擎与令牌模块（v2.38 · `design_dsh`）
 
