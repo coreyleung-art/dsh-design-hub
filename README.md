@@ -23,7 +23,7 @@ CLI 同样可用：`design-hub entry`、`design-hub entry 移动端手势组件`
 
 ### MCP 适配器（v2.37 · stdio · 给其他 AI 客户端）
 
-新增零依赖 stdio MCP server **`design-hub-mcp`**（或 `design-hub mcp`）：把 22 个 `design_*` 工具按标准 Model Context Protocol 暴露给 Claude Desktop、Claude Code、Codex、Cursor、其他支持 stdio MCP 的 AI 客户端与 DSH MCP client。`tools/list` 读取与真实 Host 定义同步的静态清单（Host 启动探测期间也可用），每次 `tools/call` 经本机回环端点调用运行中的设计中心 Host，与原生工具共用 `execute` 与权限，并返回**原生渲染文本**（如 `design_entry` 的中文路线、`design_mobile` 的模块目录、`design_dsh` 的插件令牌/规则）。
+新增零依赖 stdio MCP server **`design-hub-mcp`**（或 `design-hub mcp`）：把 23 个 `design_*` 工具按标准 Model Context Protocol 暴露给 Claude Desktop、Claude Code、Codex、Cursor、其他支持 stdio MCP 的 AI 客户端与 DSH MCP client。`tools/list` 读取与真实 Host 定义同步的静态清单（Host 启动探测期间也可用），每次 `tools/call` 经本机回环端点调用运行中的设计中心 Host，与原生工具共用 `execute` 与权限，并返回**原生渲染文本**（如 `design_entry` 的中文路线、`design_mobile` 的模块目录、`design_dsh` 的插件令牌/规则）。
 
 ```powershell
 design-hub mcp --print-config                 # 输出带绝对路径的 mcpServers JSON
@@ -45,7 +45,7 @@ node "<设计中心包目录>/bin/design-hub-mcp.mjs" --help
 - 工具集：默认 `all` 22 个；`core` 9 个高频工具；`entry` 只有 `design_entry`；或逗号分隔自定义名字。`--tools` 或 `DESIGN_HUB_MCP_TOOLS` 控制。
 - 协议：stdio 换行分隔 JSON-RPC 2.0，能力 `tools`；支持 `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05`（更新版本协商回 `2025-11-25`）；`initialize.instructions` 同样引导先调 `design_entry`。工具级 `ok:false` 转为 MCP `isError:true`，Host 故障返回 JSON-RPC 错误。
 - 要求：Node.js >= 20，且本机正在运行启用了设计中心的 DeepSeek Harness（Host 必须运行）；适配器只连本机回环地址，不监听端口、不保存凭据。Host 未运行时仍可从静态清单 `tools/list`，调用会返回明确错误；项目级工具建议显式传 `projectPath`。
-- 真实兼容验证：`@modelcontextprotocol/sdk 1.32.2` 与 DSH 内置 `@modelcontextprotocol/client 2.2.0` 均握手成功（协商 `2025-11-25`），`listTools` 22 个（含 `design_dsh`），`design_entry` / `design_mobile`（含登录原型、授权逻辑、标准部件/契约）/ `design_dsh` 调用返回渲染文本；`tests/mcp.test.mjs` 96 项检查通过。完整配置、DSH YAML 示例、边界与排障见 [docs/mcp.md](docs/mcp.md)。
+- 真实兼容验证：`@modelcontextprotocol/sdk 1.32.2` 与 DSH 内置 `@modelcontextprotocol/client 2.2.0` 均握手成功（协商 `2025-11-25`），`listTools` 23 个（含 `design_dsh`、`design_ai_native`），`design_entry` / `design_mobile`（含登录原型、授权逻辑、标准部件/契约）/ `design_ai_native`（11 原则/8 模式/16 原创原型/10 调度模式/上游快照）/ `design_dsh` 调用返回渲染文本；`tests/mcp.test.mjs` 96 项检查通过。完整配置、DSH YAML 示例、边界与排障见 [docs/mcp.md](docs/mcp.md)。
 
 ### 登录交互原型与跨 App 授权登录（v2.39 · `design_mobile` 扩充）
 
@@ -79,7 +79,7 @@ design_mobile({ action: 'auth-contracts' }) // AuthErrorTaxonomy + AuthProviderA
 - **8 个标准件**：`auth-provider-list`（入口矩阵，ready/loading/not-installed/disabled/fallback）、`auth-scope-consent`（必需/可选 scope，可选默认未勾选，同意记录带 policyVersion）、`auth-transaction-status`（阶段/中止/有限重试/终态）、`qr-login-panel`（waiting/scanned/confirming/success/expired/cancelled，generation/TTL，刷新作废旧码）、`auth-result-recovery`（消费标准错误码渲染文案/重试策略/恢复动作）、`phone-bind-form`（手机号/邮箱、验证码节流、已有账号发 `bind-conflict` 不自动合并；复用 `otp-input`）、`account-conflict-resolver`（脱敏候选≤2、默认不选、二次验证后合并/登录已有/切换/取消）、`linked-identity-list`（绑定/解绑确认对话框焦点陷阱+Esc、至少保留一种方式守卫）。
 - **契约要点**：用户取消/拒绝为 info 且不自动重试；`AUTH_STATE_MISMATCH` / `AUTH_TRANSACTION_CONSUMED` 为 blocking、禁止自动重试；有限重试有 `maxAttempts` 且新发起需新 transaction；`AUTH_IDENTITY_CONFLICT` 无自动合并动作；已核实信号映射：微信 SDK `-2`→CANCELLED、`-4`→DENIED，OAuth `40029`→CODE_EXCHANGE_FAILED、`45011`→RATE_LIMITED；未映射信号要求 adapter 显式映射。Adapter 方法 `buildAuthorizeRequest / exchangeCode / normalizeIdentity / mapError`（必须）+ `fetchProfile / refreshToken / revokeToken`（可选）；`unknown/to_verify` 项（如扫码 authCode TTL、抖音 WebBridge 参数、refresh/revoke 能力等）必须接入前核对官方文档。
 - **演示生成物**：8 个部件 × 3 端 = 24 个独立 HTML 演示（约 53–66KB/个）+ 3 个 `auth-kit-<platform>.html` 整合库（约 534KB，含 8 个 `sandbox="allow-scripts"` 的 `srcdoc` iframe；嵌入 HTML 经 `<` 转义防脚本注入）；本地演示不含真实 SDK/二维码/短信/邮件/凭据，不发起网络请求；均使用平台令牌与语义变量，支持深浅色与 reduced-motion。单独 `auth-components` 货架不改变原 25 个通用部件/5 类。
-- **验收（v2.41 更新）**：`tests/mobile-auth-components.test.mjs` **319 项通过**；回归 `mobile-auth` 170、`entry` 86、`mcp` 96，全仓 `verify` **38 passed, 2 skipped, 0 failed**。详见 [授权登录标准部件与契约](docs/mobile-auth-components.md)。
+- **验收（v2.41 更新）**：`tests/mobile-auth-components.test.mjs` **319 项通过**；回归 `mobile-auth` 170、`entry` 86、`mcp` 96，全仓 `verify` **39 passed, 2 skipped, 0 failed**。详见 [授权登录标准部件与契约](docs/mobile-auth-components.md)。
 
 ### 账号安全与恢复标准部件（v2.41 · P1 扩充）
 
@@ -112,8 +112,29 @@ design_mobile({ action: 'auth-provider', providerId: 'enterprise-sso', variantId
 - **Apple**：授权码官方 REST 文档为单次使用、5 分钟有效；`sub` 在同一 Apple 开发团队关联 App 间稳定（保留 teamId 作用域）；ID token 以 Apple 公钥验证签名/iss/aud/exp/nonce；`client_secret` 为 ES256 JWT（Team ID/Key ID/.p8 仅服务端）；姓名/邮箱可能仅首次且邮箱可能为私密中继，不作主键；支持 `POST https://appleid.apple.com/auth/revoke`。
 - **Google**：OIDC 授权码流程 + state/nonce/PKCE；服务端用 Google 公钥/官方验证库校验 ID token 的签名/iss/aud/exp/nonce；以 `sub` 为主键，`email_verified` 未验证不得自动关联；Android 推荐 Credential Manager、iOS 用官方 SDK，客户端仅取 ID token/serverAuthCode，secret 只在服务端。
 - **企业 SSO**：OIDC Authorization Code + PKCE + Discovery（state/nonce、按租户 issuer JWKS 验证）；SAML 2.0 SP-initiated Web Browser SSO（签名/证书/算法、Issuer/Audience/Destination/Recipient/InResponseTo/时间条件、防签名包装与断言重放）；身份键 OIDC=(iss,sub)、SAML=(IdP entityID, NameIDFormat, NameID)；禁止仅凭邮箱自动合并。
-- **验收**：新增 `tests/mobile-auth-p2.test.mjs` **70 项通过**；回归 `mobile-auth-components` 319、`mobile-auth` 170、`entry` 86、`mcp` 96；全仓 `verify` **38 passed, 2 skipped, 0 failed**。
+- **验收**：新增 `tests/mobile-auth-p2.test.mjs` **70 项通过**；回归 `mobile-auth-components` 319、`mobile-auth` 170、`entry` 86、`mcp` 96；全仓 `verify` **39 passed, 2 skipped, 0 failed**。
 - **边界**：官方公开标准/文档摘录 + Design Hub adapter 契约与能力声明，**不是平台官方 SDK、RP/SP/IdP 或后端实现**；各项 `unknown/to_verify`（平台 API/版本、Apple 原生 nonce/token 与密钥生命周期、Google SDK 配置与 TTL、企业 IdP 元数据/证书/NameID/属性/SLO 等）需接入前按官方最新文档与真实环境复核。详见 [P2 扩展 Provider 标准件](docs/mobile-auth-providers.md)。
+
+### AI-native 接口设计与访问调度（v2.43 · `design_ai_native`）
+
+新增第 **23** 个工具 **`design_ai_native`** 与第 **12** 个技能 **`design-ai-native`**：让所有访问 Design Hub 的 AI 都知道 AI-native 界面怎么设计、AI 的访问调度怎么设计。知识包（捕获 2026-12-16）包含 **11 条设计原则、8 个界面模式、16 个原创自包含可交互 HTML 原型（8 模板 × desktop/mobile）、10 个 AI 访问调度模式（4 层架构）+ Design Hub 参考访问策略、16 项验收检查表、11 个官方/标准来源**，并实际拉取 **2 套开放许可的上游参考快照**（OpenAI Apps SDK UI MIT tokens/README；MCP Apps 官方示例壳），调研记录涵盖 shadcn/ui AI Elements（当前）、Vercel AI Elements（已迁移/将弃用，未拉取）、Apple HIG Generative AI、PAIR、HAX、AG-UI、A2A、MCP Tasks。
+
+```js
+design_ai_native({ action: 'list' })
+design_ai_native({ action: 'principles', category: 'trust' })
+design_ai_native({ action: 'patterns' }); design_ai_native({ action: 'pattern', id: 'approval-checkpoint' })
+design_ai_native({ action: 'scheduling' }); design_ai_native({ action: 'scheduling', topic: 'retry' })
+design_ai_native({ action: 'templates' }); design_ai_native({ action: 'template', id: 'openai-apps-sdk-ui' })
+design_ai_native({ action: 'scaffold', templateId: 'ai-agent-chat', viewport: 'desktop' })
+design_ai_native({ action: 'checklist', group: 'scheduling' })
+```
+
+- **11 条原则**：意图优先、能力透明、人类控制、确认门、溯源、工件优先、渐进披露、诚实反馈、隐私最小化、包容与回退、评测闭环；每条含 do / don't、自检问题与官方来源。
+- **8 个界面模式 / 16 个原创原型**：`agent-chat`、`copilot-in-context`、`artifact-review`、`approval-checkpoint`、`long-running-task`、`ai-preferences-controls`、`ai-access-console`、`agent-handoff`；每个模板生成 desktop / mobile 两个自包含 HTML（内联 CSS/JS、无外部请求、本地交互、无真实模型/用户数据），可 `design_prototype({ action: 'apply' })` 预览并 `design_validate` / `checklist` 验收。
+- **AI 访问调度 10 模式**：先发现后执行、意图路由风险分级、准入预算、优先级 + 加权公平队列、异步长任务生命周期、幂等键 + 有限重试 + 退避抖动、短租约 + 乐观并发、上下文/输出预算、流式事件 + 背压、熔断 + 全链路观测；附请求信封字段、异步状态机，以及 **Design Hub 参考访问策略**（只读自动 / 项目内生成 / 共享写入 / 高风险外部操作分级、预算与重试、审计字段；明确标注为设计建议、**不代表当前运行时已强制实施**）。
+- **上游标准化调研与拉取**：实际拉取 `openai/apps-sdk-ui`（MIT，commit `0f00143c7a63…`：LICENSE / README / 约 50KB tokens.ts）与 `modelcontextprotocol/ext-apps`（Apache-2.0 / MIT transition，commit `ceb8dba531b4…`：LICENSE / README / basic-host 入口与 sandbox / basic-server-preact 应用壳）到 `templates/ai-native/upstream/`，原样未修改并附 NOTICE 与 SHA-256；原创原型不复制上游代码；[调研笔记](docs/ai-native-research.md)记录了哪些未拉取及原因（如 Vercel AI Elements 已迁移至 shadcn/ui、2026-11 底弃用）。
+- **测试 / 验收**：新增 `tests/ai-native.test.mjs` **113 项通过**；回归 `entry` 86、`mcp` 96、`skills` 77、`dsh-design` 82、`mobile-auth-components` 319、`mobile-auth` 170、`mobile-auth-p2` 70；全仓 `verify` **39 passed, 2 skipped, 0 failed**。原生 / CLI / MCP 实测见交付记录。
+- **边界**：原则 / 调度策略为 Design Hub adapter 整理与官方公开资料转述，**不是厂商认证 / 法律意见 / 合规审计**；原创原型为本地演示，不替代真实用户 / 无障碍 / 安全 / 隐私 / 法务测试、压力测试或生产审批实现；上游快照归原项目并按原许可使用、仅参考不参与运行时生成；MCP Tasks 为 experimental。详见 [AI-native 接口设计与访问调度](docs/ai-native.md) 与 [上游调研](docs/ai-native-research.md)。
 
 ### DSH 插件设计引擎与令牌模块（v2.38 · `design_dsh`）
 
@@ -136,7 +157,7 @@ design_dsh({ action: 'export', format: 'css' })       // css（--dh-* 回退契�
 
 **Design Hub 是 DSH 的设计能力层与项目设计工作台：让任意智能体按同一套设计系统、令牌与验收标准完成选型、生成、归集、评审和交付。**
 
-- 对智能体：11 个全局技能 + 22 个工具，先用 `design_entry`（或 `design_entry({ goal })`）发现能力、工具与模块，再按需加载技能，不靠记忆编造设计系统、令牌、DSH 插件规范、移动平台规范、印刷参数、3D 预算或视频交付规则；
+- 对智能体：12 个全局技能 + 23 个工具，先用 `design_entry`（或 `design_entry({ goal })`）发现能力、工具与模块，再按需加载技能，不靠记忆编造设计系统、令牌、DSH 插件规范、移动平台规范、印刷参数、3D 预算或视频交付规则；
 - 对项目：品牌、系统、例外、Artifact、Run、批注与评审结论可跨会话延续；
 - 对前端：12 个语义槽位 → 5 种契约格式，另有移动端完整分层令牌包 → DTCG / CSS / Swift / Android XML / HarmonyOS ArkTS 导出，附源令牌映射与可执行验收；
 - 对协作：复用官方 `present` / 右侧栏预览，不重复造预览器。
@@ -730,7 +751,7 @@ hub.boards.create({ artifactIds }, projectPath)
 
 ## Agent 工具
 
-Host 注册 **22 个工具**，覆盖“入口发现 → 记忆 → 计划 → 选型 → 配方 → 令牌 → 导出 → 移动规范/模板/部件库 → DSH 插件设计引擎/令牌 → 原型/证据 → 验收闸门 → 文稿/运行 → 画布 → 平面/印前 → 3D 审阅 → 视频交付”；外加 11 个全局技能。
+Host 注册 **23 个工具**，覆盖“入口发现 → 记忆 → 计划 → 选型 → 配方 → 令牌 → 导出 → 移动规范/模板/部件库 → AI-native 接口设计与访问调度 → DSH 插件设计引擎/令牌 → 原型/证据 → 验收闸门 → 文稿/运行 → 画布 → 平面/印前 → 3D 审阅 → 视频交付”；外加 12 个全局技能。
 
 ### `design_entry`（AI 入口 · v2.36 新增）
 
@@ -738,7 +759,7 @@ Host 注册 **22 个工具**，覆盖“入口发现 → 记忆 → 计划 → �
 { "goal": "移动端拖拽排序组件" }
 ```
 
-第一次进入设计中心、不知道用哪个 `design_*` 工具、或想快速知道「有什么能力 / 有哪些模块可用」时先调用。不传参数返回总览：22 个工具、11 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、22 个设计系统 / 23 个设计引擎（含 DSH 插件设计引擎）、场景路由、高频工作流、护栏与下钻调用。传 `goal` 按目标返回最多 3 条路线与相关工具/模块；`section` 可选 `overview` / `tools` / `modules` / `routes` / `workflows` / `commands` / `guardrails` / `all`。模块清单从 `lib/mobile-kit.js` 等实时目录汇总，不会与生成器漂移。CLI：`design-hub entry [目标] [--json]`。
+第一次进入设计中心、不知道用哪个 `design_*` 工具、或想快速知道「有什么能力 / 有哪些模块可用」时先调用。不传参数返回总览：23 个工具、12 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、22 个设计系统 / 23 个设计引擎（含 DSH 插件设计引擎）、AI-native 接口设计与访问调度（11 原则 / 8 界面模式 / 16 原创原型 / 10 调度模式 / 上游快照）、场景路由、高频工作流、护栏与下钻调用。传 `goal` 按目标返回最多 3 条路线与相关工具/模块；`section` 可选 `overview` / `tools` / `modules` / `routes` / `workflows` / `commands` / `guardrails` / `all`。模块清单从 `lib/mobile-kit.js` 等实时目录汇总，不会与生成器漂移。CLI：`design-hub entry [目标] [--json]`。
 
 ### `design_artifact`
 
@@ -983,7 +1004,7 @@ node tests/evals.test.mjs
 node tests/routes.mjs
 ```
 
-覆盖：AI 入口能力地图/目标路由/模块清单、登录交互原型（7×3=21 个 HTML 生成/脚本编译/自包含）与 5 个跨 App 授权登录逻辑模板（企业微信/微信/抖音/支付宝身份链、状态机、安全规则、官方来源）、DSH 插件设计引擎令牌/规则/模式/审计/导出、目录/桥接/22 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
+覆盖：AI 入口能力地图/目标路由/模块清单、登录交互原型（7×3=21 个 HTML 生成/脚本编译/自包含）与 5 个跨 App 授权登录逻辑模板（企业微信/微信/抖音/支付宝身份链、状态机、安全规则、官方来源）、DSH 插件设计引擎令牌/规则/模式/审计/导出、目录/桥接/23 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
 6 个 brief 的计划与 100 分评分、令牌导入/缺口/暗色/非语义、Tokens Studio/Figma 适配、
 多端导出、项目记忆读写/reset、Artifact/Run 索引、批注、缩略图、平面/印前预检、3D 资产审阅/贴图/材质/转台、视频解析/预检、designHub service、画布/布局/分组/图示/领域节点/语义边/Inspector/Frame 编辑/PNG/HTML 导出、ComfyUI submit/status/collect、Blender 检测/脚本/状态、工作台前端装配/3D 查看器/视频播放、移动三端规范/令牌/模板/导出、全局技能注册/路由/提示、路由与同源检查。
 
@@ -999,7 +1020,7 @@ node tests/routes.mjs
 
 ## 下一步
 
-- 全局能力层已落地：11 个技能 + 全局提示 + 22 个工具（`design_entry` 提供 AI native 能力地图与目标路由）；移动规范模块与 **DSH 插件设计引擎**（`design_dsh`，116 个 --dsw-* 令牌 / 27 条交互规则 / 7 个插件 UI 模式 / 启发式审计 / CSS·JSON·DTCG 导出）已接入设计目录、计划、令牌、规则、原型与发布维护脚本；
+- 全局能力层已落地：12 个技能 + 全局提示 + 23 个工具（`design_entry` 提供 AI native 能力地图与目标路由；`design_ai_native` 提供 AI-native 接口设计与 AI 访问调度）；移动规范模块与 **DSH 插件设计引擎**（`design_dsh`，116 个 --dsw-* 令牌 / 27 条交互规则 / 7 个插件 UI 模式 / 启发式审计 / CSS·JSON·DTCG 导出）已接入设计目录、计划、令牌、规则、原型与发布维护脚本；
 - Artifact/Run 索引、ComfyUI adapter、Client Gallery、批注、缩略图缓存、方案画布、官方右侧栏预览已落地；
 - 画布 P0/P1 已做 Artifact 节点、平移缩放、拖拽、自动布局、分组 Frame、Frame 手动编辑、多选/框选、PNG/HTML 导出；多用户协作、自由手绘、组件/Frame 编辑未做；
 - ComfyUI 的真实 workflow 节点校验、队列取消语义仍需在真实实例上验收；
@@ -1009,9 +1030,9 @@ node tests/routes.mjs
 
 ## CLI 与技能包
 
-- `bin/design-hub.mjs`：22 个工具的本地 CLI，命令与 Agent 工具共用实现；`design-hub entry [目标] [--json]` 调用同一份 `design_entry` 能力地图；`design-hub dsh action=tokens` 可直接取 DSH 令牌；
+- `bin/design-hub.mjs`：23 个工具的本地 CLI，命令与 Agent 工具共用实现；`design-hub entry [目标] [--json]` 调用同一份 `design_entry` 能力地图；`design-hub dsh action=tokens` 可直接取 DSH 令牌；
 - `bin/design-hub-mcp.mjs`：零依赖 stdio MCP 适配器（`design-hub-mcp` / `design-hub mcp`）；`lib/mcp-tool-manifest.json` 为与真实 Host 工具定义同步的静态描述清单，`node scripts/build-mcp-manifest.mjs` 重新生成，`tests/mcp.test.mjs` 强制同步；
-- `skills/*.md`：11 个技能的便携副本，含 `design-hub-cli`、`design-mobile` 与 `design-dsh-plugin`；
+- `skills/*.md`：12 个技能的便携副本，含 `design-hub-cli`、`design-mobile`、`design-ai-native` 与 `design-dsh-plugin`；
 - Host 注册路由时写入 `~/.dsh/design-hub/cli-endpoint.json`，CLI 自动发现地址；
 - 详细用法见 `skills/design-hub-cli.md` 与 `ENTRY.md`。
 
@@ -1024,7 +1045,7 @@ design-hub mcp --print-config --tools core
 
 ## 统一入口
 
-任何会话先调用 **`design_entry({})`**（或 `design_entry({ goal })`）；终端则运行 `design-hub entry [目标]` 或 `design-hub entry --json`。它们返回同一份 AI 能力地图：22 个工具、11 个技能、25 个部件/手势模块、8 个模板与流程样板、8 个页面配方、22 个设计系统 / 23 个引擎、DSH 插件设计引擎、场景路由、护栏与下钻调用；`ENTRY.md` 是同一入口的说明页。
+任何会话先调用 **`design_entry({})`**（或 `design_entry({ goal })`）；终端则运行 `design-hub entry [目标]` 或 `design-hub entry --json`。它们返回同一份 AI 能力地图：23 个工具、12 个技能、25 个部件/手势模块、8 个模板与流程样板、8 个页面配方、22 个设计系统 / 23 个引擎、AI-native 接口设计与访问调度（11 原则 / 8 界面模式 / 16 原创原型 / 10 调度模式 / 上游快照）、DSH 插件设计引擎、场景路由、护栏与下钻调用；`ENTRY.md` 是同一入口的说明页。
 
 ## ComfyUI 运行治理
 

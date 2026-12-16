@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "serverName": "design-hub",
   "generatedBy": "scripts/build-mcp-manifest.mjs",
-  "toolCount": 22,
+  "toolCount": 23,
   "tools": [
     {
       "name": "design_entry",
@@ -397,6 +397,67 @@
               ]
             },
             "description": "export 目标：json / css / swift / android / harmony；默认 [\"json\"]"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_ai_native",
+      "description": "AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则（意图优先、能力透明、人类控制、确认门、溯源、结构化工件、渐进披露、诚实反馈、隐私最小化、包容与回退、评测闭环）+ 8 个界面模式与 16 个原创自包含交互 HTML 原型（desktop/mobile：agent-chat、copilot-in-context、artifact-review、approval-checkpoint、long-running-task、ai-preferences-controls、ai-access-console、agent-handoff）+ AI 访问调度设计（4 层架构、10 个模式：能力发现/意图路由/准入预算/优先级公平/异步长任务/幂等重试/资源租约/上下文输出预算/流式背压/熔断观测、请求信封、长任务状态机、Design Hub 参考访问策略：工具分级、预算、重试、审批、审计）+ 16 项验收检查表（interface + scheduling）。Design Hub 参考访问策略为设计建议，不代表当前运行时已强制实施。模板目录同时包含已拉取的上游开放许可参考快照：OpenAI Apps SDK UI（MIT tokens/README）与 MCP Apps 官方示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG Generative AI、Google PAIR、Microsoft HAX、AG-UI、A2A、MCP tasks 等调研记录。原则为 Design Hub adapter 整理/官方资料转述，不是厂商认证；原创原型为本地演示，不调用真实模型、不发网络请求。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "principles",
+              "patterns",
+              "pattern",
+              "scheduling",
+              "templates",
+              "template",
+              "scaffold",
+              "checklist"
+            ],
+            "description": "默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / checklist"
+          },
+          "id": {
+            "type": "string",
+            "description": "pattern / template 的 id（如 agent-chat / ai-agent-chat / openai-apps-sdk-ui / mcp-apps-examples）；pattern 也接受模板 id"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "scaffold 的原创模板 id：ai-agent-chat / ai-copilot-in-context / ai-artifact-review / ai-approval-checkpoint / ai-long-running-task / ai-preferences-controls / ai-access-console / ai-agent-handoff"
+          },
+          "viewport": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile"
+            ],
+            "description": "scaffold 视口：desktop（默认）或 mobile；每个模板输出对应布局的自包含 HTML"
+          },
+          "category": {
+            "type": "string",
+            "description": "principles / patterns 分类过滤；principles 分类如 interaction / trust / control / feedback / privacy / accessibility / quality；patterns 分类如 conversation / embedded / artifact / control / async / privacy / operations / escalation"
+          },
+          "query": {
+            "type": "string",
+            "description": "principles / patterns / templates / checklist 关键词过滤"
+          },
+          "topic": {
+            "type": "string",
+            "description": "scheduling 可选主题过滤（如 budget / retry / queue / job / lock / context / 限流 / 长任务）"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "interface",
+              "scheduling"
+            ],
+            "description": "checklist 分组过滤：interface（AI-native 界面与信任）或 scheduling（AI 访问调度）"
           }
         },
         "additionalProperties": false

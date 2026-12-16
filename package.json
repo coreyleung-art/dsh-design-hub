@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.42.0",
+  "version": "2.43.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
@@ -101,7 +101,11 @@
     "docs/assets/mobile-kit/*.png",
     "scripts/*.mjs",
     "templates/mobile/*.html",
-    "README.md"
+    "README.md",
+    "lib/ai-native.js",
+    "lib/ai-native-data.js",
+    "lib/ai-native-templates.js",
+    "templates/ai-native/upstream"
   ],
   "dsh": {
     "bundle": {

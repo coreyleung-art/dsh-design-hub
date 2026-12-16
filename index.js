@@ -59,6 +59,7 @@ import { renderMobileLoginTemplates, renderMobileLoginTemplate, renderMobileLogi
 import { renderMobileAuthComponents, renderMobileAuthComponent, renderMobileAuthComponentDemo, renderMobileAuthKit } from './lib/mobile-auth-components.js'
 import { renderMobileAuthContracts } from './lib/mobile-auth-contracts.js'
 import { renderAuthExtensionProviders, renderAuthExtensionProvider } from './lib/mobile-auth-p2.js'
+import { AI_NATIVE_ACTIONS, runAiNative, renderAiNativeResult } from './lib/ai-native.js'
 import { applyPrototype, getPrototype, getSelection, listPrototypes, prototypeHtml, setSelection } from './lib/prototype.js'
 import { getGate, renderGate, saveBrief, saveDirections, saveQa, selectDirection } from './lib/gate.js'
 import { capturePrototype, listEvidence } from './lib/evidence.js'
@@ -172,7 +173,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.42.0'
+const CLI_VERSION = '2.43.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -3829,6 +3830,36 @@ function startCliServer(ctx, cliTools, warn) {
 }
 
 /** The single tool factory list shared by the Host CLI bridge and MCP descriptor generation. */
+function aiNativeDefinition() {
+  return {
+    name: 'design_ai_native',
+    description:
+      'AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则（意图优先、能力透明、人类控制、确认门、溯源、结构化工件、渐进披露、诚实反馈、隐私最小化、包容与回退、评测闭环）+ 8 个界面模式与 16 个原创自包含交互 HTML 原型（desktop/mobile：agent-chat、copilot-in-context、artifact-review、approval-checkpoint、long-running-task、ai-preferences-controls、ai-access-console、agent-handoff）+ AI 访问调度设计（4 层架构、10 个模式：能力发现/意图路由/准入预算/优先级公平/异步长任务/幂等重试/资源租约/上下文输出预算/流式背压/熔断观测、请求信封、长任务状态机、Design Hub 参考访问策略：工具分级、预算、重试、审批、审计）+ 16 项验收检查表（interface + scheduling）。Design Hub 参考访问策略为设计建议，不代表当前运行时已强制实施。模板目录同时包含已拉取的上游开放许可参考快照：OpenAI Apps SDK UI（MIT tokens/README）与 MCP Apps 官方示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG Generative AI、Google PAIR、Microsoft HAX、AG-UI、A2A、MCP tasks 等调研记录。原则为 Design Hub adapter 整理/官方资料转述，不是厂商认证；原创原型为本地演示，不调用真实模型、不发网络请求。',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: AI_NATIVE_ACTIONS, description: '默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / checklist' },
+        id: { type: 'string', description: 'pattern / template 的 id（如 agent-chat / ai-agent-chat / openai-apps-sdk-ui / mcp-apps-examples）；pattern 也接受模板 id' },
+        templateId: { type: 'string', description: 'scaffold 的原创模板 id：ai-agent-chat / ai-copilot-in-context / ai-artifact-review / ai-approval-checkpoint / ai-long-running-task / ai-preferences-controls / ai-access-console / ai-agent-handoff' },
+        viewport: { type: 'string', enum: ['desktop', 'mobile'], description: 'scaffold 视口：desktop（默认）或 mobile；每个模板输出对应布局的自包含 HTML' },
+        category: { type: 'string', description: 'principles / patterns 分类过滤；principles 分类如 interaction / trust / control / feedback / privacy / accessibility / quality；patterns 分类如 conversation / embedded / artifact / control / async / privacy / operations / escalation' },
+        query: { type: 'string', description: 'principles / patterns / templates / checklist 关键词过滤' },
+        topic: { type: 'string', description: 'scheduling 可选主题过滤（如 budget / retry / queue / job / lock / context / 限流 / 长任务）' },
+        group: { type: 'string', enum: ['interface', 'scheduling'], description: 'checklist 分组过滤：interface（AI-native 界面与信任）或 scheduling（AI 访问调度）' },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render(_args, value) { return [{ type: 'text', text: renderAiNativeResult(value) }] },
+    },
+    async execute(args) {
+      try { return runAiNative(args !== null && typeof args === 'object' ? args : {}) }
+      catch (error) { return { ok: false, error: error instanceof Error ? error.message : String(error) } }
+    },
+  }
+}
+
 function designHubToolFactories(ctx) {
   return [
     ['design_entry', () => entryDefinition()],
@@ -3839,6 +3870,7 @@ function designHubToolFactories(ctx) {
     ['design_recipe', () => recipeDefinition()],
     ['design_tokens', () => tokensDefinition()],
     ['design_mobile', () => mobileDefinition()],
+    ['design_ai_native', () => aiNativeDefinition()],
     ['design_dsh', () => dshDefinition()],
     ['design_context', () => contextDefinition(ctx)],
     ['design_export', () => exportDefinition()],
@@ -3945,6 +3977,9 @@ export const __internals = {
   recipeDefinition,
   tokensDefinition,
   mobileDefinition,
+  aiNativeDefinition,
+  runAiNative,
+  renderAiNativeResult,
   contextDefinition,
   exportDefinition,
   artifactDefinition,

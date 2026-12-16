@@ -167,6 +167,6 @@ const fakeCtx = {
 apply(fakeCtx)
 const describedNames = describeDesignHubTools().map((tool) => tool.name)
 check('native apply registers design_dsh', registered.includes('design_dsh'))
-check('native apply covers all factory tools', registered.length === 22 && describedNames.length === 22 && describedNames.every((name) => registered.includes(name)) && new Set(registered).size === 22)
+check('native apply covers all factory tools', registered.length === 23 && describedNames.length === 23 && describedNames.every((name) => registered.includes(name)) && new Set(registered).size === 23)
 
 console.log('design-hub DSH plugin design engine: ' + String(checks) + ' checks passed')

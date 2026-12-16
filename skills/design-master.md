@@ -6,15 +6,16 @@ whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、�
 
 # Design Master
 
-把任何 UI 需求从“能画出来”推进到“有系统、有标准、可验收”。设计中心当前提供 **22 个 `design_*` 工具 + 11 个技能**；本技能主用下列主流程工具，完整索引由 `design_entry` 返回。
+把任何 UI 需求从“能画出来”推进到“有系统、有标准、可验收”。设计中心当前提供 **23 个 `design_*` 工具 + 12 个技能**；本技能主用下列主流程工具，完整索引由 `design_entry` 返回。
 
 ## 进入后第一步（AI native 入口）
 
-先调用 **`design_entry({})`**（或 `design_entry({ goal: '<一句话目标>' })`）一次看清：22 个工具、11 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、场景路由与护栏。
+先调用 **`design_entry({})`**（或 `design_entry({ goal: '<一句话目标>' })`）一次看清：23 个工具、12 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、场景路由与护栏。
 
 - 不知道用哪个工具 → `design_entry({ goal: '<目标>' })`，按返回的路线直接调工具；
 - 想看全部模块清单 → `design_entry({ section: 'modules' })`；
 - 只做移动规范/样板/部件或手势 → 加载 `design-mobile`；只改令牌 → `design-tokens`；只审 UI → `design-review`；交付证据/资产 → `design-workbench`；
+- AI-native 界面（AI 助手/Copilot/生成式 UI/审批门/长任务/转人工/隐私偏好）、AI 访问调度（预算/队列/限流/重试/长任务/租约/审计）或需要原创 HTML 原型与上游标准化参考 → `design-ai-native`（`design_ai_native`）。
 - 设计 DeepSeek Harness（DSH）插件 UI / 交互 / 插件详情页 → 加载 **`design-dsh-plugin`** 技能，先用 `design_dsh` 拿本机 DSH 主题令牌、交互规则与插件 UI 模式（不要套用通用 Web 设计系统）。
 - 在终端/CI → `design-hub entry [目标]` 或 `design-hub call design_entry section=modules`。
 - 外部 MCP 客户端（Claude Desktop / Claude Code / Codex / Cursor 等）→ 使用 `design-hub-mcp` stdio MCP 适配器；用 `design-hub mcp --print-config` 生成配置，`--tools core` 可只暴露 9 个高频工具（详见 `docs/mcp.md`）。
@@ -195,6 +196,7 @@ HTML 原型优先用 `design_prototype` 保存修订，再把 Prototype 作为�
 - `design_catalog`：目录与选型；`view:'compact'|'detail'`，`id` 精确查询。
 - `design_recipe`：8 个页面配方的分区、组件、状态、令牌、无障碍与验收。
 - `design_mobile`：iOS/Android/HarmonyOS 规范与令牌、8 模板、8 流程样板（scaffold）、25 部件/手势模块（components/component/kit）、7 个登录交互原型（login-templates/login-template/login-scaffold）、5 个跨 App 授权登录逻辑模板（auth-flows/auth-flow：identity-chain + wecom/wechat/douyin/alipay，11 变体/19 状态/16 安全规则）、16 个授权标准部件（auth-components/auth-component/auth-kit，可按 phase 过滤：P0 8 + P1 8，含账号恢复/二次验证/风控挑战/设备会话/多账号切换/游客升级/通知偏好/第三方 SDK 清单；provider-list/scope-consent/transaction-status/qr-login-panel/result-recovery/phone-bind-form/conflict-resolver/linked-identity-list）、4 家 P2 扩展 Provider 标准件（auth-providers/auth-provider：passkey/apple/google/enterprise-sso，8 变体/22 官方来源/21 专项场景）、AuthErrorTaxonomy 与 AuthProviderAdapter 契约（auth-contracts，17 错误码/17 一致性场景）、对比与多端导出。
+- `design_ai_native`：AI-native 接口设计与 AI 访问调度；`list` / `principles` / `patterns` / `pattern` / `scheduling` / `templates` / `template` / `scaffold` / `checklist`。
 - `design_dsh`：DSH 插件设计与交互引擎；`list` / `profile` / `tokens`（116 个 --dsw-* 令牌，light/dark）/ `rules`（27 条）/ `patterns`（7 个插件 UI 模式）/ `audit`（DSH 契约启发式）/ `export`（css/json/dtcg）。
 - `design_tokens`：导入 DTCG / Tokens Studio / Figma Variables / 扁平令牌，对比 12 槽位覆盖、暗色缺口与源令牌映射。
 - `design_export`：把上述任一格式编译成 CSS / SCSS / JS / JSON / Swift / Android XML。

@@ -8,14 +8,14 @@
 design_entry({})                          // 30 秒能力地图：工具、模块、场景路由、工作流、护栏
 design_entry({ goal: '移动端拖拽排序组件' }) // 按自然语言目标返回最相关路线与工具
 design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 7 个登录交互原型 / 5 个跨 App 授权逻辑模板 / 16 个授权标准部件（P0 8 + P1 8，7 类）/ 4 家 P2 扩展 Provider（8 变体）/ 契约 / 配方 / 系统与引擎
-design_entry({ section: 'tools' })        // 22 个工具的用途与 actions
+design_entry({ section: 'tools' })        // 23 个工具的用途与 actions
 design_entry({ section: 'routes' })       // 全部场景路由与每步调用示例
 design_entry({ section: 'all' })          // 完整能力手册
 ```
 
 一次 `design_entry({})` 或 `design_entry({ goal })` 返回：
 
-- **22 个工具 / 11 个技能**：按领域给出用途与起手调用，不再遗漏或猜工具名；
+- **23 个工具 / 12 个技能**：按领域给出用途与起手调用，不再遗漏或猜工具名；
 - **可直接使用的模块货架**：
   - 移动模板 8 个：onboarding、sign-in、home-tabs、list-detail、settings、bottom-sheet、checkout、feedback-states；
   - 流程样板 8 × 3 端：每个模板可由 `design_mobile({ action: 'scaffold' })` 生成 iOS / Android / HarmonyOS 自包含可交互 HTML；
@@ -24,6 +24,7 @@ design_entry({ section: 'all' })          // 完整能力手册
 - **跨 App 授权登录逻辑模板 5 个**：统一身份链编排 `identity-chain` + 企业微信 `wecom` / 微信 `wechat` / 抖音 `douyin` / 支付宝 `alipay`（11 个实现变体、19 个状态、16 条必须安全规则、29 个官方来源，捕获 2026-12-16）；`design_mobile({ action: 'auth-flows' })` 列表，`auth-flow({ flowId | providerId, variantId? })` 获取官方入口、服务端换取、身份链、决策表与边界。
 - **授权标准部件 16 个 / 7 类（P0 8 + P1 8）**：P0 `entry` `auth-provider-list`、`authorize` `auth-scope-consent` / `auth-transaction-status` / `qr-login-panel` / `auth-result-recovery`、`binding` `phone-bind-form` / `account-conflict-resolver`、`account` `linked-identity-list`；P1 `recovery-security` `account-recovery-panel` / `reauth-dialog` / `risk-challenge-panel`、`sessions` `session-device-list` / `account-switcher` / `guest-upgrade-sheet`、`privacy` `auth-notice-preferences` / `third-party-sdk-notice`。`auth-components` 列表（可按 `phase: P0|P1`、`category` 过滤）/ `auth-component` 契约（带 `platformId` 生成独立演示 HTML）/ `auth-kit` 16 部件整合库（约 1.1MB，srcdoc 沙箱 iframe）；另 `auth-contracts` 提供 **AuthErrorTaxonomy**（17 个 `AUTH_*` 错误码、重试策略、恢复动作、已核实 Provider 信号映射）与 **AuthProviderAdapter v1.0.0**（方法/能力/不变量/17 一致性场景 + 4 家 10 个实现变体能力声明（另有 identity-chain 的 authorization-code 编排变体，逻辑模板共 11 个变体），`unknown/to_verify` 显式标注）。详见 [docs/mobile-auth-components.md](docs/mobile-auth-components.md)。
 - **P2 扩展 Provider 标准件 4 家 / 8 变体**：`passkey`（WebAuthn 平台认证器 / 跨设备 hybrid）、`apple`（Sign in with Apple 原生 / Web REST）、`google`（Web OIDC / 原生 Credential Manager·SDK）、`enterprise-sso`（企业 OIDC + PKCE / SAML 2.0 Web SSO）；`auth-providers` 列表（可按 category=passwordless / consumer-idp / enterprise-sso 过滤）/ `auth-provider({ providerId, variantId? })` 详情（别名支持 webauthn、通行密钥、苹果登录、siwa、谷歌登录、sso、oidc、saml）。每家含官方入口与授权步骤、身份作用域、安全护栏、AuthProviderAdapter 方法映射、能力声明、22 个官方来源与 21 个专项一致性场景，`unknown/to_verify` 显式标注；复用既有 16 个标准部件与 AuthErrorTaxonomy/AuthProviderAdapter，不重写页面或状态机。不是平台官方 SDK/RP/SP/IdP 实现。详见 [docs/mobile-auth-providers.md](docs/mobile-auth-providers.md)。
+  - **AI-native 接口设计与访问调度（`design_ai_native`）**：11 条 AI-native 设计原则、8 个界面模式、16 个原创自包含可交互 HTML 原型（desktop/mobile：agent-chat / copilot-in-context / artifact-review / approval-checkpoint / long-running-task / ai-preferences-controls / ai-access-console / agent-handoff）、10 个 AI 访问调度模式（4 层：控制面/调度面/执行面/观测面）+ Design Hub 参考访问策略（工具分级/预算/重试/租约/长任务/审计，参考而非运行时强制）、16 项验收检查表；动作：`list` / `principles` / `patterns` / `pattern` / `scheduling` / `templates` / `template` / `scaffold` / `checklist`。已拉取上游开放许可参考快照：OpenAI Apps SDK UI（MIT tokens/README）、MCP Apps 官方示例壳（Apache-2.0/MIT）；调研 shadcn/ui AI Elements、Vercel AI Elements（迁移/弃用未拉取）、Apple HIG Generative AI、PAIR、HAX、AG-UI、A2A、MCP Tasks。原则/策略为 adapter 整理与官方资料转述，不是厂商认证；原创原型为本地演示，不调用真实模型、不发网络请求、不处理真实用户数据。详见 [docs/ai-native.md](docs/ai-native.md)、[docs/ai-native-research.md](docs/ai-native-research.md)。
   - 页面配方 8 个：dashboard、settings-form、data-table、marketing-hero、mobile-checkout、empty-state、auth、pricing；
 - 设计系统 22 个 / 设计引擎 23 个（`design_catalog({ view: 'compact' })` 查看全部，含 DSH 插件设计引擎）；
 - **场景路由与工作流**：选系统、做令牌、做页面、移动样板/部件库、原型证据与验收、平面/印前、3D、视频、ComfyUI、资产与项目交接；
@@ -67,6 +68,8 @@ design_mobile({ action: 'auth-component', componentId: 'qr-login-panel', platfor
 design_mobile({ action: 'auth-kit', platformId: 'ios' }) // 16 部件整合库（srcdoc 沙箱 iframe，约 1.1MB）
 design_mobile({ action: 'auth-contracts' }) // 错误分类 + Provider Adapter 契约 + 能力声明 + 一致性场景
 design_mobile({ action: 'auth-providers' }) // P2 扩展 Provider：4 家 / 8 变体 / 22 官方来源 / 21 专项场景
+design_ai_native({ action: 'scheduling' }) // AI-native：4 层 / 10 调度模式 + Design Hub 参考访问策略
+design_ai_native({ action: 'scaffold', templateId: 'ai-agent-chat', viewport: 'desktop' }) // 16 个原创原型之一
 design_mobile({ action: 'auth-provider', providerId: 'passkey', variantId: 'platform-authenticator' })
 design_mobile({ action: 'auth-provider', providerId: '苹果登录', variantId: 'web-redirect' }) // 别名解析
 design_mobile({ action: 'auth-provider', providerId: 'enterprise-sso', variantId: 'saml2-websso' })
@@ -84,9 +87,9 @@ design-hub entry 移动端手势组件        # 目标路由
 design-hub entry --json             # 机器可读 JSON（含 tools / modules / routes / workflows）
 design-hub call design_entry section=modules
 design-hub call design_entry goal="做一张 A4 海报"
-design-hub tools                    # 仅 Host 工具名单（22 个）
+design-hub tools                    # 仅 Host 工具名单（23 个）
 design-hub skill list               # 仅技能名单（11 个）
-design-hub mcp --print-config       # 生成 MCP 客户端配置（stdio，22 个工具）
+design-hub mcp --print-config       # 生成 MCP 客户端配置（stdio，23 个工具）
 design-hub mcp --print-config --tools core  # 只暴露 9 个高频工具
 design-hub dsh action=profile       # DSH 插件设计引擎
 design-hub dsh action=tokens theme=dark
@@ -100,6 +103,9 @@ design-hub mobile action=auth-component componentId=account-recovery-panel platf
 design-hub mobile action=auth-component componentId=auth-result-recovery platformId=ios
 design-hub mobile action=auth-kit platformId=ios
 design-hub mobile action=auth-contracts
+design-hub ai-native action=list
+design-hub ai-native action=scheduling
+design-hub ai-native action=scaffold templateId=ai-agent-chat viewport=desktop
 design-hub mobile action=auth-providers
 design-hub mobile action=auth-provider providerId=passkey variantId=platform-authenticator
 ```
@@ -115,7 +121,7 @@ Windows 包内启动器：`design-hub/bin/design-hub.cmd`。
 
 ## 3. MCP 适配器（stdio · 给其他 AI 客户端）
 
-设计中心提供零依赖 stdio MCP server **`design-hub-mcp`**（也可用 `design-hub mcp` 启动）。它把 22 个工具通过标准 MCP 暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等；每次 `tools/call` 桥接到运行中的本机 Host，返回与原生工具相同的渲染文本。
+设计中心提供零依赖 stdio MCP server **`design-hub-mcp`**（也可用 `design-hub mcp` 启动）。它把 23 个工具通过标准 MCP 暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等；每次 `tools/call` 桥接到运行中的本机 Host，返回与原生工具相同的渲染文本。
 
 ```bash
 design-hub mcp --print-config                 # 带绝对路径的 mcpServers JSON
@@ -136,7 +142,7 @@ design-hub-mcp --help                         # 选项与配置示例
 }
 ```
 
-- 工具集：`--tools all`（默认 22）/ `core`（9 个高频）/ `entry`（只有 `design_entry`）/ 自定义逗号分隔工具名；也可用 `DESIGN_HUB_MCP_TOOLS`。
+- 工具集：`--tools all`（默认 23）/ `core`（9 个高频）/ `entry`（只有 `design_entry`）/ 自定义逗号分隔工具名；也可用 `DESIGN_HUB_MCP_TOOLS`。
 - 协议：stdio 换行分隔 JSON-RPC 2.0；支持 `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05`（更新的客户端请求协商回 `2025-11-25`）；能力为 tools，`initialize.instructions` 同样引导先调 `design_entry`；工具结果带 Host 原生渲染文本，`ok:false` 转为 `isError:true`。
 - 前置条件：Node.js >= 20，且本机已启动启用了设计中心插件的 DeepSeek Harness（Host 必须运行）。适配器只连回环地址，不监听端口、不保存凭据；Host 未运行时仍可从静态清单 `tools/list`，调用返回明确错误。
 - 项目级工具建议显式传 `projectPath`。DSH 原生 `@deepseek-ai/dsh-mcp-client` 配置示例（`toolLoading: on-demand`）与完整边界见 [docs/mcp.md](docs/mcp.md)。
@@ -159,7 +165,7 @@ design-hub-cli    CLI 接入与工具发现
 
 文件版：`design-hub/skills/*.md`。技能按需加载；**只知道“想做什么”而不知道用哪个技能/工具时，先调 `design_entry({ goal })`**。
 
-## 5. 工具（22 个）
+## 5. 工具（23 个）
 
 ```text
 design_entry      design_catalog    design_plan       design_recipe

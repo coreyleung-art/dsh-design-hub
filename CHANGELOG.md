@@ -2,6 +2,56 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.43.0] - 2026-12-16
+
+# v2.43.0 — 新增 AI-native 接口设计与 AI 访问调度模块（`design_ai_native`）
+
+新增 Design Hub 第 **23** 个工具 **`design_ai_native`** 与第 **12** 个技能 **`design-ai-native`**，并通过 `design_entry`、全局提示、技能路由、MCP instructions、CLI 让所有访问 Design Hub 的 AI 都知道 **AI-native 界面如何设计**、**AI 的访问调度如何设计**。
+
+## 一、新增模块内容（知识包版本 `2026.12.1`，捕获 `2026-12-16`）
+
+- **11 条 AI-native 设计原则**：意图优先、能力与边界透明、人类保留控制权（取消/编辑/重试/撤销）、重要/不可逆操作先确认、有据可查/溯源与不确定性、结构化工件优先于无限聊天、渐进披露、具体诚实的过程与错误反馈、隐私与数据最小化、包容与无障碍/非 AI 回退、反馈评测与持续改进闭环。每条含 do / don't、自检问题、官方来源引用（`principles`，支持 category/query 过滤）。
+- **8 个 AI-native 界面模式**：`agent-chat` 对话助手、`copilot-in-context` 上下文嵌入式副驾、`artifact-review` 生成工件审阅、`approval-checkpoint` 高风险动作审批、`long-running-task` 长任务进度与恢复、`ai-preferences-controls` AI 记忆/数据/偏好控制、`ai-access-console` AI 访问调度控制台、`agent-handoff` AI→人工无缝转接；每个含适用场景、解剖、状态、无障碍、反模式、指标、关联原则（`patterns` / `pattern({ id })`）。
+- **16 个原创自包含可交互 HTML 原型**：8 模板 × `desktop` / `mobile`，每个约 15–19KB，内联 CSS/JS、无外部资源/网络请求/真实模型调用/真实用户数据；带响应式/暗色 CSS、可见焦点、语义按钮与标签、role=status/aria-live、progressbar、reduced-motion 降级；可在本地交互验证（示例提示/模拟流式/停止/引用/反馈/应用草稿/审批与拒绝/参数修改/暂停恢复取消/偏好保存/控制台刷新暂停与高负载/转人工同意与排队）。
+- **AI 访问调度设计（`scheduling`）**：
+  - 4 层架构：控制面 / 调度面 / 执行面 / 反馈与观测面；
+  - 10 个模式：`discover-before-execute` 先发现后执行、`intent-routing` 意图路由与风险分级、`admission-budget` 准入预算、`priority-fair-queue` 优先级+加权公平+防饿死、`async-long-jobs` 异步长任务生命周期、`idempotency-retry` 幂等键+有限重试+退避抖动、`resource-leases` 租约锁+乐观并发、`context-output-budget` 上下文/输出预算、`streaming-backpressure` 流式事件/心跳/背压、`circuit-breaker-observability` 熔断/降级/全链路观测；
+  - 8 字段请求信封、8 状态长任务状态机（queued/running/paused/awaiting-input/succeeded/failed/cancelled/expired）；
+  - **Design Hub 参考访问策略**：4 类工具分级（read-only / generate-local / shared-write / high-risk-external）、入口模式、预算/并发建议、4 类错误重试规则（仅临时/429 可有限重试；写结果不确定仅在幂等键下重试或读状态核实）、审计字段与未来运行时演进。明确标注为设计建议、**不代表当前运行时已强制实施**。
+- **16 项验收检查表**（`checklist`）：interface 8 + scheduling 8，支持 group/query 过滤。
+- **11 个指南/标准来源**：Apple HIG Generative AI（页面变更记录 2026-06-08）/ Machine Learning、Google PAIR Guidebook v2 Patterns、Microsoft HAX Playbook、shadcn/ui AI Elements、OpenAI Apps SDK UI、MCP Apps、MCP Tasks（2025-11-25 experimental）、AG-UI、A2A（另记 Vercel AI Elements 迁移/弃用）。官方资料转述，不复制受限素材。
+
+## 二、上游标准化模板调研与实际拉取
+
+调研结论与许可记录见 `docs/ai-native-research.md`，快照与 SHA-256 见 `templates/ai-native/upstream/NOTICE.md`。
+
+- **已拉取（开放许可，原样未修改，2026-12-16）**：
+  - **OpenAI Apps SDK UI**（`openai/apps-sdk-ui`，MIT，commit `0f00143c7a639906f1621fe58e1b6be7b5bea46d`）：`LICENSE`、`README.md`、`.storybook-base/components/tokens.ts`（约 50KB 官方设计令牌参考）。MIT README 说明其为 ChatGPT Apps 的轻量可访问设计系统（设计令牌、Tailwind 4、Radix 组件、暗色/响应式工具）。
+  - **MCP Apps / ext-apps**（`modelcontextprotocol/ext-apps`，Apache-2.0（新贡献）/ MIT（既有贡献）+ 文档 CC-BY-4.0，commit `ceb8dba531b4b381f9167b850ee30c221c806e8f`）：`LICENSE`、`README.md`、`examples/basic-host/index.html`、`examples/basic-host/sandbox.html`、`examples/basic-server-preact/mcp-app.html`、`examples/basic-server-preact/README.md`。官方示例壳引用构建期资源，仅作结构与契约参考，不是可直接运行的完整应用或安全沙箱。
+- **仅标准/模式参考，未复制代码或素材**：当前官方 **shadcn/ui AI Elements**（复制进项目的 agentic 界面组合模式，无 npm 包）；**Vercel AI Elements**（README 明确迁移至 shadcn/ui、2026 年 11 月底弃用，故不拉取旧组件）；Apple HIG / PAIR / HAX（文档版权/非代码许可，仅引用）；AG-UI / A2A / MCP Tasks（协议概念，未复制 SDK）。
+- 上游快照不参与运行时原创 HTML 生成，不代表上游对 Design Hub 认可。
+
+## 三、接入
+
+- `index.js`：注册 `design_ai_native` 为第 23 个工具，9 个动作 `list / principles / patterns / pattern / scheduling / templates / template / scaffold / checklist`，schema 含 `id / templateId / viewport / category / query / topic / group`；错误动作/category/origin/topic/group/template/viewport 返回 `ok:false` 与可选列表。
+- `lib/ai-native-data.js`、`lib/ai-native-templates.js`、`lib/ai-native.js`：知识数据、16 个原创原型生成器、渲染/校验/动作分发。`validateAiNativeCatalog()` 校验目录/来源/模板/快照/文档。
+- `lib/skill.js` + `skills/design-ai-native.md`：第 12 个全局技能；`design-master`、全局设计提示 `DESIGN_PROMPT_SECTION`（23 个工具索引/12 个技能）、`design-hub-cli` 技能内容同步 AI-native 路由/命令。`design-master` 便携副本同步。
+- `lib/entry.js`：新增 `ai-native` 场景路线（关键词 AI-native、Copilot、审批门、长任务、AI 访问调度、限流、配额、幂等、熔断、MCP Apps、AG-UI、A2A 等）、workflow、模块清单/计数（`aiNativeSources/Principles/Patterns/OriginalTemplates/UpstreamSnapshots/Scaffolds/SchedulingPatterns/Checklist`）、CLI 命令、边界护栏；总览/目标/完整模块渲染已同步。
+- `lib/mcp-server.js` + `lib/mcp-tool-manifest.json`：MCP instructions 更新为 23 个设计工具并说明 `design_ai_native`；manifest 重建（23 工具，紧凑 schema 约 48.8KB→文档约 49KB）；`--tools core` 仍为 9 个高频工具。
+- `lib/plugin-registry.js`：版本 2.43.0，工具/技能加入 registry，新增能力 `ai-native-interface-design`、`ai-native-access-scheduling`、`ai-native-prototypes`、`ai-native-upstream-snapshots` 与关联说明；`scripts/verify.mjs` 校验新增交付物与 registry 工具/技能。
+- `package.json` files 新增 3 个 lib 文件与 `templates/ai-native/upstream`。
+- 文档：新增 `docs/ai-native.md`、`docs/ai-native-research.md`、`templates/ai-native/upstream/NOTICE.md`；更新 README（新增 v2.43 章节）、ENTRY、docs/mcp、docs/dsh-plugin-design、docs/mobile-auth*；既有文档的当前工具/技能计数与 verify 计数同步（23 工具/12 技能/39 passed）。
+
+## 四、测试
+
+- 新增 `tests/ai-native.test.mjs`：**113 项检查通过**（目录校验/计数/11 原则/8 模式/10 调度模式/4 层/16 检查表、完整调度策略字段、上游快照存在/许可/commit/文件大小、16 个原型逐个生成与 JS 语法/自包含/无网络/无障碍/交互标记、非法参数、全部渲染/工具 schema/执行/output render、mentions 23 工具/12 技能/entry goal/模块总览/技能/全局提示/MCP manifest/instructions/registry）。
+- 回归：`entry` **86**、`mcp` **96**、`skills` **77**（原 74 + 3? 实际验证 77）、`dsh-design` **82**、`mobile-auth-components` **319**、`mobile-auth` **170**、`mobile-auth-p2` **70**；全仓 `node scripts/verify.mjs`：**39 passed, 2 skipped, 0 failed**（跳过项仍为既有浏览器取证与视频帧环境条件）。
+- 发布后计划实测：重载 Host 后原生 `design_ai_native`（list/principles/patterns/pattern/scheduling/templates/template/scaffold desktop+mobile/invalid）、`design_entry({ goal: '设计 AI-native 助手界面与 AI 访问调度' })`；CLI `design-hub ai-native` 系列与 `design-hub tools`（23/12）；MCP serverInfo 2.43.0、listTools 23、callTool `design_ai_native`；并将原型 HTML 通过 `design_prototype apply`/`design_validate` 验证。
+
+## 五、边界
+
+AI-native 原则、模式、调度策略为 Design Hub adapter 整理与官方公开指南/协议转述，不是厂商认证、法律意见或合规审计；`designHubAccessPolicy` 是设计建议，不代表当前运行时已强制配额/队列/幂等/租约；16 个原创 HTML 原型是本地交互演示（不调用真实模型、无网络请求、无真实用户数据），不替代真实用户测试、无障碍/安全/隐私/法务评审、压力测试或生产审批实现；上游快照归原项目并按原许可使用、未修改、仅参考不参与运行时生成；MCP Tasks 为 experimental，协议可能演进；官方指南/组件与协议版本需接入前按最新官方来源复核。
+
 ## [2.42.0] - 2026-12-16
 
 # v2.42.0 — P2 扩展 Provider 标准件（passkey / apple / google / enterprise-sso）

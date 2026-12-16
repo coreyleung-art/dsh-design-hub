@@ -37,7 +37,7 @@ design-hub mobile action=auth-flow flowId=identity-chain
 design-hub mobile action=auth-flow flowId=wechat variantId=web-qr-login
 ```
 
-MCP（`design-hub-mcp`）自动获得同一 `design_mobile` 工具与新 schema（本版本仍为 22 个工具 / 11 个技能）。技能 `design-mobile` 的说明与便携副本已同步更新。
+MCP（`design-hub-mcp`）自动获得同一 `design_mobile` 工具与新 schema（当前为 23 个工具 / 12 个技能）。技能 `design-mobile` 的说明与便携副本已同步更新。
 
 ## 2. 登录交互原型模板（7 个）
 

@@ -87,6 +87,6 @@ design_mobile({ action: 'auth-provider', providerId: 'sso', variantId: 'saml2-we
 ## 6. 测试与验收
 
 - 新增 `tests/mobile-auth-p2.test.mjs`：**70 项检查通过**（P2 目录/来源/能力声明校验、别名、4 家 × 变体详情、方法映射、信号映射、21 个专项场景、各 Provider 官方事实/边界断言、`validateAuthProviderAdapter` 扩展 Provider 支持、render、`design_mobile` 新动作/错误/schema/工具执行、与核心契约回归兼容）。
-- 回归：`tests/mobile-auth-components.test.mjs` 319 项、`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 86 项、`tests/mcp.test.mjs` 96 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs`：**38 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
+- 回归：`tests/mobile-auth-components.test.mjs` 319 项、`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 86 项、`tests/mcp.test.mjs` 96 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs`：**39 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
 - 运行态实测：`design_mobile` 动作总数为 22（新增 `auth-providers`、`auth-provider`）；`auth-providers` 返回 4 家 / 8 变体 / 22 来源 / 21 专项场景；`auth-provider` 支持 `variantId` 与别名；核心 `auth-flows`/`auth-flow`/`auth-contracts`/`auth-components` 回归不变；`design_entry` 关键词、步骤、CLI 与护栏已同步。
 - 相关文档：[授权登录与账号安全标准部件](mobile-auth-components.md)、[登录交互原型与跨 App 授权逻辑](mobile-auth.md)、[MCP 适配器](mcp.md)、[design-mobile 技能](../skills/design-mobile.md)。
