@@ -7,7 +7,7 @@
 ```js
 design_entry({})                          // 30 秒能力地图：工具、模块、场景路由、工作流、护栏
 design_entry({ goal: '移动端拖拽排序组件' }) // 按自然语言目标返回最相关路线与工具
-design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 配方 / 系统与引擎
+design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 7 个登录交互原型 / 5 个跨 App 授权逻辑模板 / 配方 / 系统与引擎
 design_entry({ section: 'tools' })        // 22 个工具的用途与 actions
 design_entry({ section: 'routes' })       // 全部场景路由与每步调用示例
 design_entry({ section: 'all' })          // 完整能力手册
@@ -19,7 +19,9 @@ design_entry({ section: 'all' })          // 完整能力手册
 - **可直接使用的模块货架**：
   - 移动模板 8 个：onboarding、sign-in、home-tabs、list-detail、settings、bottom-sheet、checkout、feedback-states；
   - 流程样板 8 × 3 端：每个模板可由 `design_mobile({ action: 'scaffold' })` 生成 iOS / Android / HarmonyOS 自包含可交互 HTML；
-  - 部件与手势模块 **25 个 / 5 类**：输入与操作、选择控件、反馈与浮层、结构与手势、手势动作（pull-refresh、drag-sort、swipe-dismiss、long-press-menu、double-tap-zoom）；整合页用 `kit`，单模块用 `component`；
+- 部件与手势模块 **25 个 / 5 类**：输入与操作、选择控件、反馈与浮层、结构与手势、手势动作（pull-refresh、drag-sort、swipe-dismiss、long-press-menu、double-tap-zoom）；整合页用 `kit`，单模块用 `component`；
+- **登录交互原型模板 7 个**：`auth-entry` / `auth-consent` / `qr-login` / `app-return-auth` / `phone-bind` / `account-link` / `identity-conflict`；`design_mobile({ action: 'login-templates' })` 查看，`login-template` 详情，`login-scaffold({ templateId, platformId })` 生成 iOS/Android/HarmonyOS 三端自包含可交互 HTML 原型（本地演示，不连真实 provider、不生成真实二维码/短信）。
+- **跨 App 授权登录逻辑模板 5 个**：统一身份链编排 `identity-chain` + 企业微信 `wecom` / 微信 `wechat` / 抖音 `douyin` / 支付宝 `alipay`（11 个实现变体、19 个状态、16 条必须安全规则、29 个官方来源，捕获 2026-12-16）；`design_mobile({ action: 'auth-flows' })` 列表，`auth-flow({ flowId | providerId, variantId? })` 获取官方入口、服务端换取、身份链、决策表与边界。
   - 页面配方 8 个：dashboard、settings-form、data-table、marketing-hero、mobile-checkout、empty-state、auth、pricing；
 - 设计系统 22 个 / 设计引擎 23 个（`design_catalog({ view: 'compact' })` 查看全部，含 DSH 插件设计引擎）；
 - **场景路由与工作流**：选系统、做令牌、做页面、移动样板/部件库、原型证据与验收、平面/印前、3D、视频、ComfyUI、资产与项目交接；
@@ -41,6 +43,26 @@ design_dsh({ action: 'export', format: 'css' }) // 也支持 json / dtcg
 - **特别记住**：`--dsw-alias-brand-primary` 是中性墨色（#0F1115 / #F9FAFB），**不是蓝色**；交互强调/焦点蓝是 `--dsw-alias-state-business-primary`（#4176E6 / #7AAAFF）；`done` 是紫色（#7C3AED / #A78BFA）。
 - 完整说明：[docs/dsh-plugin-design.md](docs/dsh-plugin-design.md)；为 DSH 设计插件界面时先加载 `design-dsh-plugin` 技能。
 
+### 登录交互原型与跨 App 授权登录（`design_mobile` 扩充）
+
+登录页、第三方授权入口、授权同意、扫码状态、App 拉起/回跳、手机号绑定、账号中心身份链与身份冲突/合并确认，统一用 `design_mobile` 的 `login-*` 动作；企业微信、微信、抖音、支付宝的跨 App 授权登录逻辑用 `auth-*` 动作。
+
+```js
+design_mobile({ action: 'login-templates' })
+design_mobile({ action: 'login-template', templateId: 'identity-conflict' })
+design_mobile({ action: 'login-scaffold', templateId: 'auth-entry', platformId: 'ios' }) // android / harmonyos 同样支持
+design_mobile({ action: 'auth-flows' })
+design_mobile({ action: 'auth-flow', flowId: 'identity-chain' })
+design_mobile({ action: 'auth-flow', flowId: 'wecom', variantId: 'in-app-oauth' })
+design_mobile({ action: 'auth-flow', flowId: 'wechat', variantId: 'web-qr-login' })
+design_mobile({ action: 'auth-flow', flowId: 'douyin', variantId: 'web-scan-login' })
+design_mobile({ action: 'auth-flow', flowId: 'alipay', variantId: 'web-redirect' })
+```
+
+- 关键事实：企业微信成员 `userid` / 非成员 `openid`，`snsapi_privateinfo` 必须 `agentid`（否则按 base 且无敏感信息），code 一次 5 分钟；微信 App 原生 scope 只能 `snsapi_userinfo`、网站扫码 `snsapi_login`，`openid` 应用级、`unionid` 同一开放平台账号级；抖音 `open_id` 应用级、`union_id/unionid` 同开发者/同主体条件内，网站应用当前为扫码登录；支付宝 `open_id` 应用级、`user_id` 退役中，`auth_code` 一次有效 3 分钟至 24 小时动态，`auth_base` 静默基础 / `auth_user` 主动同意。
+- 安全边界：密钥只在服务端；授权码一次性短时效仅服务端兑换；state/transaction 绑定会话、一次性校验；身份只信服务端换取结果；禁止静默合并账号；签发自有会话而非 provider token；始终有手机号等替代登录与取消/拒绝/过期恢复。
+- 完整对照表、流程图、来源与边界：[docs/mobile-auth.md](docs/mobile-auth.md)。原型是本地交互演示，逻辑模板不是可直接上线的 SDK/后端；生产接入以官方最新文档与真实沙箱为准。
+
 ## 2. CLI 与 Agent 工具共用同一个入口
 
 ```bash
@@ -55,6 +77,10 @@ design-hub mcp --print-config       # 生成 MCP 客户端配置（stdio，22 �
 design-hub mcp --print-config --tools core  # 只暴露 9 个高频工具
 design-hub dsh action=profile       # DSH 插件设计引擎
 design-hub dsh action=tokens theme=dark
+design-hub mobile action=login-templates
+design-hub mobile action=login-scaffold templateId=auth-entry platformId=ios
+design-hub mobile action=auth-flow flowId=identity-chain
+design-hub mobile action=auth-flow flowId=wechat variantId=web-qr-login
 ```
 
 没有 `design-hub` 命令时：
@@ -146,7 +172,7 @@ DESIGN_HUB_URL
 ## 7. 使用原则
 
 - 直接 UI 设计优先加载 `design-master`，第一件事是 `design_entry` 或 `design_entry({ goal })`；
-- 只做移动端规范/样板/部件与手势库 → 加载 `design-mobile`，`design_mobile({ action: 'list' })` 会列出模板、流程样板与 25 个模块；
+- 只做移动端规范/样板/部件与手势库，或登录页交互原型/跨 App 授权登录（企业微信/微信/抖音/支付宝）→ 加载 `design-mobile`，`design_mobile({ action: 'list' })` 会列出模板、流程样板、25 个模块、7 个登录交互原型模板与 5 个跨 App 授权登录逻辑模板；
 - 终端、CI、其他 Agent 框架用 `design-hub-cli` + `design-hub entry [goal]`；
 - 其他 MCP 客户端用 `design-hub-mcp`（或 `design-hub mcp`），先用 `design-hub mcp --print-config` 获取配置；
 - 不凭记忆编造设计系统、令牌、色值、印刷参数、3D 预算或视频规则；

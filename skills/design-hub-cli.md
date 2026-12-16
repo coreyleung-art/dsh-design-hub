@@ -18,7 +18,7 @@ design-hub entry 移动端手势组件        # 按自然语言目标返回执�
 design-hub entry --json                # 机器可读能力地图（含 tools / modules / routes）
 ```
 
-它输出当前端点、22 个工具、11 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、8 个页面配方、DSH 插件设计引擎、场景路由与护栏；完整说明见包内 `ENTRY.md`。
+它输出当前端点、22 个工具、11 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、7 个登录交互原型模板、5 个跨 App 授权登录逻辑模板（企业微信/微信/抖音/支付宝）、8 个页面配方、DSH 插件设计引擎、场景路由与护栏；完整说明见包内 `ENTRY.md`。
 
 ## MCP 适配器（stdio，给其他 AI 客户端）
 
@@ -34,7 +34,7 @@ node "<包目录>/bin/design-hub-mcp.mjs" --help  # 选项与配置说明
 - 工具裁剪：`--tools all|core|entry|name,name` 或 `DESIGN_HUB_MCP_TOOLS`；`core` 包含 `design_entry`、`design_catalog`、`design_plan`、`design_mobile`、`design_tokens`、`design_validate`、`design_prototype`、`design_evidence`、`design_gate`。
 - 前置条件：Node.js >= 20，且本机已启动启用了设计中心插件的 DeepSeek Harness（Host）。适配器只连接本机回环端点、不监听端口、不保存凭据；Host 未运行时 `tools/list` 仍可读静态清单，调用会返回明确错误。
 - 项目级工具（prototype/evidence/gate/artifact/asset/context/board）建议显式传 `projectPath`。结果是一个 text content block，不返回结构化图片块/资源；工具返回 `ok:false` 时 MCP `isError:true`。
-- DSH 原生的 `@deepseek-ai/dsh-mcp-client` 可用 `transport: stdio`、`command: node`、`args: ['<包目录>/bin/design-hub-mcp.mjs']`，22 个工具 schema 约 33KB，建议配置 `toolLoading: on-demand`；同 profile 已有原生设计工具时无需重复挂 MCP。详细配置见 `docs/mcp.md`。
+- DSH 原生的 `@deepseek-ai/dsh-mcp-client` 可用 `transport: stdio`、`command: node`、`args: ['<包目录>/bin/design-hub-mcp.mjs']`，22 个工具 schema 约 42KB，建议配置 `toolLoading: on-demand`；同 profile 已有原生设计工具时无需重复挂 MCP。详细配置见 `docs/mcp.md`。
 
 ## 发现与调用
 
@@ -43,6 +43,10 @@ design-hub tools
 design-hub call design_entry section=modules
 design-hub call design_entry goal="移动端手势组件"
 design-hub mobile action=components category=gesture
+design-hub mobile action=login-templates
+design-hub mobile action=login-scaffold templateId=auth-entry platformId=ios
+design-hub mobile action=auth-flow flowId=identity-chain
+design-hub mobile action=auth-flow flowId=wechat variantId=web-qr-login
 design-hub catalog '{"query":"dashboard"}'
 design-hub validate --file audit.json
 design-hub asset action=stats
@@ -56,7 +60,7 @@ design-hub asset action=stats
 
 Windows 也可直接调用包内 `bin\design-hub.cmd`。
 
-别名：catalog / bridge / validate / plan / recipe / tokens / context / export / artifact / asset / prototype / evidence / gate / graphic / 3d / video / run / board / registry。
+别名：catalog / bridge / validate / plan / recipe / tokens / mobile / dsh / context / export / artifact / asset / prototype / evidence / gate / graphic / 3d / video / run / board / registry。
 
 ## 端点
 

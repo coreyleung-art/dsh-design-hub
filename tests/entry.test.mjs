@@ -56,7 +56,7 @@ check('tool invalid section fallback', (await definition.execute({ section: 'nop
 
 // Overview must really enumerate the module shelf, not just counts.
 check('overview compact', overview.length > 4500 && overview.length < 14000)
-check('overview counts', overview.includes('22 个工具') && overview.includes('11 个技能') && overview.includes('22 个设计系统') && overview.includes('23 个设计引擎') && overview.includes('25 个部件/手势模块（5 类）') && overview.includes('8 个页面配方') && overview.includes('DSH 插件 UI / 交互设计'))
+check('overview counts', overview.includes('22 个工具') && overview.includes('11 个技能') && overview.includes('22 个设计系统') && overview.includes('23 个设计引擎') && overview.includes('25 个部件/手势模块（5 类）') && overview.includes('7 个登录交互原型模板') && overview.includes('5 个跨 App 授权登录逻辑模板（4 家 Provider）') && overview.includes('8 个页面配方') && overview.includes('DSH 插件 UI / 交互设计'))
 check('overview all tool names', names.every((name) => overview.includes('`' + name + '`')))
 check('overview all kit ids', manifest.modules.mobile.kit.categories.flatMap((category) => category.components).every((item) => overview.includes(item.id)))
 check('overview all template ids', manifest.modules.mobile.templates.every((item) => overview.includes(item.id)))
@@ -71,7 +71,7 @@ check('overview routes', overview.includes('## 按目标直接走') && overview.
 const toolsText = renderEntry(buildDesignEntry({ section: 'tools' }))
 check('tools section', toolsText.includes('## 工具速查（22）') && names.every((name) => toolsText.includes('`' + name + '`')) && toolsText.includes('actions：list / profile / tokens') && !toolsText.includes('## 模块货架') && !toolsText.includes('## 按目标直接走'))
 const modulesText = renderEntry(buildDesignEntry({ section: 'modules' }))
-check('modules section', modulesText.includes('## 部件与手势模块') && modulesText.includes('### 手势动作（gesture，5）') && !modulesText.includes('## 工具速查'))
+check('modules section', modulesText.includes('## 部件与手势模块') && modulesText.includes('### 手势动作（gesture，5）') && modulesText.includes('## 登录交互原型模板（7）') && modulesText.includes('## 跨 App 授权登录逻辑模板（5：统一身份链 + wecom / wechat / douyin / alipay）') && modulesText.includes('`identity-chain`（orchestration）') && modulesText.includes('web-qr-login') && !modulesText.includes('## 工具速查'))
 check('modules full systems', manifest.modules.catalog.systems.every((item) => modulesText.includes('`' + item.id + '` ' + item.name)))
 check('modules full components names', ['拖拽排序 DragSort', '双击放大 DoubleTapZoom', '下拉刷新 PullToRefresh', '滑动关闭 SwipeDismiss', '长按菜单 LongPressMenu'].every((name) => modulesText.includes(name)))
 const routesText = renderEntry(buildDesignEntry({ section: 'routes' }))
@@ -84,7 +84,7 @@ check('commands section MCP', commandsText.includes('design-hub mcp --print-conf
 const guardrailsText = renderEntry(buildDesignEntry({ section: 'guardrails' }))
 check('guardrails section', guardrailsText.includes('official / official-source 与 adapter') && guardrailsText.includes('移动样板/部件库是原创 HTML 演示起点') && !guardrailsText.includes('## 工具速查'))
 const allText = renderEntry(buildDesignEntry({ section: 'all' }))
-check('all section complete', allText.includes('## 工具速查（22）') && allText.includes('## 设计系统（22）') && allText.includes('## 设计引擎（23）') && allText.includes('## 按目标直接走（完整步骤）') && allText.includes('## 常用工作流') && allText.includes('## CLI 与下钻') && allText.includes('## 护栏'))
+check('all section complete', allText.includes('## 工具速查（22）') && allText.includes('## 设计系统（22）') && allText.includes('## 设计引擎（23）') && allText.includes('## 登录交互原型模板（7）') && allText.includes('## 跨 App 授权登录逻辑模板（5：统一身份链 + wecom / wechat / douyin / alipay）') && allText.includes('## 按目标直接走（完整步骤）') && allText.includes('## 常用工作流') && allText.includes('## CLI 与下钻') && allText.includes('## 护栏'))
 check('render failure graceful', renderEntry({ ok: false, error: 'boom' }).includes('boom') && renderEntry(null).includes('读取失败'))
 
 // Natural-language goal routing.
@@ -102,7 +102,12 @@ check('glb goal 3d', matchedIds('审阅这个 GLB 模型并渲染转台') [0] ==
 check('video goal', matchedIds('检查视频字幕与黑帧，导出关键帧') [0] === 'video' && goalText('检查视频字幕与黑帧，导出关键帧').includes('design_video({ action: "inspect", path: "<video.mp4>" })'))
 check('tokens goal', matchedIds('给现有主题换肤，导出暗色令牌和 CSS 变量') [0] === 'tokens' && goalText('给现有主题换肤，导出暗色令牌和 CSS 变量').includes('design_tokens({ systemId: "<id>", tokens: "<现有令牌>" })') && goalText('给现有主题换肤，导出暗色令牌和 CSS 变量').includes('design_export'))
 check('prototype goal', matchedIds('保存原型截图并做无障碍验收') [0] === 'prototype-qa' && goalText('保存原型截图并做无障碍验收').includes('design_evidence({ action: "capture"'))
-check('web ui goal', matchedIds('帮我设计一个登录页') [0] === 'web-ui' && goalText('帮我设计一个登录页').includes('design_plan({ brief: "<产品、用户、平台、约束>" })'))
+check('web ui goal', matchedIds('帮我设计一个仪表盘页面') [0] === 'web-ui' && goalText('帮我设计一个仪表盘页面').includes('design_plan({ brief: "<产品、用户、平台、约束>" })'))
+const loginGoal = '帮我设计一个登录页'
+const loginGoalText = goalText(loginGoal)
+check('login goal routes to auth-login', matchedIds(loginGoal)[0] === 'auth-login' && loginGoalText.includes('登录页交互原型 / 跨 App 授权登录逻辑') && loginGoalText.includes('design_mobile({ action: "login-templates" })') && loginGoalText.includes('design_mobile({ action: "auth-flow", flowId: "identity-chain" })') && loginGoalText.includes('design_mobile({ action: "login-scaffold", templateId: "auth-entry", platformId: "ios" })'))
+const wecomGoal = '做一个企业微信授权登录页，支持微信、抖音、支付宝身份链条'
+check('auth providers goal', matchedIds(wecomGoal)[0] === 'auth-login' && goalText(wecomGoal).includes('design_mobile({ action: "auth-flows" })') && goalText(wecomGoal).includes('`design_mobile` — iOS / Android / HarmonyOS'))
 check('system goal', matchedIds('帮我做设计系统选型和计划') [0] === 'design-system' && goalText('帮我做设计系统选型和计划').includes('design_catalog({ view: "compact", query: "<可选关键词>" })'))
 check('comfy goal', matchedIds('用 ComfyUI 生成一组图并采集结果') [0] === 'comfy-run' && goalText('用 ComfyUI 生成一组图并采集结果').includes('design_run({ action: "preflight"'))
 check('assets goal', matchedIds('把本轮文稿登记到资产库并放到画布') [0] === 'workbench-assets' && goalText('把本轮文稿登记到资产库并放到画布').includes('design_artifact({ action: "add"'))
@@ -122,14 +127,14 @@ const mobileList = runMobile({ action: 'list' })
 check('mobile list scaffolds', mobileList.scaffolds.length === 8 && mobileList.counts.scaffolds === 8)
 check('mobile list components', mobileList.components.length === 25 && mobileList.counts.kitModules === 25 && mobileList.counts.kitCategories === 5)
 check('mobile list categories', mobileList.kit.categories.map((category) => category.id + ':' + category.count).join(',') === 'input:5,selection:5,feedback:5,structure:5,gesture:5')
-check('mobile list actions', mobileList.actions.includes('scaffold') && mobileList.actions.includes('components') && mobileList.actions.includes('component') && mobileList.actions.includes('kit'))
+check('mobile list actions', mobileList.actions.includes('scaffold') && mobileList.actions.includes('components') && mobileList.actions.includes('component') && mobileList.actions.includes('kit') && mobileList.actions.includes('login-templates') && mobileList.actions.includes('login-scaffold') && mobileList.actions.includes('auth-flow'))
 check('mobile list component metadata', mobileList.components.find((item) => item.id === 'drag-sort').categoryLabel === '手势动作' && mobileList.components.some((item) => item.id === 'pull-refresh'))
 const listText = renderMobileList(mobileList)
-check('mobile list render', listText.includes('## 流程样板（8 × 三端可交互 HTML）') && listText.includes('## 部件与手势模块（25 个 / 5 类）') && listText.includes('`gesture` 手势动作 · 5 个') && listText.includes('design_mobile action=kit platformId=ios'))
+check('mobile list render', listText.includes('## 流程样板（8 × 三端可交互 HTML）') && listText.includes('## 部件与手势模块（25 个 / 5 类）') && listText.includes('`gesture` 手势动作 · 5 个') && listText.includes('design_mobile action=kit platformId=ios') && listText.includes('## 登录交互原型模板（7 × 三端可交互 HTML）') && listText.includes('## 跨 App 授权登录逻辑模板（5：统一身份链 + wecom / wechat / douyin / alipay）') && listText.includes('design_mobile action=login-templates') && listText.includes('design_mobile action=auth-flows'))
 check('mobile list existing fields intact', mobileList.platforms.length === 3 && mobileList.templates.length === 8 && mobileList.counts.tokens === 241 && listText.includes('## 平台') && listText.includes('## 原创移动模板'))
 
 // Runtime prompt and skill copies carry the entry guidance.
-check('system prompt entry-first', DESIGN_PROMPT_SECTION.text.includes('design_entry({})') && DESIGN_PROMPT_SECTION.text.includes('design_entry({ goal') && DESIGN_PROMPT_SECTION.text.includes('25 个部件/手势模块'))
+check('system prompt entry-first', DESIGN_PROMPT_SECTION.text.includes('design_entry({})') && DESIGN_PROMPT_SECTION.text.includes('design_entry({ goal') && DESIGN_PROMPT_SECTION.text.includes('25 个部件/手势模块') && DESIGN_PROMPT_SECTION.text.includes('7 个登录交互原型模板') && DESIGN_PROMPT_SECTION.text.includes('5 个跨 App 授权登录逻辑模板') && DESIGN_PROMPT_SECTION.text.includes('login-templates'))
 check('system prompt mentions MCP', DESIGN_PROMPT_SECTION.text.includes('design-hub mcp --print-config') && DESIGN_PROMPT_SECTION.text.includes('design-hub-mcp') && DESIGN_PROMPT_SECTION.text.includes('docs/mcp.md'))
 const master = DESIGN_SKILLS.find((skill) => skill.name === 'design-master')
 const cliSkill = DESIGN_SKILLS.find((skill) => skill.name === 'design-hub-cli')

@@ -4,7 +4,7 @@
 
 Design Hub 把三件事放进同一个 DSH 插件：
 
-1. **设计知识**：22 个设计系统 × 23 个设计引擎，12 个语义槽位，8 个页面配方，3 个移动平台令牌包（iOS / Android / HarmonyOS）、DSH 插件设计引擎与 8 个原创移动交互模板，可执行验收标准；
+1. **设计知识**：22 个设计系统 × 23 个设计引擎，12 个语义槽位，8 个页面配方，3 个移动平台令牌包（iOS / Android / HarmonyOS）、DSH 插件设计引擎、8 个原创移动交互模板、7 个登录交互原型模板与 5 个跨 App 授权登录逻辑模板（统一身份链 + 企业微信/微信/抖音/支付宝），可执行验收标准；
 2. **设计能力**：11 个全局技能（`design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video` / `design-hub-cli` / `design-mobile` / `design-dsh-plugin`）与 22 个全局工具，任何 Agent 都能按需加载；**AI 进入先调 `design_entry`**，一次拿到能力地图、工具索引、模块清单与目标路由；
 3. **设计过程**：项目记忆、Artifact / Run 索引、批注、缩略图、方案画布、平面/印前预检、3D 资产审阅/转台/交互查看/Blender PBR、视频交付预检、官方右侧栏预览、验收与交付卡。
 
@@ -45,7 +45,24 @@ node "<设计中心包目录>/bin/design-hub-mcp.mjs" --help
 - 工具集：默认 `all` 22 个；`core` 9 个高频工具；`entry` 只有 `design_entry`；或逗号分隔自定义名字。`--tools` 或 `DESIGN_HUB_MCP_TOOLS` 控制。
 - 协议：stdio 换行分隔 JSON-RPC 2.0，能力 `tools`；支持 `2025-11-25` / `2025-06-18` / `2025-03-26` / `2024-11-05`（更新版本协商回 `2025-11-25`）；`initialize.instructions` 同样引导先调 `design_entry`。工具级 `ok:false` 转为 MCP `isError:true`，Host 故障返回 JSON-RPC 错误。
 - 要求：Node.js >= 20，且本机正在运行启用了设计中心的 DeepSeek Harness（Host 必须运行）；适配器只连本机回环地址，不监听端口、不保存凭据。Host 未运行时仍可从静态清单 `tools/list`，调用会返回明确错误；项目级工具建议显式传 `projectPath`。
-- 真实兼容验证：`@modelcontextprotocol/sdk 1.32.2` 与 DSH 内置 `@modelcontextprotocol/client 2.2.0` 均握手成功（协商 `2025-11-25`），`listTools` 22 个（含 `design_dsh`），`design_entry` / `design_mobile` / `design_dsh` 调用返回渲染文本；`tests/mcp.test.mjs` 89 项检查通过。完整配置、DSH YAML 示例、边界与排障见 [docs/mcp.md](docs/mcp.md)。
+- 真实兼容验证：`@modelcontextprotocol/sdk 1.32.2` 与 DSH 内置 `@modelcontextprotocol/client 2.2.0` 均握手成功（协商 `2025-11-25`），`listTools` 22 个（含 `design_dsh`），`design_entry` / `design_mobile` / `design_dsh` 调用返回渲染文本；`tests/mcp.test.mjs` 91 项检查通过。完整配置、DSH YAML 示例、边界与排障见 [docs/mcp.md](docs/mcp.md)。
+
+### 登录交互原型与跨 App 授权登录（v2.39 · `design_mobile` 扩充）
+
+把“登录页只会手机号/验证码”的缺口补上：`design_mobile` 新增 **7 个登录交互原型模板** 与 **5 个跨 App 授权登录逻辑模板**（统一身份链编排 `identity-chain` + 四家 provider：`wecom` 企业微信、`wechat` 微信、`douyin` 抖音、`alipay` 支付宝；共 11 个实现变体、19 个状态、16 条必须安全规则、29 个官方来源，证据捕获 2026-12-16）。
+
+```js
+design_mobile({ action: 'login-templates' }) // 7 个交互原型模板；login-template 看详情
+design_mobile({ action: 'login-scaffold', templateId: 'auth-entry', platformId: 'ios' }) // 生成三端自包含 HTML 原型
+design_mobile({ action: 'auth-flows' }) // 5 个跨 App 授权逻辑模板
+design_mobile({ action: 'auth-flow', flowId: 'identity-chain' }) // 统一身份链、决策表、状态机、安全规则
+design_mobile({ action: 'auth-flow', flowId: 'wechat', variantId: 'web-qr-login' }) // 微信网站应用扫码
+```
+
+- **7 个登录交互原型**：`auth-entry`（企业微信/微信/抖音/支付宝入口 + 手机号备用 + 协议校验）、`auth-consent`（授权同意与数据范围，头像昵称可选不默认勾选）、`qr-login`（扫码等待/已扫待确认/成功/过期/取消/刷新作废旧交易）、`app-return-auth`（App 拉起与返回：允许/取消/拒绝/过期/不可用/可重试/state 不匹配，不自动循环拉起）、`phone-bind`（首次授权后手机号绑定、已有账号不自动合并）、`account-link`（账号中心身份链绑定/解绑、至少保留一种方式、确认对话框焦点陷阱/Esc 回焦）、`identity-conflict`（脱敏候选账号、二次验证后合并、默认不合并）。每个可生成 `ios/android/harmonyos` 三端可交互 HTML；原型不连接真实 provider SDK、不生成可扫描二维码、不发送真实短信、不保存真实凭据。
+- **四家身份链关键事实**：企业微信成员 `userid` / 非成员 `openid`（`snsapi_privateinfo` 必须 `agentid`，否则降级 base；code 一次 5 分钟）；微信 App 原生 scope 只能 `snsapi_userinfo`、网站扫码 `snsapi_login`，`openid` 应用级而 `unionid` 同开放平台账号级，code 10 分钟一次兑换、access_token 约 2h/refresh 约 30 天；抖音 `open_id` 应用级，`union_id/unionid` 仅在官方开发者/同主体条件内，网站应用当前为扫码登录（JS Bridge 半屏有版本条件并回退官方授权页）；支付宝 `open_id` 应用级、`user_id` 退役中，`auth_code` 一次有效且 3 分钟至 24 小时动态有效期，`auth_base` 基础静默 / `auth_user` 主动同意。
+- **统一安全结论**：密钥/secret/私钥只在服务端；授权码一次性短时效、仅服务端兑换；state/transaction 随机绑定会话设备且一次性校验；身份只信服务端换取结果，身份键带 provider+环境+应用/租户作用域；禁止静默合并账号；签发自有会话而非复用 provider token；必须有手机号等替代登录方式与取消/拒绝/过期恢复；日志不落凭证；解绑/注销撤销关联会话并保留至少一种登录方式。
+- **边界**：这是设计/逻辑模板与官方事实摘录（官方链接与“以官方页面为准”项见 data/输出），不是可直接上线的 SDK 或后端实现；真实接入需按官方最新文档、应用审核/scope/资格与真实沙箱复核。详见 [登录交互原型与跨 App 授权登录](docs/mobile-auth.md)。
 
 ### DSH 插件设计引擎与令牌模块（v2.38 · `design_dsh`）
 
@@ -856,6 +873,8 @@ design-hub/
 ├─ lib/validate.js       # 确定性验收器（对比度/尺度/焦点/无障碍）
 ├─ lib/entry.js          # AI-native 入口：能力地图、工具索引、模块清单与目标路由
 ├─ lib/dsh-design.js     # DSH 插件设计引擎：--dsw-* 令牌、交互规则、模式、审计与导出
+├─ lib/mobile-auth.js    # 登录交互原型生成器 + 跨 App 授权逻辑模型/渲染器
+├─ lib/mobile-auth-data.js # 7 登录原型 + 5 授权逻辑模板（企业微信/微信/抖音/支付宝）+ 29 官方来源
 ├─ lib/skill.js          # 11 个全局技能与设计提示
 ├─ client.js             # Web 面板（5 个工作区，含画布模式）
 ├─ locale/{zh,en}.json   # 插件管理页显示元数据
@@ -913,7 +932,7 @@ node tests/evals.test.mjs
 node tests/routes.mjs
 ```
 
-覆盖：AI 入口能力地图/目标路由/模块清单、DSH 插件设计引擎令牌/规则/模式/审计/导出、目录/桥接/22 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
+覆盖：AI 入口能力地图/目标路由/模块清单、登录交互原型（7×3=21 个 HTML 生成/脚本编译/自包含）与 5 个跨 App 授权登录逻辑模板（企业微信/微信/抖音/支付宝身份链、状态机、安全规则、官方来源）、DSH 插件设计引擎令牌/规则/模式/审计/导出、目录/桥接/22 个工具、紧凑/详情与裁剪、对比度数学、全部规则、seeded 违规、
 6 个 brief 的计划与 100 分评分、令牌导入/缺口/暗色/非语义、Tokens Studio/Figma 适配、
 多端导出、项目记忆读写/reset、Artifact/Run 索引、批注、缩略图、平面/印前预检、3D 资产审阅/贴图/材质/转台、视频解析/预检、designHub service、画布/布局/分组/图示/领域节点/语义边/Inspector/Frame 编辑/PNG/HTML 导出、ComfyUI submit/status/collect、Blender 检测/脚本/状态、工作台前端装配/3D 查看器/视频播放、移动三端规范/令牌/模板/导出、全局技能注册/路由/提示、路由与同源检查。
 

@@ -1,6 +1,6 @@
 # Design Mobile
 
-移动端设计规范与令牌模块：把 iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的交互规则、设计引擎与分层令牌接入 Design Hub 的同一套工作流。
+移动端设计规范与令牌模块：把 iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的交互规则、设计引擎与分层令牌接入 Design Hub 的同一套工作流；另含 **7 个登录交互原型模板** 与 **跨 App 授权登录逻辑模板**（统一身份链 + 企业微信 / 微信 / 抖音 / 支付宝）。
 
 > AI 入口：进入设计中心可先 `design_entry({ goal: '移动端 …' })` 一次看到移动模板、流程样板、25 个部件/手势模块与路由；也可直接 `design_mobile({ action: 'list' })`，它会返回三端规范、8 个模板、8 个流程样板与 25 个部件/手势模块（5 类）的清单。
 
@@ -8,7 +8,9 @@
 
 - 要做 iOS、Android、HarmonyOS 原生或跨端移动界面，需要平台手势、触控区、导航、权限、字体与无障碍规则；
 - 需要三端令牌、平台差异对比，或希望把移动令牌包导出为 Swift / Android XML / ArkTS / CSS / DTCG；
-- 需要从原创移动模板（引导、登录、首页导航、列表详情、设置、底部弹层、结算、反馈态）开始写 PageSpec。
+- 需要从原创移动模板（引导、登录、首页导航、列表详情、设置、底部弹层、结算、反馈态）开始写 PageSpec；
+- 需要设计登录页、第三方授权入口、授权同意与数据范围、扫码登录状态、App 拉起/返回结果态、首次授权后绑定手机号、账号中心身份链或身份冲突/合并确认；
+- 需要评估企业微信、微信、抖音、支付宝的跨 App 授权登录逻辑（入口参数、SDK/二维码/网页流程、服务端换取、openid/open_id/unionid/userid 作用域、状态机、安全规则与常见错误）。
 
 ## 流程
 
@@ -24,6 +26,33 @@
 5. 对比：`design_mobile({ action: 'compare', platformIds: ['ios','android','harmonyos'] })` 用于发现平台差异，**不是**把同一套圆角、字号或触控尺寸硬套三端。
 6. 把移动规范接入原有流程：`design_catalog` 中 `ios` / `material3` / `harmonyos` 系统记录可参与 `design_plan({ platformId, ... })` 选型；实现后用 `design_validate` 与 `design_gate` 验收并留存证据。
 
+## 登录交互原型与跨 App 授权登录（v2.39 扩充）
+
+不要让通用移动模板的 `sign-in`（手机号/验证码/密码基础登录）承担所有跨 App 授权场景；授权登录有独立的交互状态与安全边界：
+
+1. `design_mobile({ action: 'login-templates' })` 列出 **7 个登录交互原型模板**（可用 `query` / `providerId` 过滤）：
+   - `auth-entry` 登录方式矩阵与第三方授权入口（企业微信/微信/抖音/支付宝 + 手机号备用 + 协议勾选）
+   - `auth-consent` 第三方授权同意与数据范围说明（基础身份必选、头像昵称可选不默认勾选、暂不授权）
+   - `qr-login` 扫码登录状态机（等待扫码 / 已扫码待确认 / 成功 / 过期 / 取消 / 刷新作废旧交易）
+   - `app-return-auth` App 拉起授权与返回结果态（允许/取消/拒绝/过期/未安装不可用/可重试失败/state 不匹配；不自动循环拉起）
+   - `phone-bind` 首次授权后手机号绑定与已有账号识别（演示码 123456；已有账号提示“绑定并登录 / 登录已有账号 / 取消”，不自动合并）
+   - `account-link` 账号中心身份链绑定/解绑（至少保留一种登录方式；解绑确认对话框、焦点陷阱、Esc 回焦）
+   - `identity-conflict` 身份冲突/多账号合并确认（脱敏线索；二次验证后才可合并；默认不合并、取消保持原状）
+2. `design_mobile({ action: 'login-template', templateId })` 查看阶段、交互、状态、无障碍、关联安全规则与原型特征；`design_mobile({ action: 'login-scaffold', templateId, platformId: 'ios'|'android'|'harmonyos', brand? })` 生成对应三端自包含可交互 HTML（`login-<templateId>-<platform>.html`），可交给 `design_prototype({ action: 'apply', title, html })`。**原型不连接真实 provider SDK、不生成可扫描二维码、不发送真实短信、不保存真实凭据**；二维码/验证码均为本地演示。
+3. `design_mobile({ action: 'auth-flows' })` 列出 **5 个跨 App 授权登录逻辑模板**：`identity-chain`（统一身份链编排，orchestration）+ `wecom` / `wechat` / `douyin` / `alipay`（4 家 provider，11 个实现变体）；`design_mobile({ action: 'auth-flow', flowId: 'identity-chain' })` 或 `providerId: 'wecom'|'wechat'|'douyin'|'alipay'`（别名支持 weixin、企业微信、微信、抖音、支付宝等）并可带 `variantId` 聚焦入口。返回包含身份链/作用域、授权流程、入口参数、回调、服务端换取、状态机（19 状态）、16 条必须安全规则、官方来源与边界。
+4. 核心安全结论（所有 provider 通用）：
+   - 授权码/临时票据一次性、短时效，只能在服务端立即兑换；AppSecret/client_secret/corpsecret/应用私钥永不下发客户端、不进 URL/日志；
+   - 每次登录随机 state/transaction，服务端绑定会话/设备、一次性消费并校验；redirect_uri/回调地址精确白名单；
+   - 身份只信服务端换取结果；身份键包含 provider + 环境 + 应用/租户作用域 + subject 类型；禁止静默合并账号，已有账号需验证并让用户明确选择；
+   - 签发自己的短时会话/可轮换刷新令牌，不把 provider access_token 当本地登录态；必须提供手机号等替代登录路径与取消/拒绝/过期恢复；
+   - 日志/埋点不记录 code/state 明文/token/密钥/完整敏感资料；解绑/注销撤销关联会话并至少保留一种登录方式。
+5. 四家关键差异：
+   - **企业微信 `wecom`**：企业微信内 H5 OAuth2（`snsapi_base` 静默基础 / `snsapi_privateinfo` 手动敏感信息，**必须带 agentid**，否则按 `snsapi_base` 且不返回敏感信息；回调域名需与应用可信域名一致）与 Web 登录组件（`login_type` 为 `ServiceApp` 或 `CorpApp`，CorpApp 填 `agentid`）。服务端 `auth/getuserinfo` 用 code（一次性、5 分钟）换取：成员 `userid`（互联等场景可能 `CorpId/userid` 格式）、非成员 `openid`、可见且 privateinfo 时 `user_ticket`；敏感信息用 POST `auth/getuserdetail`（仅按需）。`external_userid` 是客户联系标识不是登录身份。身份键必须带 `corpId + agentId`，不同企业不合并。
+   - **微信 `wechat`**：原生 App SDK `SendAuth` scope **只能 `snsapi_userinfo`**，需安装微信客户端（Android 建议总显示并引导安装；iOS 建议先 `isWXAppInstalled`，未安装隐藏并给其他方式）；回调 ErrCode 0 允许 / -4 拒绝 / -2 取消，code 仅成功时有效。网站应用扫码 `qrconnect` scope **只能 `snsapi_login`**，`redirect_uri?code&state`；用户禁止授权可能不重定向；官方支持桌面微信快速登录与 wxLogin.js 内嵌二维码。App 内扫码登录是独立 SDK（`IDiffDevOAuth` 等，服务端取/缓存 7200s `sdk_ticket` 并签名）。服务端 `sns/oauth2/access_token` 换 access_token（约 2h）、refresh_token（约 30 天）、openid、条件性 unionid；**code 10 分钟且一次兑换**。`openid` 是应用级（用户+AppID），`unionid` 是同一微信开放平台账号级（用户+开放平台账号，需绑定与官方返回条件）；未返回 unionid 不得猜测。
+   - **抖音 `douyin`**：移动应用 OpenSDK 授权（scope `user_info`，返回 authCode）与网站应用授权（官方当前提供**扫码登录授权**；符合版本环境可用 JS Bridge 半屏 `call-user-permission-page`，否则回退 `/platform/oauth/connect/`）。服务端 `POST https://open.douyin.com/oauth/access_token/` 用 `client_key/client_secret/grant_type=authorization_code/code` 换取 access_token、open_id 等；`GET https://open.douyin.com/oauth/userinfo/` 按需取公开资料。`open_id` 是应用级；`union_id`/`unionid` 仅在官方开发者超管账号/同主体等条件内跨应用（不同文档字段命名有差异，且未绑定时可能缺失，以最新官方返回为准）。
+   - **支付宝 `alipay`**：App 支付宝登录（OpenSDK auth_code）、PC/网页 `publicAppAuthorize.htm`（scope 仅 `auth_user` / `auth_base`；auth_base 基础/静默，auth_user 需用户主动同意）与小程序 `my.getAuthCode`。服务端 `alipay.system.oauth.token`（`grant_type=authorization_code`、`code`）换取 access_token 与用户标识；**auth_code 一次有效，官方动态有效期 3 分钟至 24 小时**（过期未用即失效）。`open_id` 是应用维度标识（同一用户不同应用 openid 不同）；`user_id` 是后续不再独立开放、被 open_id 替换的内部标识，仅兼容历史数据，不能当跨应用全局账号。网页/登录授权 `state` 不可预测并绑定会话（注意长度/字符限制）。
+   - 详细字段、官方链接与边界见 `design_mobile({ action: 'auth-flow', ... })` 与 `docs/mobile-auth.md`；每家模板都列出未确认/易变项，接入前以对应官方最新文档与真实应用沙箱复核。
+
 ## 证据与边界
 
 - 令牌的 `status` 区分 `official` / `official-source`（可追溯到官方来源）与 `adapter`（官方没有单一固定令牌时，Design Hub 为 12 语义槽互通提供的可替换基线）。**不要把 adapter 值称为平台强制规定。**
@@ -32,10 +61,11 @@
 - 颜色、字体、圆角等生成结果是基线，落地前需替换品牌值并用真实设备/模拟器检查深浅色、大字号、无障碍与平台版本。
 - `scaffold` 是可交互 HTML 演示起点，不是生产认证、支付、通知或网络 SDK：账号、验证码、通知开关、订单号、金额与库存都是本地演示数据，引导不会请求真实系统权限；正式接入时必须替换为真实认证、幂等提交、支付与风控逻辑。24 个样板交互由真实浏览器脚本 `scripts/mobile-scaffold-acceptance.mjs` 回归（366 项），但仍需在目标平台 WebView/原生容器与读屏软件下复检。
 - 组件与交互模块（`components` / `component` / `kit`）是可复用的语义 HTML/CSS/JS 模式演示，不是 npm 组件包或 React/Vue/ArkUI/Compose/SwiftUI 绑定；原生 `<dialog>` 的顶层模态依赖现代 WebView；指针拖动已在 headless Chromium 验证，但真机触屏、旧 WebView 与读屏软件仍需复检。详见 `docs/mobile-kit.md`。
+- **登录/授权扩充边界**：7 个登录交互原型是本地自包含 HTML 交互模板（演示码 123456、示意二维码不可扫描、不发送真实短信、不连接真实第三方 SDK/网络），不保存真实账号或凭据；它们不是生产认证实现。5 个跨 App 授权逻辑模板（`identity-chain` + 四家 provider）基于 2026-12-16 检索的官方公开文档与 Design Hub adapter 编排（29 个官方来源、19 个状态、16 条安全规则），**不是可直接上线的 SDK 或后端**；API 版本、SDK 方法、scope、返回字段、资格条件（如 unionid 出现条件）、风控与合规要求以对应官方最新文档和实际沙箱为准。不得把模板中的端点/参数示例当作免验证的生产契约，也不得在模板基础上伪造官方授权页面。
 
 ## 工具
 
-- `design_mobile`：`list` / `profile` / `tokens` / `templates` / `template` / `compare` / `export` / `scaffold` / `components` / `component` / `kit`。
+- `design_mobile`：`list` / `profile` / `tokens` / `templates` / `template` / `compare` / `export` / `scaffold` / `components` / `component` / `kit` / `login-templates` / `login-template` / `login-scaffold` / `auth-flows` / `auth-flow`。
 - `design_export`：消费 `design_mobile` 返回的 12 语义槽令牌。
 - `design_plan` / `design_catalog`：平台化选型与计划。
 - `design_prototype` / `design_evidence` / `design_gate`：原型、证据与验收。

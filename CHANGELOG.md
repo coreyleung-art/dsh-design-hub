@@ -2,6 +2,66 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.39.0] - 2026-12-16
+
+### Added — 登录交互原型模板 + 跨 App 授权登录逻辑模板（design_mobile 扩充）
+
+#### 1) 7 个登录交互原型模板（每个可生成 ios / android / harmonyos 三端自包含可交互 HTML）
+
+新增 `design_mobile` 动作：`login-templates`（列表/过滤）、`login-template`（详情）、`login-scaffold`（生成 HTML）。共 7 个模板 × 3 平台 = 21 个生成结果；每个返回 `html / filename / features / states / providerIds / demoNotice`，可交给 `design_prototype({ action:'apply' })` 预览并用 `design_validate` 验收。原型是本地自包含演示：**不使用真实 provider SDK、不生成可扫描二维码、不发送真实短信、不保存真实凭据**。
+
+- `auth-entry` 登录方式矩阵与第三方授权入口：企业微信/微信/抖音/支付宝四个入口 + 手机号验证码备用路径；协议默认未勾选、错误提示与聚焦；演示控制（模拟用户取消/授权失败/微信未安装）；加载禁用重复点击。
+- `auth-consent` 第三方授权同意与数据范围说明：切换服务联动数据说明；基础身份登录必需、头像昵称可选且默认不勾选；同意并继续 / 暂不授权 / 返回；明确不默认获取手机号/通讯录。
+- `qr-login` 扫码登录状态机：四服务切换；等待扫码 → 已扫码待确认 → 成功；模拟过期/取消/刷新（旧二维码与旧 transaction 作废、generation 递增）；手机号备用面板；原创示意 SVG 明确“不可扫描”。
+- `app-return-auth` App 拉起授权与返回结果态：模拟允许/取消/拒绝/过期/未安装不可用/可重试失败/state 不匹配；完整离开→等待→返回→校验→结果状态；取消/拒绝中性说明；可中止等待；不自动循环拉起、有限次数重试（3 次上限演示）。
+- `phone-bind` 首次授权后手机号绑定 / 已有账号识别：手机号格式、获取验证码倒计时、验证码校验（演示码 123456）、错误/重试；模拟已有账号冲突分支：“绑定并登录已有账号（需再次验证）/ 登录已有账号 / 取消”，**不会自动合并**。
+- `account-link` 账号中心 · 登录方式与身份链绑定：手机号 + 四家第三方绑定状态；模拟授权绑定；解绑确认对话框（role=dialog、aria-modal、Tab 焦点陷阱、Esc/取消回焦、遮罩关闭）；仅剩一种登录方式时阻止解绑；变更状态 `role=status` 播报。
+- `identity-conflict` 身份冲突 / 多账号合并确认：脱敏候选账号线索；验证后绑定合并 / 登录已有账号 / 切换其他登录方式 / 取消；合并前二次验证（演示码 123456）、不可逆影响与数据范围说明；取消保持原状、默认不合并。
+
+#### 2) 5 个跨 App 授权登录逻辑模板（19 状态 / 16 条必须安全规则 / 29 个官方来源）
+
+新增 `design_mobile` 动作：`auth-flows`（列表/过滤）、`auth-flow`（`flowId` 或 `providerId` 查询，可选 `variantId` 聚焦变体；支持 wecom/qywx/wxwork/企微、weixin/微信、抖音/dy、支付宝/zfb、generic 等别名）。
+
+- **`identity-chain` 统一身份链编排（orchestration）**：10 步授权码流程、账号解析决策表、身份模型建议（Account / AuthIdentity / AuthTransaction / AuthEvent 唯一约束）、数据最小化与 15 条通用安全规则。核心结论：一次性 state/transaction 绑定会话与设备；code 仅服务端立即兑换；identity 只信服务端换取结果，键带 provider+环境+应用/租户作用域；**禁止静默合并账号**；签发自有会话而非复用 provider token；始终有替代登录与取消/拒绝/过期恢复；日志不落凭证。
+- **`wecom` 企业微信授权登录（2 变体）**：
+  - `in-app-oauth` 企业微信内 H5 OAuth2：`open.weixin.qq.com/connect/oauth2/authorize`，`snsapi_base` 静默基础 / `snsapi_privateinfo` 手动敏感信息且**必须带 agentid**（缺失按 base 处理且无 user_ticket）；回调域名需与应用可信域名一致；服务端自建应用 `gettoken` → `GET qyapi.weixin.qq.com/cgi-bin/auth/getuserinfo?access_token=&code=`（code 一次使用、5 分钟未用过期）；成员 `userid`（互联等场景可能 `CorpId/userid` 格式）、非成员 `openid`、privateinfo 且可见时返回 `user_ticket`；敏感信息按需 POST `auth/getuserdetail`；`external_userid` 不是登录身份；键含 corpId+agentId，企业租户级，不同企业不合并。
+  - `web-login` Web 登录组件：`login.work.weixin.qq.com/wwlogin/sso/login?login_type=ServiceApp|CorpApp&appid=&agentid=&redirect_uri=&state=`；CorpApp 填 agentid；服务端用对应应用类型 access_token 调 getuserinfo；ServiceApp/CorpApp 凭证与 login_type 不混用。
+- **`wechat` 微信授权登录（3 变体）**：
+  - `native-app-sdk` 原生 App SDK 登录：`SendAuth.Req` scope **只能 `snsapi_userinfo`**；需安装微信客户端（Android 建议总显示并引导安装；iOS 建议 `isWXAppInstalled` 检测、未安装隐藏）；ErrCode 0 允许 / -4 拒绝 / -2 取消；code 仅成功时有效；scope 可含 state（URL encode，≤1K）。
+  - `web-qr-login` PC/网站扫码：`open.weixin.qq.com/connect/qrconnect?...scope=snsapi_login&state=...#wechat_redirect`；redirect `?code=&state=`；用户禁止授权可能不重定向；官方支持桌面微信快速登录（Win 3.9.11+ / macOS 4.0.0+）与 wxLogin.js 内嵌二维码（stylelite 建议扫码区域 ≥220×220px 等细节）。
+  - `app-scan-qr` 移动 App 内扫码登录（多设备/智能硬件）：SDK `IDiffDevOAuth` 等，onQRCode→scanned→onAuthFinish(authCode)；服务端 `cgi-bin/ticket/getticket?type=2` 获取 sdk_ticket（7200s）并签名；noncestr/timestamp/signature 规则。
+  - 兑换：服务端 `GET api.weixin.qq.com/sns/oauth2/access_token?...&grant_type=authorization_code`；code **10 分钟、一次成功兑换即失效**；access_token 约 7200s；refresh_token 约 30 天，可 refresh；可选 `/sns/userinfo`。身份：`openid` = 用户+AppID（应用级）；`unionid` = 用户+同一开放平台账号（绑定同一开放平台账号的移动/网站应用、小程序、公众号等按官方条件返回）；未返回 unionid 不猜；不同开放平台账号/跨 provider 不合并。
+- **`douyin` 抖音授权登录（2 变体）**：
+  - `native-app-sdk` 移动应用 OpenSDK 授权：scope `user_info`，返回 authCode；服务端 `POST https://open.douyin.com/oauth/access_token/`（client_key、client_secret、grant_type=authorization_code、code，以官方字段为准）→ access_token/open_id 等；可选 `GET https://open.douyin.com/oauth/userinfo/` 获取公开资料。
+  - `web-scan-login` 网站应用：官方当前提供**扫码登录授权**，重定向携带临时 code；符合版本环境可用 JS Bridge 半屏 `call-user-permission-page`，否则回退 `https://open.douyin.com/platform/oauth/connect/`；不把账号密码表单伪装为抖音登录。
+  - 身份：`open_id` 为用户+当前应用 client_key（应用级）；`union_id`/`unionid` 仅在官方开发者超管账号/同主体等条件内跨应用、未绑定时可能缺失；官方不同文档字段名有差异，以最新官方返回为准；不同开发者/主体不合并。
+- **`alipay` 支付宝授权登录（3 变体）**：
+  - `native-app-sdk` App 支付宝登录：支付宝开放平台 App SDK 获取 auth_code；scope `auth_user` 主动授权 / `auth_base` 基础静默；服务端 `alipay.system.oauth.token` 换取 access_token 与 user_id(open_id)；按需 `alipay.user.info.share`；签名/应用私钥只在服务端。
+  - `web-redirect` PC/网页：`https://openauth.alipay.com/oauth2/publicAppAuthorize.htm?app_id=&scope=auth_user|auth_base&redirect_uri=&state=`；回调携带 auth_code；仅支持 auth_user（首次用户手动同意）/auth_base；state 建议不可预测、绑定会话、注意长度/字符限制；申请/拒绝处理。
+  - `mini-program-authcode` 小程序：`my.getAuthCode({ scopes:'auth_base'|'auth_user', ... })` 返回 authCode → 服务端 `alipay.system.oauth.token`。
+  - `auth_code` **一次有效，有效期 3 分钟至 24 小时动态调整**（过期未用即失效）；`open_id` 为应用维度（同一用户不同应用 openid 不同）；`user_id` 为后续不再独立开放、由 open_id 替换的内部标识，仅兼容旧数据，不能当跨应用全局 ID；跨应用/跨 provider 必须本地账号显式绑定验证。
+- 16 条安全规则覆盖：服务端密钥、code 一次性、state/transaction、精确 redirect 白名单、身份只信服务端、provider 作用域唯一键、union 标识作用域、禁止静默合并、自有会话、最小权限、明确告知同意、替代登录路径、风控审计、解绑/账号生命周期、日志不落敏感凭证、环境隔离。
+
+#### 3) 工具、入口与文档同步
+
+- `lib/mobile-auth-data.js`（交互/逻辑模板与 29 个官方来源）、`lib/mobile-auth.js`（校验、列表/详情、7 个 HTML 原型生成器、渲染器）；`lib/mobile.js` 接入 5 个新动作、计数（loginTemplates 7 / authFlows 5 / authProviders 4 / authVariants 11）与 validateMobileCatalog 质量校验。
+- `index.js`：`design_mobile` schema 新增 action 枚举（总 16 动作）、`flowId`、`providerId`、`variantId` 参数，更新工具描述（7 登录原型/5 逻辑模板/11 变体/19 状态/16 规则/29 官方来源）；`renderMobileResult` 渲染新动作。
+- AI 入口：`lib/entry.js` 新增 `auth-login` 路线（“登录页交互原型 / 跨 App 授权登录逻辑”）与 `auth-login` workflow、模块清单（登录交互原型模板 7 + 跨 App 逻辑模板 5）、compact/full 渲染、计数（mobileLoginTemplates/mobileAuthFlows/mobileAuthProviders/mobileAuthVariants/mobileAuthSecurityRules/mobileAuthStates）；`lib/skill.js` 全局提示与 `design-mobile` 技能描述/whenToUse 更新；`skills/design-mobile.md`、`skills/design-master.md`、`skills/design-hub-cli.md` 及内嵌副本同步；`lib/plugin-registry.js` 新增 `mobile-login-prototypes` / `mobile-auth-flows` / `mobile-cross-app-auth` / `mobile-identity-chain` 能力与关联。
+- `lib/mcp-server.js` instructions 新增登录/授权工具引导；`lib/mcp-tool-manifest.json` 重新生成（仍 22 个工具，schema 约 42KB）。
+- 文档：新增 `docs/mobile-auth.md`（7 原型/统一身份链/四家对照/来源/边界/验收）；README、ENTRY、docs/mcp.md、docs/MAINTENANCE.md、docs/dsh-plugin-design.md 计数/说明更新；`scripts/verify.mjs` 纳入 `docs/mobile-auth.md`、`lib/mobile-auth.js`、`lib/mobile-auth-data.js`、`tests/mobile-auth.test.mjs` 与包文件清单。
+
+### Verification
+
+- 新增 `tests/mobile-auth.test.mjs`：**170 项检查通过**（数据完整性；7 模板 × 3 平台 = 21 个 HTML 原型生成、标记/自包含/脚本编译/平台差异/品牌覆盖；5 流程/别名/筛选/11 变体/19 状态/16 安全规则/29 官方来源；企业微信/微信/抖音/支付宝关键端点/scope/身份字段/时效/易错点边界断言；渲染器与错误处理；`design_mobile` 动作接线、schema、`__internals.renderMobileResult`）。
+- 更新后：`tests/entry.test.mjs` **84 项**、`tests/mcp.test.mjs` **91 项**、`tests/skills.test.mjs` **74 项**、`tests/dsh-design.test.mjs` **82 项**通过；全仓 `node scripts/verify.mjs`：**36 passed, 2 skipped, 0 failed**（新增测试文件后测试数由 35 增至 36；跳过项为既有浏览器取证与视频帧环境条件）。
+- 发布后经稳定运行态安装到 `installed/releases/2.39.0` 并重载 Host，实时验证原生 `design_mobile` 新动作（login-templates / login-template / login-scaffold / auth-flows / auth-flow）、`design_entry` 登录/授权路线、CLI `design-hub mobile action=...` 与 MCP `listTools`（22 个、design_mobile 新枚举）及 `callTool` 登录原型/授权逻辑调用；确认双远端同步、profile 稳定与最终 publish 审计。
+
+### Boundaries
+
+- 7 个交互原型是本地演示模板：演示码 123456、二维码为原创示意不可扫描、无真实短信/provider SDK/网络/账号变更；不是生产认证实现。
+- 5 个授权逻辑模板基于 2026-12-16 检索的官方公开文档 + Design Hub adapter 编排；官方页面多为动态站点，部分来源仅检索到摘要/入口并标注“以官方页面为准”。SDK 方法名、API 版本/字段、scope、资格条件（unionid/union_id 返回条件）、风控与合规要求会变化，生产接入前必须按对应官方最新文档与真实应用沙箱复核；模板不是可直接上线的 SDK/后端，不能据此伪造官方授权界面或声称通过平台审核。
+- 既有 8 个移动模板 / 8 个流程样板 / 25 个部件与手势模块、22 个工具 / 11 个技能、22 设计系统 / 23 引擎计数保持不变（新增为 design_mobile 的动作/模板扩充）。
+
 ## [2.38.2] - 2026-12-16
 
 ### Fixed — DSH design_bridge 真实令牌值 + 提示文案（v2.38.2）

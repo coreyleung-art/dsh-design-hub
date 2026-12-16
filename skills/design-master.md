@@ -35,7 +35,7 @@ whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、�
 - 刚进入设计中心、不知道有哪些能力/模块/用哪个工具 → 先调 `design_entry`，不必额外加载技能；
 - 只评审现有 UI、不改代码 → `design-review`；
 - 令牌/主题/换肤/迁移/多端导出 → `design-tokens`；
-- 移动端三端规范/令牌/8 模板/8 流程样板/25 部件与手势模块 → `design-mobile`；
+- 移动端三端规范/令牌/8 模板/8 流程样板/25 部件与手势模块、7 个登录交互原型模板与跨 App 授权登录（企业微信/微信/抖音/支付宝）→ `design-mobile`（login-* / auth-* 动作）；
 - DeepSeek Harness 插件 UI / 交互设计（--dsw-* 主题令牌、原语、AppFrame 布局、模式与审计）→ `design-dsh-plugin`；
 - 无障碍专项审计与修复 → `design-a11y`；
 - 文稿/生成过程/ComfyUI 记录 → `design-workbench`；
@@ -194,7 +194,7 @@ HTML 原型优先用 `design_prototype` 保存修订，再把 Prototype 作为�
 - `design_plan`：brief → 方向/选型/PageSpec/令牌覆盖/下一步；可强制 platform、framework、systemId、recipe、brand。
 - `design_catalog`：目录与选型；`view:'compact'|'detail'`，`id` 精确查询。
 - `design_recipe`：8 个页面配方的分区、组件、状态、令牌、无障碍与验收。
-- `design_mobile`：iOS/Android/HarmonyOS 规范与令牌、8 模板、8 流程样板（scaffold）、25 部件/手势模块（components/component/kit）、对比与多端导出。
+- `design_mobile`：iOS/Android/HarmonyOS 规范与令牌、8 模板、8 流程样板（scaffold）、25 部件/手势模块（components/component/kit）、7 个登录交互原型（login-templates/login-template/login-scaffold）、5 个跨 App 授权登录逻辑模板（auth-flows/auth-flow：identity-chain + wecom/wechat/douyin/alipay，11 变体/19 状态/16 安全规则）、对比与多端导出。
 - `design_dsh`：DSH 插件设计与交互引擎；`list` / `profile` / `tokens`（116 个 --dsw-* 令牌，light/dark）/ `rules`（27 条）/ `patterns`（7 个插件 UI 模式）/ `audit`（DSH 契约启发式）/ `export`（css/json/dtcg）。
 - `design_tokens`：导入 DTCG / Tokens Studio / Figma Variables / 扁平令牌，对比 12 槽位覆盖、暗色缺口与源令牌映射。
 - `design_export`：把上述任一格式编译成 CSS / SCSS / JS / JSON / Swift / Android XML。
