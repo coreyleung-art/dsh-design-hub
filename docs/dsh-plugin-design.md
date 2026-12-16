@@ -140,7 +140,7 @@ design_dsh({ action: 'export', format: 'css', prefix: 'dh' }) // css | json | dt
 
 - 目录：`SYSTEMS` 新增 `dsh-plugin`（名称 DSH Plugin UI（DeepSeek Harness）），`ENGINES` 新增 `dsh-plugin-engine`（role codegen）；目录统计变为 **22 个设计系统 / 23 个设计引擎**。`design_catalog` / `design_bridge` / `design_plan` 自动可见并可用。`design_bridge({ systemId: 'dsh-plugin' })` 直接使用本机 DSH 的 12 槽实际值（如 brand `#0F1115` / 深色 `#F9FAFB`，bg `#FFFFFF` / `#151517`，radius 12px）而不是通用蓝色基线；其 CSS 导出使用 `body[data-ds-dark-theme]` 并提示插件优先直接消费宿主 `var(--dsw-*)`、不要覆盖宿主令牌。
 - 工具/技能：第 22 个工具 `design_dsh`（entry/CLI/MCP/registry 全部同步），第 11 个技能 `design-dsh-plugin`；`design_entry` 新增 DSH 插件路线与 workflow；全局设计提示与 `design-master` 路由指向 `design-dsh-plugin`。
-- 测试：`tests/dsh-design.test.mjs` **82 项**（令牌数与关键实际值、12 槽映射、规则/模式引用完整性、审计各类发现、导出、工具集成、`apply()` 原生注册全部 22 个工具含 `design_dsh` 的回归检查，以及 `design_bridge` 真实 DSH 浅/深色值的回归检查）；`tests/entry.test.mjs` **85 项**；`tests/mcp.test.mjs` **93 项**；`tests/skills.test.mjs` 74 项；全仓 `node scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**（新增 `tests/mobile-auth.test.mjs` 与 `tests/mobile-auth-components.test.mjs` 后通过项增至 37；`tests/dsh-design.test.mjs` 82 项）。
+- 测试：`tests/dsh-design.test.mjs` **82 项**（令牌数与关键实际值、12 槽映射、规则/模式引用完整性、审计各类发现、导出、工具集成、`apply()` 原生注册全部 22 个工具含 `design_dsh` 的回归检查，以及 `design_bridge` 真实 DSH 浅/深色值的回归检查）；`tests/entry.test.mjs` **85 项**；`tests/mcp.test.mjs` **94 项**；`tests/skills.test.mjs` 74 项；全仓 `node scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**（新增 `tests/mobile-auth.test.mjs` 与 `tests/mobile-auth-components.test.mjs` 后通过项增至 37；`tests/dsh-design.test.mjs` 82 项）。
 - 真实验证：`design_dsh` 输出经 Node 直接调用与 CLI/MCP 测试；MCP 静态清单随 22 工具重新生成（`node scripts/build-mcp-manifest.mjs`），工具描述含 DSH 关键事实。
 
 ## 9. 已知边界

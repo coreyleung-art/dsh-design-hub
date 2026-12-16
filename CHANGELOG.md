@@ -2,6 +2,51 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.41.0] - 2026-12-16
+
+# v2.41.0 — 账号安全与恢复标准部件（P1 扩充）
+
+在 v2.40 的 8 个 P0 授权基础部件与 AuthErrorTaxonomy / AuthProviderAdapter 契约之上，按既定路线追加 **8 个 P1 账号安全与恢复标准部件**，与 P0 合并为同一 `auth-components` 货架：**16 个标准部件 / 7 类**，支持 `phase: "P0" | "P1"` 过滤。沿用既有 `auth-components` / `auth-component` / `auth-kit` / `auth-contracts` 动作（仍 20 个动作），新增 `phase` 参数与 P1 元数据/演示，不改变 25 个通用部件/5 类计数。
+
+## 新增 8 个 P1 标准部件（3 类）
+
+每个部件包含 `id / phase / category / name / summary / intent / mapsToTemplates / mapsToStates / errorBindings / securityNotes / tokens / a11y / contract{props,events,slots,stateModel,composition} / demoSpec`，并生成 iOS / Android / HarmonyOS 三端本地自包含交互演示。
+
+### `recovery-security`（3）
+
+- **`account-recovery-panel` 账号恢复向导**：选择脱敏线索（手机号/邮箱）→ 发送验证码（6 位演示码 123456）→ 验证（错误计数、5 次上限后锁定）→ 设置新凭据（至少 12 位、两次一致）→ 完成（不自动登录，提示撤销其他设备会话）。统一提示不泄露账号是否存在；事件 `identify-submit`、`code-send`、`verify-submit`、`reset-submit`、`recovery-complete`、`locked`、`cancel`、`support-contact`；错误绑定 `AUTH_EXPIRED` / `AUTH_RATE_LIMITED` / `AUTH_RISK_CHALLENGE_REQUIRED` / `AUTH_ACCOUNT_DISABLED` / `AUTH_SESSION_ISSUE_FAILED` / `AUTH_CANCELLED`。
+- **`reauth-dialog` 敏感操作二次验证对话框**：role=dialog + aria-modal、Tab 焦点陷阱、Esc/遮罩/取消关闭并回焦触发按钮；展示操作目的与影响、脱敏目标线索；失败保持对话框并提示剩余次数；成功签发短时（300 秒）、限定 scope（如 `unbind_identity`）、一次性的 reauth grant（演示不实际修改账号）。事件 `reauth-open`、`reauth-submit`、`reauth-success`、`reauth-failed`、`reauth-cancel`、`resend-code`；错误绑定 `AUTH_RISK_CHALLENGE_REQUIRED` / `AUTH_CANCELLED` / `AUTH_EXPIRED` / `AUTH_RATE_LIMITED` / `AUTH_SESSION_ISSUE_FAILED`。
+- **`risk-challenge-panel` 风控验证挑战面板**：三种可插拔挑战 `device-approval`（模拟另一设备允许/拒绝）、`otp`（演示码 123456、限次 3）、`human-check`（仅本地复选演示）；展示挑战 ID/风险等级/过期；支持模拟过期、取消不静默放行、联系支持；事件 `challenge-verify`、`challenge-passed`、`challenge-failed`、`challenge-expired`、`challenge-cancel`、`support-open`；错误绑定 `AUTH_RISK_CHALLENGE_REQUIRED` / `AUTH_RATE_LIMITED` / `AUTH_EXPIRED` / `AUTH_CANCELLED` / `AUTH_ACCOUNT_DISABLED`。
+
+### `sessions`（3）
+
+- **`session-device-list` 登录设备与会话列表**：本机 + 两台其他设备（合成数据；其中一台带“新设备”文本风险标记）；可退出单个设备、退出其他所有设备（确认对话框说明影响范围；role=dialog、aria-modal、Tab 焦点陷阱、Esc/遮罩取消回焦）；退出本机后明确当前会话结束；每行退出按钮有含设备名的可访问名称。事件 `session-revoke-request`、`session-revoke-confirm`、`session-revoke-cancel`、`session-revoked`、`sessions-refresh`；错误绑定 `AUTH_SESSION_ISSUE_FAILED` / `AUTH_RISK_CHALLENGE_REQUIRED` / `AUTH_CANCELLED` / `AUTH_RATE_LIMITED`。
+- **`account-switcher` 多账号切换面板**：唯一当前账号 + 工作账号（含未保存草稿提示）；切换前确认放弃草稿、切换后重置上下文并重绘当前账号；取消/失败保留原账号；添加账号发出 `add-account-start` 并说明走完整授权流程；退出当前账号发出 `sign-out-request`。事件 `account-switch-request`、`account-switch-confirm`、`account-switch-cancel`、`account-switched{fromAccountId,accountId,contextReset:true}`、`add-account-start`、`sign-out-request`；错误绑定 `AUTH_CANCELLED` / `AUTH_IDENTITY_CONFLICT` / `AUTH_PROVIDER_UNAVAILABLE` / `AUTH_RATE_LIMITED` / `AUTH_SESSION_ISSUE_FAILED`。
+- **`guest-upgrade-sheet` 游客升级为正式账号面板**：升级前展示保留数据（购物车 3 件、收藏 2 项）与不迁移数据（本机缓存偏好）；支持手机号 + 验证码（123456）或模拟微信授权；已有账号冲突发出 `upgrade-existing-account` 并由冲突决策接管（不自动合并）；暂不升级/取消/Esc 均保留游客数据与游客状态。事件 `upgrade-open`、`upgrade-method-select`、`upgrade-contact-submit`、`upgrade-existing-account`、`upgrade-complete`、`upgrade-cancel`、`upgrade-later`；错误绑定 `AUTH_BINDING_REQUIRED` / `AUTH_IDENTITY_CONFLICT` / `AUTH_CANCELLED` / `AUTH_RATE_LIMITED` / `AUTH_RISK_CHALLENGE_REQUIRED`。
+
+### `privacy`（2）
+
+- **`auth-notice-preferences` 登录安全通知偏好**：应用内通知（强制、锁定）、邮箱（可模拟不可用并显示原因、禁用勾选）、短信、推送可选；强制安全事件（新设备/凭据修改/身份变更）不可关闭；可选提醒默认关闭；保存成功版本递增并展示已保存摘要；可模拟保存失败（保留编辑值、当前生效版本不变并重试）；恢复默认仅改编辑值；事件 `preferences-change`、`preferences-save`、`preferences-saved`、`preferences-reset`、`reauth-required`；错误绑定 `AUTH_RISK_CHALLENGE_REQUIRED` / `AUTH_SESSION_ISSUE_FAILED` / `AUTH_RATE_LIMITED`。
+- **`third-party-sdk-notice` 第三方 SDK 与数据共享清单**：配置驱动示例数据（微信登录 SDK / 消息推送 SDK / 崩溃分析 SDK，明确标注示例非真实合规清单）；逐项可展开/收起查看运营方、数据类别、处理目的、SDK 版本与隐私政策路径；展示 policyVersion/updatedAt、必需/可选；隐私政策入口仅记录事件，不打开外链、不发网络请求；事件 `sdk-list-view`、`sdk-expand`、`sdk-privacy-open`、`policy-version-change`；错误绑定 `AUTH_CONFIG_INVALID` / `AUTH_CANCELLED` / `AUTH_IDENTITY_CONFLICT`。
+
+## 入口、文档、MCP 与计数
+
+- `design_mobile`：动作仍 20 个；`auth-components` 新增 `phase: "P0" | "P1"` 参数；`auth-component`/`auth-kit` 支持全部 16 个；返回 `phaseCounts {P0:8,P1:8}`。描述/schema 更新为 16 个标准部件（P0 8 + P1 8，7 类）并列出 P1 id/分类；`list` 计数新增 `authComponents:16`、`authComponentCategories:7`、`authP0Components:8`、`authP1Components:8`（`templates:8`、`kitModules:25`、`authErrorCodes:17` 等保持不变）。
+- 演示：P1 8 个 × 3 端 = 24 个独立自包含 HTML（约 58–64KB/个）；叠加 P0 共 48 个独立演示；`auth-kit` 三端整合库各含 16 个独立 `srcdoc` 沙箱 iframe（约 1.10MB），7 类筛选 + 数量播报。
+- `design_entry`：`TOOL_GUIDE`/manifest、`auth-login` 关键词（新增账号恢复、无法登录、二次验证、重认证、step-up、风控挑战、登录设备、设备管理、多账号切换、账号切换、游客升级、通知偏好、安全通知、第三方sdk、sdk清单、隐私清单、数据共享）、路线/工作流步骤、CLI 示例与护栏更新；manifest 计数 `mobileAuthComponents:16`、`mobileAuthComponentCategories:7`、`mobileAuthP0Components:8`、`mobileAuthP1Components:8`。
+- 技能：`design-mobile`（内嵌/便携）、`design-master`、`design-hub-cli` 更新 P1 部件说明与示例；`lib/plugin-registry.js` 新增能力 `mobile-auth-p1-components` 及关联；`lib/mcp-server.js` instructions 更新 16 部件（P0 8 + P1 8）；`lib/mcp-tool-manifest.json` 重新生成（22 工具，紧凑 schema 约 44.4KB）。
+- 文档：更新 `docs/mobile-auth-components.md`（新增 P1 章节/契约/边界）、`README.md`、`ENTRY.md`、`docs/mcp.md`、`docs/mobile-auth.md`、`docs/MAINTENANCE.md`、`docs/dsh-plugin-design.md`、`skills/*`；`package.json` files 与 `scripts/verify.mjs` 必需文件加入 `lib/mobile-auth-p1-components.js`。
+
+## 验证
+
+- `tests/mobile-auth-components.test.mjs`：**319 项检查通过**（原 P0 192 项断言扩展为 16 部件/7 类；新增 P1 元数据/契约、phase/category/query/providerId 过滤、8 个 P1 × 3 端演示生成/自包含/无网络/脚本语法/标记、3 个 16-iframe auth-kit、P1 渲染与 `design_mobile` 动作/P1 schema/工具执行断言）。
+- 回归：`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 94 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**。
+- 发布后重载运行态并实测原生 `design_mobile` P1 动作/契约渲染、`design_entry` P1 路由、CLI、MCP（serverInfo 2.41.0、listTools 22、P1 调用）；最终 publish 审计与远端核对。
+
+## 边界
+
+P1 8 个部件是本地 HTML/CSS/JS 演示与接口契约，不是生产组件包或可上线的身份/风控/会话/通知/SDK 合规实现；设备、会话、账号、风控挑战、通知与 SDK 清单均为合成演示数据（SDK 清单明确为示例），不连接真实身份/风控/会话/消息系统，不发起网络请求，不构成真实合规清单或法律证明。真实接入需服务端校验验证码/reauth grant、撤销范围与审计，并核对已登记 SDK 的运营方/数据/隐私政策。`AuthErrorTaxonomy`、`AuthProviderAdapter` 与 Provider 能力声明仍是设计/实现契约，`unknown/to_verify` 项需按官方最新文档与真实沙箱复核。
+
 ## [2.40.1] - 2026-12-16
 
 # v2.40.1 — 授权标准部件契约计数与渲染修正

@@ -114,13 +114,13 @@ MCP 客户端通常会把 `tools/list` 的全部描述放进模型上下文。22
 | DSH 启动超时 | 配置 `startupTimeoutMs`；本适配器初始化不需要 Host，通常很快。若 `failOnStartupError` 开启且 MCP 子进程失败，检查 `node` 是否在 DSH PATH 中，或将 `command` 改为绝对 `node.exe` |
 | 工具报 `Unknown tool` | 查看 `tools/list`（或 `--print-config` 中的 `--tools`）确认该工具在暴露范围内 |
 
-## 7. 验证记录（v2.40.1）
+## 7. 验证记录（v2.41.0）
 
-- `tests/mcp.test.mjs`：**93 项检查**，使用确定性 fake Host + 真实 stdio 子进程覆盖握手、版本协商、tools/list（22 个与真实定义同步，含 design_dsh、design_mobile 登录/授权扩充及 8 个 P0 授权标准部件/AuthErrorTaxonomy/AuthProviderAdapter 契约描述/枚举）、tools/call（渲染文本 / JSON 回退 / isError / HTTP 错误）、未知工具/参数/方法、解析错误后恢复、stdin 关闭干净退出、`core` 与自定义 `--tools` 过滤、Host 离线时静态 tools/list 与明确错误、端点解析（回环限制/优先级/缺失）、配置输出、CLI `mcp` 子命令、package bin/files 与注册表能力。
-- 新增 `tests/mobile-auth-components.test.mjs`：**192 项检查**，覆盖 17 个标准错误码/重试策略/恢复动作/信号映射、AuthProviderAdapter 校验器与能力声明、8 个标准部件 × 3 端演示与整合库、渲染与工具 schema；`tests/entry.test.mjs` 85 项；`tests/mobile-auth.test.mjs` 170 项；全仓 `scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**。
+- `tests/mcp.test.mjs`：**94 项检查**，使用确定性 fake Host + 真实 stdio 子进程覆盖握手、版本协商、tools/list（22 个与真实定义同步，含 design_dsh、design_mobile 登录/授权扩充及 16 个授权标准部件（P0 8 + P1 8，7 类，phase 过滤）/AuthErrorTaxonomy/AuthProviderAdapter 契约描述/枚举）、tools/call（渲染文本 / JSON 回退 / isError / HTTP 错误）、未知工具/参数/方法、解析错误后恢复、stdin 关闭干净退出、`core` 与自定义 `--tools` 过滤、Host 离线时静态 tools/list 与明确错误、端点解析（回环限制/优先级/缺失）、配置输出、CLI `mcp` 子命令、package bin/files 与注册表能力。
+- 新增/扩充 `tests/mobile-auth-components.test.mjs`：**319 项检查**，覆盖 17 个标准错误码/重试策略/恢复动作/信号映射、AuthProviderAdapter 校验器与能力声明、16 个标准部件（P0 8 + P1 8，7 类，phase 过滤）× 3 端演示与 16 iframe 整合库、渲染与工具 schema；`tests/entry.test.mjs` 85 项；`tests/mobile-auth.test.mjs` 170 项；全仓 `scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**。
 - 真实客户端验证：
   - `@modelcontextprotocol/sdk 1.32.2`（profile 中可用副本）`StdioClientTransport` + `Client`：连接成功，`listTools` 22 个，`callTool` 的 `design_entry({goal})` 与 `design_mobile({action:'list'})` 返回原生渲染文本，`design_recipe({id:'nope'})` 返回 `isError: true`。
-  - DSH 内置 `@modelcontextprotocol/client 2.2.0`（用 DSH 自带 Electron Node 运行 `@deepseek-ai/dsh-mcp-client` 同款 Client/StdioClientTransport）：协商 `2025-11-25`，`serverInfo {name:'design-hub', title:'设计中心（Design Hub）', version:'2.40.1'}`，`listTools` 22 个（含 `design_dsh`），`callTool design_entry / design_mobile（含 login-templates、auth-flow、login-scaffold、auth-components、auth-component、auth-kit、auth-contracts）/ design_dsh` 均成功，stderr 为空。
+  - DSH 内置 `@modelcontextprotocol/client 2.2.0`（用 DSH 自带 Electron Node 运行 `@deepseek-ai/dsh-mcp-client` 同款 Client/StdioClientTransport）：协商 `2025-11-25`，`serverInfo {name:'design-hub', title:'设计中心（Design Hub）', version:'2.41.0'}`，`listTools` 22 个（含 `design_dsh`），`callTool design_entry / design_mobile（含 login-templates、auth-flow、login-scaffold、auth-components、auth-component、auth-kit、auth-contracts 及 P1 phase 过滤）/ design_dsh` 均成功，stderr 为空。
 - 运行中的 Host 通过 `design-hub/cli?render=1` 返回实际渲染文本：`design_entry` / `design_mobile` 返回原生路线与部件目录，`design_dsh({action:'list'})` 返回 DSH 插件设计引擎概览（116 令牌 / 27 规则 / 7 模式）。
 - 全仓 `node scripts/verify.mjs`：包含新的 MCP 测试与既有测试全部通过（具体数字见发布记录）。
 

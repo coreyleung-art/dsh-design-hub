@@ -1,27 +1,30 @@
-# 授权登录标准部件与契约（v2.40 · P0）
+# 授权登录与账号安全标准部件与契约（v2.40 P0 + v2.41 P1）
 
-在 v2.39 的 7 个登录交互原型 + 5 个跨 App 授权逻辑模板之上，v2.40 把**可复用授权界面**拆成 **8 个 P0 授权标准部件**，并补齐两份逻辑契约：**AuthErrorTaxonomy**（17 个 `AUTH_*` 错误码）与 **AuthProviderAdapter v1.0.0**（方法/能力/不变量/一致性场景 + 4 家 Provider、10 个实现变体的能力声明；另有 identity-chain 的 authorization-code 编排变体，5 个逻辑模板共 11 个变体）。
+在 v2.39 的 7 个登录交互原型 + 5 个跨 App 授权逻辑模板之上，v2.40 把**可复用授权界面**拆成 **8 个 P0 授权标准部件**并补齐两份逻辑契约；v2.41 又追加 **8 个 P1 账号安全与恢复标准部件**，货架合计 **16 个标准部件 / 7 类**（P0 8 + P1 8，支持 `phase: "P0" | "P1"` 过滤）。两份逻辑契约不变：**AuthErrorTaxonomy**（17 个 `AUTH_*` 错误码）与 **AuthProviderAdapter v1.0.0**（方法/能力/不变量/一致性场景 + 4 家 Provider、10 个实现变体的能力声明；另有 identity-chain 的 authorization-code 编排变体，5 个逻辑模板共 11 个变体）。
 
 > 全部属于 Design Hub **设计与实现契约 + 本地可交互演示**，不是可直接上线的组件包/SDK/后端；Provider 能力中的 `unknown` / `to_verify` 项接入前必须按官方最新文档与真实沙箱核对。演示不含真实 Provider SDK、真实二维码、短信/邮件或真实凭据。
 
 ## 1. 工具入口与生成物
 
 ```js
-design_mobile({ action: 'auth-components' })                         // 8 个标准部件（4 类）；可加 category / query / providerId
+design_mobile({ action: 'auth-components' })                         // 16 个标准部件（P0 8 + P1 8，7 类）；可加 phase / category / query / providerId
+design_mobile({ action: 'auth-components', phase: 'P1' })           // 仅 8 个 P1 账号安全与恢复部件；phase=P0 仅 P0
 design_mobile({ action: 'auth-component', componentId: 'auth-result-recovery' }) // 查看完整契约
-design_mobile({ action: 'auth-component', componentId: 'auth-result-recovery', platformId: 'ios' }) // 附带独立演示 html
-design_mobile({ action: 'auth-kit', platformId: 'ios' })             // 8 部件整合库（srcdoc 沙箱 iframe）
+design_mobile({ action: 'auth-component', componentId: 'auth-result-recovery', platformId: 'ios' }) // 附带独立演示 html（P0）
+design_mobile({ action: 'auth-component', componentId: 'account-recovery-panel', platformId: 'ios' }) // 附带独立演示 html（P1）
+design_mobile({ action: 'auth-kit', platformId: 'ios' })             // 16 部件整合库（srcdoc 沙箱 iframe，约 1.1MB）
 design_mobile({ action: 'auth-contracts' })                          // 错误分类 + Adapter 契约 + 能力声明 + 一致性场景
 design_mobile({ action: 'auth-contracts', providerId: 'wechat' })    // 过滤单个 Provider（支持别名/flowId）
 ```
 
-- CLI：`design-hub mobile action=auth-components`、`design-hub mobile action=auth-component componentId=auth-result-recovery platformId=ios`、`design-hub mobile action=auth-kit platformId=ios`、`design-hub mobile action=auth-contracts`。
+- CLI：`design-hub mobile action=auth-components`（可加 `phase=P1`）、`design-hub mobile action=auth-component componentId=account-recovery-panel platformId=ios`、`design-hub mobile action=auth-kit platformId=ios`、`design-hub mobile action=auth-contracts`。
 - `auth-component` 不带 `platformId` 时 `demo` 为 `null`，仅返回契约元数据（`demoSpec` 描述预期演示）；带 `platformId` 时 `demo` 返回 `{ filename, platformId, bytes, html, features, ... }`。`filename` 规则来自各部件 `demoSpec.filenamePattern`（如 `auth-result-recovery-ios.html`、`auth-qr-login-panel-android.html`）。
-- `auth-kit` 生成 `auth-kit-ios.html` / `auth-kit-android.html` / `auth-kit-harmonyos.html`：每个部件在独立 `iframe`（`sandbox="allow-scripts"`、`srcdoc` 注入本地 HTML）中运行，避免多组件 ID/脚本冲突；有 4 类筛选与数量播报（`role=status`）；三个平台各一份。原型中嵌入的 HTML 经 `\u003c` 转义，避免 `</script>` 注入。kit 生成物约 0.5 MB（含 8 个完整演示），属正常体积。
-- 8 个标准件**不并入**既有 25 个通用部件/5 类计数；现有 `components/component/kit` 仍为 25 个通用部件。新增单独 `auth-components` 货架 + 4 类：`entry(1)` / `authorize(4)` / `binding(2)` / `account(1)`。
+- `auth-kit` 生成 `auth-kit-ios.html` / `auth-kit-android.html` / `auth-kit-harmonyos.html`：每个部件在独立 `iframe`（`sandbox="allow-scripts"`、`srcdoc` 注入本地 HTML）中运行，避免多组件 ID/脚本冲突；有 7 类筛选与数量播报（`role=status`）；三个平台各一份。原型中嵌入的 HTML 经 `\u003c` 转义，避免 `</script>` 注入。kit 生成物约 1.10 MB（含 16 个完整演示），属正常体积。
+- 16 个标准部件**不并入**既有 25 个通用部件/5 类计数；现有 `components/component/kit` 仍为 25 个通用部件。新增单独 `auth-components` 货架 + 7 类：P0 `entry(1)` / `authorize(4)` / `binding(2)` / `account(1)`，P1 `recovery-security(3)` / `sessions(3)` / `privacy(2)`。
+- `auth-components` 过滤参数：`phase: "P0" | "P1"`、`category`、`query`、`providerId`（providerId 仅校验合法值，当前 16 个标准部件均为通用编排，不按 Provider 缩减）；返回 `phaseCounts {P0:8,P1:8}`。`auth-component` 返回 `phase` 字段。
 - 所有演示均使用 design_mobile 平台令牌与语义变量，支持浅/深色、reduced-motion；本地事件日志仅演示事件契约，不包含真实凭据或账号数据。
 
-## 2. 8 个 P0 标准部件
+## 2. 8 个 P0 授权基础标准部件（P0）
 
 | id | 分类 | 名称 | 从哪些模板抽取 | 核心契约 / 错误绑定 |
 | --- | --- | --- | --- | --- |
@@ -99,11 +102,27 @@ design_mobile({ action: 'auth-contracts', providerId: 'wechat' })    // 过滤�
 
 - `validateAuthProviderAdapter(adapter)`：校验 provider/variant/contractVersion/方法/capabilities/evidence/refresh 实现/错误映射返回标准码；返回 `{ok, errors, warnings}`。
 - `mapProviderSignal(provider, channel, rawSignal)`：仅返回已核实映射；未映射安全落入 `AUTH_UPSTREAM_ERROR` 提示。
-- `listAuthErrorTaxonomy({category,query})` / `findAuthError(code)`；`getAuthContracts({providerId})` / `validateAuthContracts()`；`listMobileAuthComponents({category,query,providerId})` / `getMobileAuthComponent(id)` / `validateMobileAuthComponents()`。
+- `listAuthErrorTaxonomy({category,query})` / `findAuthError(code)`；`getAuthContracts({providerId})` / `validateAuthContracts()`；`listMobileAuthComponents({phase,category,query,providerId})` / `getMobileAuthComponent(id)` / `validateMobileAuthComponents()`。
+
+
+## 2B. 8 个 P1 账号安全与恢复标准部件（P1）
+
+| id | 分类 | 名称 | 核心契约 / 错误绑定 |
+| --- | --- | --- | --- |
+| `account-recovery-panel` | `recovery-security` | 账号恢复向导 | props：`step`（identify/verify/reset/done）、`hint`（脱敏线索）、`verification{length,resendSeconds,ttlSeconds,maxAttempts}`、`policy{minPasswordLength:12,allowRecoveryLinks:false}`；events：`identify-submit`、`code-send`、`verify-submit`、`reset-submit`、`recovery-complete{revokedOtherSessions:true,autoLogin:false}`、`locked`、`cancel`；错误绑定：EXPIRED / RATE_LIMITED / RISK_CHALLENGE_REQUIRED / ACCOUNT_DISABLED / SESSION_ISSUE_FAILED / CANCELLED；演示：脱敏线索→验证码 123456→新密码≥12 位→完成（不自动登录、限次锁定、统一防枚举提示） |
+| `reauth-dialog` | `recovery-security` | 敏感操作二次验证对话框 | props：`open`、`purpose`（bind-identity/unbind-identity/merge-accounts/manage-sessions）、`targetHint`（脱敏）、`grant{scope,ttlSeconds:300}`、`verification{codeLength:6,maxAttempts:3,resendSeconds:30}`；events：`reauth-open`、`reauth-submit`、`reauth-success{scope,expiresAt,oneTime:true}`、`reauth-failed{attemptsRemaining}`、`reauth-cancel{reason}`、`resend-code`；错误绑定：RISK_CHALLENGE_REQUIRED / CANCELLED / EXPIRED / RATE_LIMITED / SESSION_ISSUE_FAILED；演示：role=dialog、aria-modal、Tab 焦点陷阱、Esc/遮罩/取消回焦、失败保持打开、成功签发限定 scope 的 5 分钟一次性 grant |
+| `risk-challenge-panel` | `recovery-security` | 风控验证挑战面板 | props：`challengeId`（会话/transaction 绑定）、`challengeType`（device-approval/otp/human-check）、`riskLevel`（low/medium/high）、`expiresAt`、`maxAttempts`；events：`challenge-verify`、`challenge-passed{riskDecisionId}`、`challenge-failed{attemptsRemaining,retryable}`、`challenge-expired`、`challenge-cancel`、`support-open`；错误绑定：RISK_CHALLENGE_REQUIRED / RATE_LIMITED / EXPIRED / CANCELLED / ACCOUNT_DISABLED；演示：三种挑战（设备允许/拒绝、短信码 123456、人机复选）、限次、过期、取消不静默放行 |
+| `session-device-list` | `sessions` | 登录设备与会话列表 | props：`sessions[]`（deviceName/client/lastActiveAt/locationHint?/current/riskFlag）、`requireReauthForRevoke`、`timezone`；events：`session-revoke-request`、`session-revoke-confirm{sessionId,scope:single\|all-others,reauthGrant?}`、`session-revoke-cancel`、`session-revoked{currentSessionEnded}`、`sessions-refresh`；错误绑定：SESSION_ISSUE_FAILED / RISK_CHALLENGE_REQUIRED / CANCELLED / RATE_LIMITED；演示：本机/其他设备与“新设备”文本标记、退出单个/其他所有设备确认对话框（Tab 陷阱/Esc/遮罩回焦）、本机退出后当前会话结束 |
+| `account-switcher` | `sessions` | 多账号切换面板 | props：`currentAccountId`、`accounts[]`（displayName/maskedContact/relationship?/hasUnsavedDraft?）、`allowAddAccount:true`、`maxAccounts:5`；events：`account-switch-request`、`account-switch-confirm{accountId,discardDraft}`、`account-switch-cancel`、`account-switched{fromAccountId,accountId,contextReset:true}`、`add-account-start`、`sign-out-request`；错误绑定：CANCELLED / IDENTITY_CONFLICT / PROVIDER_UNAVAILABLE / RATE_LIMITED / SESSION_ISSUE_FAILED；演示：唯一当前账号、未保存草稿确认、切换后重置上下文、添加账号走完整授权事件、取消保持原账号 |
+| `guest-upgrade-sheet` | `sessions` | 游客升级为正式账号面板 | props：`guestId`、`preservedData[]`、`notMigrated[]`、`methods[]`（phone/wechat/wecom/alipay/douyin）、`contactPolicy{existingAccount:\"conflict\",requireCode:true}`；events：`upgrade-open`、`upgrade-method-select`、`upgrade-contact-submit`、`upgrade-existing-account`、`upgrade-complete{preservedCount}`、`upgrade-cancel{keepGuestData:true}`、`upgrade-later`；错误绑定：BINDING_REQUIRED / IDENTITY_CONFLICT / CANCELLED / RATE_LIMITED / RISK_CHALLENGE_REQUIRED；演示：保留购物车/收藏、不迁移本机缓存、手机号验证码 123456 或模拟微信授权、已有账号冲突事件不自动合并、暂不升级保留游客数据 |
+| `auth-notice-preferences` | `privacy` | 登录安全通知偏好 | props：`channels[]`（in-app/email/sms/push 与 available/unavailableReason）、`preferences{channels[],optionalEvents[]}`、`mandatoryEvents[]`、`requireReauthToChange`；events：`preferences-change`、`preferences-save{channels,optionalEvents,reauthGrant?}`、`preferences-saved{effectiveAt,version}`、`preferences-reset`、`reauth-required`；错误绑定：RISK_CHALLENGE_REQUIRED / SESSION_ISSUE_FAILED / RATE_LIMITED；演示：应用内强制开启、邮箱/短信/推送、邮箱不可用原因、强制安全事件锁定与可选提醒、保存成功 v+1 / 模拟失败保留编辑并重试 / 恢复默认 |
+| `third-party-sdk-notice` | `privacy` | 第三方 SDK 与数据共享清单 | props：`policyVersion`、`updatedAt`、`entries[]`（name/operator/role/dataCategories[]/purpose/required/privacyPath/region?/sdkVersion?）、`defaultExpandedId`；events：`sdk-list-view`、`sdk-expand{entryId,expanded}`、`sdk-privacy-open{entryId,privacyPath}`、`policy-version-change`；错误绑定：CONFIG_INVALID / CANCELLED / IDENTITY_CONFLICT；演示：三条示例（微信登录/消息推送/崩溃分析 SDK，明确示例非真实清单）、逐项展开查看运营方/数据/目的/必需或可选、版本记录、隐私政策仅记录事件不打开外链、aria-expanded/aria-controls |
+
+P1 演示为 8 个部件 × 3 端 = 24 个独立自包含 HTML（约 58–64KB/个）；全部 16 个标准部件合计 48 个独立演示。
 
 ## 5. 验收与边界
 
-- `tests/mobile-auth-components.test.mjs`：**192 项检查通过**，覆盖 17 错误码与 6 类/重试策略/恢复动作/信号映射、Adapter 契约/校验器/能力声明（含 unknown 断言）、17 一致性场景、8 部件契约与分类过滤、8×3=24 个独立演示（生成、自包含、无网络、脚本语法、标记、provider 渲染）、3 个 auth-kit 整合库（8 iframe / sandbox / srcdoc 转义 / 脚本语法）、渲染器、`design_mobile` 动作接线、schema 与工具执行、validateMobileCatalog。
-- 回归：`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 93 项、其余既有测试；全仓 `node scripts/verify.mjs` 应为 **37 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
-- **边界**：8 个标准件是本地 HTML/CSS/JS 演示与契约，不是 npm 组件包/React/Vue/ArkUI/Compose 绑定，也不是生产认证实现；iframe 演示为 `srcdoc` 本地沙箱，不发网络请求。`AuthErrorTaxonomy`、`AuthProviderAdapter`、能力声明是 Design Hub 的设计/实现契约；Provider 的 `unknown` / `to_verify`、能力字段与官方返回字段需在真实接入前按官方最新文档/应用沙箱复核。`providerId` 过滤对 8 个标准件仅做参数校验（当前所有标准件均适用于四家 Provider 的通用编排，不按 provider 缩减部件列表）。
+- `tests/mobile-auth-components.test.mjs`：**319 项检查通过**，覆盖 17 错误码与 6 类/重试策略/恢复动作/信号映射、Adapter 契约/校验器/能力声明（含 unknown 断言）、17 一致性场景、16 部件契约（P0 8 + P1 8）与 phase/category 分类过滤、16×3=48 个独立演示（生成、自包含、无网络、脚本语法、标记、provider 渲染）、3 个 auth-kit 整合库（16 iframe / sandbox / srcdoc 转义 / 脚本语法）、P1 渲染与工具执行、schema/phase 参数与 validateMobileCatalog。
+- 回归：`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 94 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs` 应为 **37 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
+- **边界**：16 个标准部件（P0 8 + P1 8）是本地 HTML/CSS/JS 演示与契约，不是 npm 组件包/React/Vue/ArkUI/Compose 绑定，也不是生产认证/风控/会话实现；iframe 演示为 `srcdoc` 本地沙箱，不发网络请求。P1 的设备、会话、账号、风控挑战、通知与第三方 SDK 清单均为合成演示数据（SDK 清单明确标注示例，不构成真实合规清单或法律证明）；真实接入需服务端校验验证码/re-auth grant、撤销范围、保存审计，第三方 SDK 披露需按实际上线 SDK/运营方/隐私政策核对。`AuthErrorTaxonomy`、`AuthProviderAdapter`、能力声明是 Design Hub 的设计/实现契约；Provider 的 `unknown` / `to_verify`、能力字段与官方返回字段需在真实接入前按官方最新文档/应用沙箱复核。`providerId` 过滤对 16 个标准件仅做合法值校验（当前所有标准件均适用于四家 Provider 的通用编排，不按 provider 缩减部件列表）。
 - 配套文档：[登录交互原型与跨 App 授权逻辑](mobile-auth.md)、[移动组件与交互模块库](mobile-kit.md)、[Skills](../skills/design-mobile.md)。

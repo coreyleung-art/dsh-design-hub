@@ -48,6 +48,8 @@ design-hub mobile action=login-scaffold templateId=auth-entry platformId=ios
 design-hub mobile action=auth-flow flowId=identity-chain
 design-hub mobile action=auth-flow flowId=wechat variantId=web-qr-login
 design-hub mobile action=auth-components
+design-hub mobile action=auth-components phase=P1
+design-hub mobile action=auth-component componentId=account-recovery-panel platformId=ios
 design-hub mobile action=auth-component componentId=auth-result-recovery platformId=ios
 design-hub mobile action=auth-kit platformId=ios
 design-hub mobile action=auth-contracts
