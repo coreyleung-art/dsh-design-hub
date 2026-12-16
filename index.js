@@ -174,7 +174,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.47.0'
+const CLI_VERSION = '2.48.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -3929,13 +3929,13 @@ function userFeedbackDefinition(ctx = { get: () => undefined }) {
   return {
     name: 'design_user_feedback',
     description:
-      '用户反馈与闭环设计：12 原则、12 模式（P0 7+P1 4 已交付、P2 1 保留）、四态+类型文案、契约不变量、P0+P1 11 模板×desktop/mobile=22 原创原型、26 条审计、verify、save-prototype。只吸收契约与不变量；AI 草稿/语音反馈属 P1 采集入口，通用语音交互另立项；P2 保留。',
+      '用户反馈与闭环设计：12 原则、12 模式（P0 7+P1 4+P2 1 全部已交付）、四态+类型文案、契约不变量、12 模板×desktop/mobile=24 原创原型、30 条审计、verify、save-prototype。只吸收契约与不变量；AI 草稿/语音反馈仅采集入口，通用语音交互另立项；P2 公共板原创不复制 AGPL 代码。',
     parameters: {
       type: 'object',
       properties: {
         action: { type: 'string', enum: USER_FEEDBACK_ACTIONS, description: '默认 list；可选动作见 enum' },
         id: { type: 'string', description: 'pattern/template id' },
-        templateId: { type: 'string', description: 'P0/P1 模板 id（见 templates）；P2 为 planned' },
+        templateId: { type: 'string', description: '模板 id（见 templates；P0+P1+P2 共 12 个可用）' },
         viewport: { type: 'string', enum: ['desktop', 'mobile'], description: 'desktop|mobile' },
         category: { type: 'string', description: 'principles/patterns 分类' },
         phase: { type: 'string', enum: ['P0', 'P1', 'P2'], description: '阶段过滤' },

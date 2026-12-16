@@ -3,12 +3,12 @@
 用户反馈与闭环设计技能：把“反馈按钮”推进为 **捕获 → 归并/去重 → 确认提交 → 分级处置 → 通知追踪 → 修复回访/回归 → 洞察留存** 的完整设计规范与可交互原型。
 
 **工具**：`design_user_feedback`（第 24 个 Design Hub 工具，13 个 action）  
-**当前版本**：v2.47.0（P0 + P1）。**范围**：12 条原则、12 个模式、契约与不变量参考、P0 7 + P1 4 共 **11 个模板 × desktop/mobile = 22 个原创自包含 HTML 原型**、**26 条**反馈专项审计、verify 组合校验（内建 22 原型均 pass/100）、Host 内 save-prototype、22 项检查表。P2（公共反馈板/路线图/更新日志，1 个模式）保留在范围内，规范和模式已定义，生成器后续阶段交付；**通用语音交互设计另行独立立项**。
+**当前版本**：v2.48.0（P0 + P1 + P2）。**范围**：12 条原则、12 个模式、契约与不变量参考、P0 7 + P1 4 + P2 1 共 **12 个模板 × desktop/mobile = 24 个原创自包含 HTML 原型**、**30 条**反馈专项审计、verify 组合校验（内建 24 原型均 pass/100）、Host 内 save-prototype、22 项检查表。**全部 12 个模式已交付**（P2 公共反馈板/投票/合并/路线图/更新日志已开放）；**通用语音交互设计另行独立立项**。
 
 ## 已确认决策（不要违背）
 
 - 名称：`design_user_feedback` / `design-user-feedback`。
-- **保留 P2**（公共反馈板等），范围不删；P1 已交付（v2.47.0），P2 后续阶段交付（v2.48）。
+- **保留 P2 并在 v2.48.0 交付**（公共反馈板等），范围不删；P0+P1+P2 全部 12 个模式已交付。
 - 核心状态沿用 **四态** `open/processing/fixed/dropped`，文案按 `bug/feature` 分叉（待处理/处理中/已修复/不处理；待评估/评估中/已上线/不采纳）。`needs_info`、`duplicate_of`、`planned_release`、`regression_of` 只做关系/标记，不新增状态枚举。
 - **AI 草稿与语音反馈纳入 P1 并已交付**：AI 只生成可编辑草稿、规则兜底、永不自动提交；语音只作为反馈采集的可选入口（按住说话/转写/静音/打断/重开/失败改用文字）。**通用语音交互设计后续独立立项**，不要在本模块扩展成通用语音助手规范。
 - **只吸收契约与不变量**；模板为 Design Hub 独立原创，不复制 RFID / activity-schedule-system 的代码、组件、DDL、品牌资产或数据。
@@ -26,10 +26,10 @@
    - `patterns` / `pattern({ id })` — 12 模式、阶段、解剖、状态、无障碍、指标；
    - `specs({ topic })` — `entry` / `form` / `context` / `screenshot` / `my-feedback` / `triage` / `accessibility` / `ai-voice` / `outcome` / `monitor` / `close-loop` / `board` / `states` / `roles` / `decisions`；
    - `contracts({ topic })` — `entities` / `dedupe` / `errors` / `invariants` / `autoMonitor` / `isolationChecklist` / `retention` / `metrics` / `apiOutline`。
-3. `templates` → `template({ id })` — P0+P1 共 11 个可用原创模板；P2 公共反馈板显示 planned（保留范围）。
+3. `templates` → `template({ id })` — 全部 12 个可用原创模板（P0 7 + P1 4 + P2 1）。
 4. `scaffold({ templateId, viewport: "desktop"|"mobile" })` — 生成原创自包含 HTML 原型（本地合成交互、无网络/真实后端/模型/数据）。
-5. `audit({ templateId, viewport })` 或 `audit({ markup, css })` — 26 条反馈专项启发式自检（不执行 HTML/JS）。
-6. `verify({ templateId, viewport })` — feedback audit + 通用 `design_validate`（对比度/字号/4px/颜色/alt/按钮/焦点/减少动效等）；内建 22 个原型均 pass/100。可加 `save:true` 或调用 `save-prototype` 在 Host 内保存到项目原型修订库（避免通过 CLI/MCP 传大 HTML）。
+5. `audit({ templateId, viewport })` 或 `audit({ markup, css })` — 30 条反馈专项启发式自检（不执行 HTML/JS）。
+6. `verify({ templateId, viewport })` — feedback audit + 通用 `design_validate`（对比度/字号/4px/颜色/alt/按钮/焦点/减少动效等）；内建 24 个原型均 pass/100。可加 `save:true` 或调用 `save-prototype` 在 Host 内保存到项目原型修订库（避免通过 CLI/MCP 传大 HTML）。
 7. `design_prototype` 预览、`design_evidence` 取证、`design_gate` QA；真实产品需真实用户测试/无障碍/安全/隐私/法务评审。`checklist` 用于逐项验收。
 
 ## 12 个模式速查
@@ -38,7 +38,7 @@
 
 **P1 已交付 4 个**：`feedback-ai-draft` AI 草稿与语音反馈采集入口、`feedback-outcome-rating` 结果评价与纠错、`feedback-ops-insights` 反馈洞察与自动监察、`feedback-close-loop` 修复验证与回访/CSAT。
 
-**P2 保留规划 1 个**：`feedback-public-board` 公共反馈板/投票/路线图/更新日志（原创，不复制 Fider AGPL 代码）。
+**P2 已交付 1 个**：`feedback-public-board` 公共反馈板/投票/合并/路线图/更新日志（原创，不复制 Fider AGPL 代码）。
 
 ## P1 必守边界
 
@@ -65,6 +65,7 @@
 - 同次重试多单、跨项目/租户误合并、终态吞回归、无冲突提示覆盖他人更新；
 - 清理失败仍删除、无权限只给空白不解释；
 - AI/语音自动落库；规则草稿伪装 AI 生成；把“正确÷已反馈”宣传为真实准确率；强制评价/公开低样本个人数据；
+- P2 公共反馈板：先查重（相似反馈、去投票、补充场景、仍然新建）；投票 button + `aria-pressed` + 票数文本；登录/匿名与票数显示/隐藏策略可读；合并透明（原帖只读保留审计、票数/支持者转移计入并告知关注者）；路线图四态映射与更新日志；不公开 PII、防刷票、不诱导好评；原创不复制 Fider AGPL 代码。
 - 复制 Fider（AGPL-3.0）代码或用户项目 Vue/React 源码/组件/DDL/品牌；把本模块做成通用语音交互规范。
 
 ## 交付边界
