@@ -30,18 +30,18 @@ const P0_IDS = ['feedback-entry', 'feedback-bug-form', 'feedback-feature-form', 
 // 1. catalog integrity & confirmed decisions
 const valid = validateUserFeedbackCatalog()
 check('catalog validates', valid.valid === true && valid.errors.length === 0)
-check('catalog counts', valid.counts.principles === 12 && valid.counts.patterns === 12 && valid.counts.templates === 7 && valid.counts.planned === 5 && valid.counts.specs === 12 && valid.counts.auditRules === 20 && valid.counts.checklist === 22)
+check('catalog counts', valid.counts.principles === 12 && valid.counts.patterns === 12 && valid.counts.templates === 11 && valid.counts.planned === 1 && valid.counts.specs === 12 && valid.counts.auditRules === 26 && valid.counts.checklist === 22)
 check('sources 10 unique https official', FEEDBACK_SOURCES.length === 10 && new Set(FEEDBACK_SOURCES.map((s) => s.url)).size === 10 && FEEDBACK_SOURCES.every((s) => s.url.startsWith('https://') && s.title && s.org && s.note))
 check('sources include standards/user projects boundary', ['nng-feedback', 'govuk-feedback', 'wcag-status', 'wcag-errors', 'iso-10002', 'iso-10004', 'github-issue-forms', 'fider', 'canny'].every((id) => FEEDBACK_SOURCES.some((s) => s.id === id)))
 check('decisions name', USER_FEEDBACK_DECISIONS.name.includes('design_user_feedback') && USER_FEEDBACK_DECISIONS.name.includes('design-user-feedback'))
-check('decisions keep P2', USER_FEEDBACK_DECISIONS.p2Scope.includes('保留 P2') && USER_FEEDBACK_DECISIONS.p2Scope.includes('不砍范围'))
+check('decisions keep P2', USER_FEEDBACK_DECISIONS.p2Scope.includes('保留 P2') && USER_FEEDBACK_DECISIONS.p2Scope.includes('P1 已在 v2.47.0 交付'))
 check('decisions four states + labels', USER_FEEDBACK_DECISIONS.statusModel.includes('四态') && USER_FEEDBACK_DECISIONS.statusModel.includes('bug/feature'))
 check('decisions AI/voice boundary', USER_FEEDBACK_DECISIONS.aiVoice.includes('独立立项') && USER_FEEDBACK_DECISIONS.aiVoice.includes('仅作为反馈采集'))
 check('decisions contracts-only & independent templates', USER_FEEDBACK_DECISIONS.origin.includes('只吸收契约与不变量') && USER_FEEDBACK_DECISIONS.origin.includes('独立原创'))
 const profile = userFeedbackProfile()
 check('profile version/tool/skill', profile.tool === 'design_user_feedback' && profile.skill === 'design-user-feedback' && profile.version === USER_FEEDBACK_PACK_VERSION && profile.phase === USER_FEEDBACK_PHASE)
-check('profile counts', profile.counts.principles === 12 && profile.counts.patterns === 12 && profile.counts.patternPhases.P0 === 7 && profile.counts.patternPhases.P1 === 4 && profile.counts.patternPhases.P2 === 1 && profile.counts.availableTemplates === 7 && profile.counts.availableScaffolds === 14 && profile.counts.plannedTemplates === 5 && profile.counts.auditRules === 20 && profile.counts.checklist === 22)
-check('profile roadmap keeps P1/P2', profile.roadmap.P1.status.includes('in scope') && profile.roadmap.P2.status.includes('retained in scope') && profile.roadmap.P2.status.includes('AGPL'))
+check('profile counts', profile.counts.principles === 12 && profile.counts.patterns === 12 && profile.counts.patternPhases.P0 === 7 && profile.counts.patternPhases.P1 === 4 && profile.counts.patternPhases.P2 === 1 && profile.counts.availableTemplates === 11 && profile.counts.availableScaffolds === 22 && profile.counts.plannedTemplates === 1 && profile.counts.auditRules === 26 && profile.counts.checklist === 22)
+check('profile roadmap keeps P1/P2', profile.roadmap.P1.status.includes('available in v2.47.0') && profile.roadmap.P2.status.includes('retained in scope') && profile.roadmap.P2.status.includes('AGPL'))
 check('profile boundary not SDK', profile.boundary.includes('不是生产 SDK') && profile.boundary.includes('Compliance') === false && profile.boundary.includes('合规认证'))
 check('list action', listUserFeedback().ok === true && listUserFeedback().action === 'list')
 check('actions 13', USER_FEEDBACK_ACTIONS.length === 13 && ['specs', 'contracts', 'verify', 'save-prototype', 'audit'].every((a) => USER_FEEDBACK_ACTIONS.includes(a)))
@@ -62,7 +62,7 @@ check('patterns phase distribution', FEEDBACK_PATTERNS.filter((p) => p.phase ===
 check('patterns complete shape', FEEDBACK_PATTERNS.every((p) => p.summary && p.whenToUse.length >= 1 && p.anatomy.length >= 3 && p.states.length >= 4 && p.a11y.length >= 2 && p.antiPatterns.length >= 2 && p.metrics.length >= 2 && p.relatedPrinciples.length >= 1 && p.sources.length >= 1))
 check('patterns principles & sources resolve', FEEDBACK_PATTERNS.every((p) => p.relatedPrinciples.every((id) => FEEDBACK_PRINCIPLES.some((x) => x.id === id)) && p.sources.every((id) => FEEDBACK_SOURCES.some((s) => s.id === id))))
 check('P0 patterns map to available templates', FEEDBACK_PATTERNS.filter((p) => p.phase === 'P0').every((p) => FEEDBACK_TEMPLATE_META.some((t) => t.id === p.templateId)))
-check('P1/P2 patterns map to planned templates', FEEDBACK_PATTERNS.filter((p) => p.phase !== 'P0').every((p) => FEEDBACK_PLANNED_TEMPLATES.some((t) => t.id === p.templateId)))
+check('P1 patterns map to available templates; P2 to planned', FEEDBACK_PATTERNS.filter((p) => p.phase === 'P1').every((p) => FEEDBACK_TEMPLATE_META.some((t) => t.id === p.templateId)) && FEEDBACK_PATTERNS.filter((p) => p.phase === 'P2').every((p) => FEEDBACK_PLANNED_TEMPLATES.some((t) => t.id === p.templateId)))
 check('P1 ai draft boundary voice + fallback', (() => { const p = FEEDBACK_PATTERNS.find((x) => x.id === 'feedback-ai-draft'); return p.phase === 'P1' && p.antiPatterns.join(' ').includes('通用语音交互') && p.name.includes('可选') && p.summary.includes('语音不可用可切文字') && p.a11y.length >= 3 })())
 check('P1 outcome rating optional per-item + accuracy caveat', (() => { const p = FEEDBACK_PATTERNS.find((x) => x.id === 'feedback-outcome-rating'); return p.phase === 'P1' && p.anatomy.join(' ').includes('可选逐条') && p.metrics.join(' ').includes('已反馈') })())
 check('P2 public board retained & original', (() => { const p = FEEDBACK_PATTERNS.find((x) => x.id === 'feedback-public-board'); return p.phase === 'P2' && p.summary.includes('原创') && p.summary.includes('AGPL') && p.antiPatterns.join(' ').includes('照抄 Fider') })())
@@ -70,7 +70,7 @@ check('patterns list & phase filters', listUserFeedbackPatterns().total === 12 &
 const patDemo = getUserFeedbackPattern('feedback-bug-form')
 check('pattern detail P0', patDemo.ok && patDemo.pattern.id === 'feedback-bug-form' && patDemo.pattern.scaffoldReady === true && patDemo.template.available === true && patDemo.sources.length >= 1)
 const patP1 = getUserFeedbackPattern('feedback-ai-draft')
-check('pattern detail P1 planned', patP1.ok && patP1.pattern.scaffoldReady === false && patP1.template.available === false && patP1.template.phase === 'P1' && patP1.note.includes('后续阶段'))
+check('pattern detail P1 available', patP1.ok && patP1.pattern.scaffoldReady === true && patP1.template.available === true && patP1.template.phase === 'P1' && patP1.note.includes('可用 scaffold'))
 check('pattern detail P2 planned & original', getUserFeedbackPattern('feedback-public-board').ok && getUserFeedbackPattern('feedback-public-board').template.phase === 'P2')
 check('pattern detail unknown', getUserFeedbackPattern('nope').ok === false && getUserFeedbackPattern('').ok === false)
 check('pattern detail accepts template id', getUserFeedbackPattern('feedback-bug-form').pattern.id === 'feedback-bug-form')
@@ -121,16 +121,16 @@ check('contracts unknown topic', getUserFeedbackContracts({ topic: 'nope' }).ok 
 check('contracts full', getUserFeedbackContracts().ok === true && getUserFeedbackContracts().contract.invariants.length === 15)
 
 // 6. templates & scaffolds
-check('template meta 7 & unique', FEEDBACK_TEMPLATE_META.length === 7 && new Set(FEEDBACK_TEMPLATE_META.map((t) => t.id)).size === 7 && FEEDBACK_TEMPLATE_META.every((t) => t.phase === 'P0' && t.origin === 'original-portable' && t.viewports.join(',') === 'desktop,mobile' && t.summary && t.license.includes('Design Hub original')))
-check('planned templates 5 (4 P1 + 1 P2)', FEEDBACK_PLANNED_TEMPLATES.length === 5 && FEEDBACK_PLANNED_TEMPLATES.filter((t) => t.phase === 'P1').length === 4 && FEEDBACK_PLANNED_TEMPLATES.filter((t) => t.phase === 'P2').length === 1)
+check('template meta 11 & unique (P0+P1)', FEEDBACK_TEMPLATE_META.length === 11 && new Set(FEEDBACK_TEMPLATE_META.map((t) => t.id)).size === 11 && FEEDBACK_TEMPLATE_META.filter((t) => t.phase === 'P0').length === 7 && FEEDBACK_TEMPLATE_META.filter((t) => t.phase === 'P1').length === 4 && FEEDBACK_TEMPLATE_META.every((t) => ['P0','P1'].includes(t.phase) && t.origin === 'original-portable' && t.viewports.join(',') === 'desktop,mobile' && t.summary && t.license.includes('Design Hub original')))
+check('planned templates 1 (P2 only)', FEEDBACK_PLANNED_TEMPLATES.length === 1 && FEEDBACK_PLANNED_TEMPLATES[0].id === 'feedback-public-board' && FEEDBACK_PLANNED_TEMPLATES[0].phase === 'P2')
 const tlist = listUserFeedbackTemplates()
-check('templates list available 7 planned 5', tlist.ok && tlist.availableTotal === 7 && tlist.available.length === 7 && tlist.planned.length === 5 && tlist.scaffoldsReady === 14 && tlist.totalPatterns === 12)
-check('templates list phase P1 shows planned only', listUserFeedbackTemplates({ phase: 'P1' }).available.length === 0 && listUserFeedbackTemplates({ phase: 'P1' }).planned.length === 4)
+check('templates list available 11 planned 1', tlist.ok && tlist.availableTotal === 11 && tlist.available.length === 11 && tlist.planned.length === 1 && tlist.scaffoldsReady === 22 && tlist.totalPatterns === 12 && tlist.totalGeneratedResult === 24)
+check('templates list phase P1 available 4, planned 0', listUserFeedbackTemplates({ phase: 'P1' }).available.length === 4 && listUserFeedbackTemplates({ phase: 'P1' }).planned.length === 0 && listUserFeedbackTemplates({ phase: 'P2' }).available.length === 0 && listUserFeedbackTemplates({ phase: 'P2' }).planned.length === 1)
 check('template detail available P0', getUserFeedbackTemplate('feedback-bug-form').ok && getUserFeedbackTemplate('feedback-bug-form').available === true && getUserFeedbackTemplate('feedback-bug-form').template.viewportCount === 2)
 const plannedTpl = getUserFeedbackTemplate('feedback-public-board')
 check('template detail planned P2', plannedTpl.ok && plannedTpl.available === false && plannedTpl.phase === 'P2' && plannedTpl.status === 'planned' && plannedTpl.note.includes('范围保留'))
 check('template detail unknown', getUserFeedbackTemplate('nope').ok === false)
-check('scaffold planned returns explicit planned error', (() => { const s = createUserFeedbackScaffold('feedback-ai-draft', 'desktop'); return s.ok === false && s.error.includes('未提供') && s.plannedInfo.includes('P1') })())
+check('scaffold P2 planned returns explicit planned error', (() => { const s = createUserFeedbackScaffold('feedback-public-board', 'desktop'); return s.ok === false && s.error.includes('未提供') && s.error.includes('P2') && s.plannedInfo.includes('仅 P2') })())
 check('scaffold unknown viewport error', createUserFeedbackScaffold('feedback-entry', 'tablet').ok === false && createUserFeedbackScaffold('feedback-entry', 'tablet').available.join(',') === 'desktop,mobile')
 const generated = {}
 for (const meta of FEEDBACK_TEMPLATE_META) {
@@ -144,7 +144,7 @@ for (const meta of FEEDBACK_TEMPLATE_META) {
     check('original boundary ' + meta.id + '/' + vp, s.html.includes('只吸收契约与不变量') && s.html.includes('通用语音交互设计另行独立立项') && !s.html.includes('ErrorFeedbackHost') && !s.html.includes('FeedbackHost.tsx') && !s.html.includes('activity-schedule'))
   }
 }
-check('generated 14 unique documents', Object.keys(generated).length === 14 && new Set(Object.values(generated).map((s) => s.html)).size === 14)
+check('generated 22 unique documents', Object.keys(generated).length === 22 && new Set(Object.values(generated).map((s) => s.html)).size === 22)
 check('desktop/mobile differ structurally', FEEDBACK_TEMPLATE_META.every((m) => generated[m.id + '/desktop'].html !== generated[m.id + '/mobile'].html && generated[m.id + '/mobile'].html.includes('data-viewport="mobile"') && generated[m.id + '/desktop'].html.includes('data-viewport="desktop"')))
 let scriptCount = 0
 for (const [key, s] of Object.entries(generated)) {
@@ -152,7 +152,7 @@ for (const [key, s] of Object.entries(generated)) {
   check('script syntax ' + key, scripts.length === 1 && (() => { try { new Function(scripts[0]); return true } catch { return false } })())
   scriptCount += scripts.length
 }
-check('14 inline scripts', scriptCount === 14)
+check('22 inline scripts', scriptCount === 22)
 check('entry launcher draggable/keyboard/badge/safe-area', (() => { const h = generated['feedback-entry/desktop'].html; const m = generated['feedback-entry/mobile'].html; return h.includes('fb-launcher') && h.includes('aria-expanded') && h.includes('aria-label="问题反馈，2 条待处理"') && h.includes('pointermove') && h.includes('e.key===\'Escape\'') && h.includes('launcher.focus()') && m.includes('fb-drawer-mobile') && h.includes('草稿与附件不会因收起/切换而丢失') })())
 check('bug form fields & validation & fallback copy', (() => { const h = generated['feedback-bug-form/desktop'].html; return h.includes('id="fb-bug-what"') && h.includes('id="fb-bug-steps"') && h.includes('id="fb-bug-expected"') && h.includes('maxlength="4000"') && h.includes('aria-describedby="fb-bug-what-hint fb-bug-what-error"') && h.includes('最少必填'.slice(0,2)) && h.includes('提交失败（模拟网络中断）') && h.includes('fb-bug-copy') && h.includes('已合并到同类问题') && h.includes('最多添加 5 个附件') })())
 check('bug form failure keeps content & retry same idempotency wording', generated['feedback-bug-form/desktop'].html.includes('已保留你的内容') && generated['feedback-bug-form/desktop'].html.includes('复用同一幂等键'))
@@ -166,27 +166,27 @@ check('admin triage tabs/stats/readonly/conflict/actions', (() => { const h = ge
 check('admin triage next actions restricted', generated['feedback-admin-triage/desktop'].html.includes("next={open:['processing','fixed','dropped'],processing:['fixed','dropped','open'],fixed:['open','processing'],dropped:['open','processing']}"))
 
 // 7. audit / verify
-check('audit rules 20 unique', USER_FEEDBACK_AUDIT_RULES.length === 20 && new Set(USER_FEEDBACK_AUDIT_RULES.map((r) => r.id)).size === 20)
+check('audit rules 26 unique', USER_FEEDBACK_AUDIT_RULES.length === 26 && new Set(USER_FEEDBACK_AUDIT_RULES.map((r) => r.id)).size === 26)
 for (const meta of FEEDBACK_TEMPLATE_META) {
   for (const vp of ['desktop', 'mobile']) {
     const audit = auditUserFeedback({ templateId: meta.id, viewport: vp })
     const verified = verifyUserFeedback({ templateId: meta.id, viewport: vp })
-    check('audit pass/100 ' + meta.id + '/' + vp, audit.ok === true && audit.action === 'audit' && audit.verdict === 'pass' && audit.score === 100 && audit.errors === 0 && audit.warnings === 0 && audit.passed === 20 && audit.total === 20 && audit.findings.length === 0 && audit.rules.length === 20)
+    check('audit pass/100 ' + meta.id + '/' + vp, audit.ok === true && audit.action === 'audit' && audit.verdict === 'pass' && audit.score === 100 && audit.errors === 0 && audit.warnings === 0 && audit.passed === 26 && audit.total === 26 && audit.findings.length === 0 && audit.rules.length === 26)
     check('verify pass/100 ' + meta.id + '/' + vp, verified.ok === true && verified.action === 'verify' && verified.verdict === 'pass' && verified.score === 100 && verified.errors === 0 && verified.warnings === 0 && verified.templateId === meta.id && verified.viewport === vp && verified.filename === 'user-feedback-' + meta.id.replace(/^feedback-/, '') + '-' + vp + '.html' && verified.checks.userFeedback.verdict === 'pass' && verified.checks.userFeedback.score === 100 && verified.checks.genericDesign.verdict === 'pass' && verified.checks.genericDesign.score === 100 && verified.checks.genericDesign.checks > 0)
   }
 }
 const badAudit = auditUserFeedback({ markup: '<div><button></button><input id="x"><p>Hello</p></div>', css: 'body{color:red;font-size:10px}' })
 check('audit custom bad markup fails', badAudit.ok && badAudit.verdict === 'fail' && badAudit.errors >= 5 && badAudit.score < 100 && badAudit.findings.some((f) => f.ruleId === 'entry.accessible-name') && badAudit.findings.some((f) => f.ruleId === 'form.label') && badAudit.findings.some((f) => f.ruleId === 'entry.boundary'))
 check('audit empty input/fails cleanly', auditUserFeedback({}).ok === false && auditUserFeedback({ templateId: 'nope' }).ok === false && auditUserFeedback({ templateId: 'feedback-entry', markup: '<p>x</p>' }).ok === false)
-check('audit planned template fails as planned', auditUserFeedback({ templateId: 'feedback-ai-draft', viewport: 'desktop' }).ok === false)
+check('audit planned template fails as planned', auditUserFeedback({ templateId: 'feedback-public-board', viewport: 'desktop' }).ok === false)
 check('audit custom boundary & a11y pass', (() => { const good = auditUserFeedback({ templateId: 'feedback-entry', viewport: 'desktop' }); return good.verdict === 'pass' && good.rules.some((r) => r.id === 'ai.human-confirm') && good.boundary.includes('启发式') && good.boundary.includes('认证') })())
 const verifyBad = verifyUserFeedback({ markup: '<main><h1>Hello</h1></main>' })
 check('verify custom bad fails', verifyBad.ok && verifyBad.verdict === 'fail' && verifyBad.errors >= 2 && verifyBad.checks.userFeedback.findings.length >= 2)
-check('verify invalid inputs', verifyUserFeedback({}).ok === false && verifyUserFeedback({ templateId: 'nope' }).ok === false && verifyUserFeedback({ templateId: 'feedback-bug-form', markup: '<p>x</p>' }).ok === false && verifyUserFeedback({ templateId: 'feedback-ai-draft' }).ok === false)
+check('verify invalid inputs', verifyUserFeedback({}).ok === false && verifyUserFeedback({ templateId: 'nope' }).ok === false && verifyUserFeedback({ templateId: 'feedback-bug-form', markup: '<p>x</p>' }).ok === false && verifyUserFeedback({ templateId: 'feedback-public-board' }).ok === false)
 const verifyText = renderUserFeedbackResult(verifyUserFeedback({ templateId: 'feedback-bug-form', viewport: 'desktop' }))
 check('verify render pass', verifyText.includes('pass · 100 分') && verifyText.includes('feedback-bug-form/desktop') && verifyText.includes('userFeedback audit') && verifyText.includes('generic design_validate') && verifyText.includes('组合自检'))
 const auditText = renderUserFeedbackResult(auditUserFeedback({ templateId: 'feedback-entry', viewport: 'mobile' }))
-check('audit render pass', auditText.includes('pass · 100 分') && auditText.includes('20/20') && auditText.includes('启发式'))
+check('audit render pass', auditText.includes('pass · 100 分') && auditText.includes('26/26') && auditText.includes('启发式'))
 check('render error/list/patterns/specs/contracts/checklist/template/scaffold', renderUserFeedbackResult(runUserFeedback({ action: 'nope' })).includes('未知用户反馈动作') && renderUserFeedbackResult(listUserFeedback()).includes('design_user_feedback') && renderUserFeedbackResult(listUserFeedback()).includes('已确认决策') && renderUserFeedbackResult(listUserFeedbackPatterns()).includes('feedback-ai-draft') && renderUserFeedbackResult(getUserFeedbackSpecs({ topic: 'form' })).includes('想要什么') && renderUserFeedbackResult(getUserFeedbackContracts({ topic: 'errors' })).includes('FB-1409') && renderUserFeedbackResult(getUserFeedbackChecklist()).includes('验收清单') && renderUserFeedbackResult(getUserFeedbackTemplate('feedback-bug-form')).includes('可用：是') && renderUserFeedbackResult(runUserFeedback({ action: 'scaffold', templateId: 'feedback-entry', viewport: 'desktop' })).includes('原创自包含'))
 check('checklist 22 & groups', FEEDBACK_CHECKLIST.length === 22 && getUserFeedbackChecklist({ group: 'privacy' }).total === 2 && getUserFeedbackChecklist({ phase: 'P2' }).total === 1 && getUserFeedbackChecklist({ query: '语音' }).total >= 1)
 
@@ -197,7 +197,7 @@ const toolDef = __internals.userFeedbackDefinition()
 check('tool name/actions/schema', toolDef.name === 'design_user_feedback' && toolDef.parameters.properties.action.enum.length === 13 && toolDef.parameters.properties.action.enum.join(',') === USER_FEEDBACK_ACTIONS.join(',') && toolDef.parameters.additionalProperties === false && toolDef.parameters.properties.viewport.enum.join(',') === 'desktop,mobile' && toolDef.parameters.properties.save.type === 'boolean')
 check('tool description boundary', toolDef.description.includes('12 原则') && toolDef.description.includes('P0 7') && toolDef.description.includes('只吸收契约与不变量') && toolDef.description.includes('通用语音交互另立项') && toolDef.description.includes('P2'))
 const toolList = await toolDef.execute({ action: 'list' })
-check('tool executes list', toolList.ok === true && toolList.action === 'list' && toolList.counts.availableScaffolds === 14 && toolList.decisions.name.includes('design_user_feedback'))
+check('tool executes list', toolList.ok === true && toolList.action === 'list' && toolList.counts.availableScaffolds === 22 && toolList.decisions.name.includes('design_user_feedback'))
 check('tool executes scaffold/verify/audit', (await toolDef.execute({ action: 'scaffold', templateId: 'feedback-bug-form', viewport: 'desktop' })).bytes > 10000 && (await toolDef.execute({ action: 'verify', templateId: 'feedback-bug-form', viewport: 'desktop' })).score === 100 && (await toolDef.execute({ action: 'audit', templateId: 'feedback-entry', viewport: 'mobile' })).score === 100)
 const tmpVerifyProject = fs.mkdtempSync(path.join(os.tmpdir(), 'design-hub-user-feedback-verify-'))
 const noSaveTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'design-hub-user-feedback-nosave-'))
@@ -211,7 +211,7 @@ check('verify save:true saves builtin prototype', savedVerify.ok === true && sav
 check('verify save persisted', (() => { const p = getPrototype(tmpVerifyProject, savedVerify.prototype.designId, 1, 'default'); return p.ok === true && p.revision.html.includes('fb-admin-readonly-toggle') && p.revision.title === '用户反馈处理台 · verify+save' && p.revision.note === 'verify save test' })())
 const directSave = await toolDef.execute({ action: 'save-prototype', templateId: 'feedback-bug-form', viewport: 'mobile', projectPath: tmpVerifyProject, name: 'fb-bug-mobile' })
 check('save-prototype direct saves', directSave.ok === true && directSave.action === 'save-prototype' && directSave.designId && directSave.revision === 1 && directSave.audit.verdict === 'pass' && directSave.audit.score === 100 && directSave.filename === 'user-feedback-bug-form-mobile.html' && directSave.previewUrl.includes('/design-hub/prototype/html'))
-check('save-prototype planned/unknown rejected', (await toolDef.execute({ action: 'save-prototype', templateId: 'feedback-ai-draft', viewport: 'desktop', projectPath: tmpVerifyProject })).ok === false && (await toolDef.execute({ action: 'save-prototype', templateId: 'nope', viewport: 'desktop', projectPath: tmpVerifyProject })).ok === false)
+check('save-prototype planned/unknown rejected', (await toolDef.execute({ action: 'save-prototype', templateId: 'feedback-public-board', viewport: 'desktop', projectPath: tmpVerifyProject })).ok === false && (await toolDef.execute({ action: 'save-prototype', templateId: 'nope', viewport: 'desktop', projectPath: tmpVerifyProject })).ok === false)
 const customSave = await toolDef.execute({ action: 'verify', markup: '<form><label for="a">示例</label><input id="a"></form>', save: true, projectPath: tmpVerifyProject })
 check('verify custom markup save:true not saved', customSave.ok === true && customSave.saved === false && customSave.saveError.includes('仅支持 templateId'))
 fs.rmSync(tmpVerifyProject, { recursive: true, force: true })
@@ -222,8 +222,8 @@ check('temp dirs cleaned', !fs.existsSync(tmpVerifyProject) && !fs.existsSync(no
 // 9. entry / skill / registry / MCP
 const manifest = buildDesignEntryManifest()
 check('entry counts 24 tools / 13 skills', manifest.counts.tools === 24 && manifest.tools.length === 24 && manifest.counts.skills === 13 && manifest.skills.length === 13)
-check('entry feedback counts', manifest.counts.userFeedbackPrinciples === 12 && manifest.counts.userFeedbackPatterns === 12 && manifest.counts.userFeedbackAvailableTemplates === 7 && manifest.counts.userFeedbackScaffolds === 14 && manifest.counts.userFeedbackAuditRules === 20 && manifest.counts.userFeedbackChecklist === 22)
-check('entry feedback module lists', manifest.modules.userFeedback.principles.length === 12 && manifest.modules.userFeedback.patterns.length === 12 && manifest.modules.userFeedback.templates.length === 7 && manifest.modules.userFeedback.planned.length === 5 && manifest.modules.userFeedback.decisions.name.includes('design_user_feedback'))
+check('entry feedback counts', manifest.counts.userFeedbackPrinciples === 12 && manifest.counts.userFeedbackPatterns === 12 && manifest.counts.userFeedbackAvailableTemplates === 11 && manifest.counts.userFeedbackScaffolds === 22 && manifest.counts.userFeedbackAuditRules === 26 && manifest.counts.userFeedbackChecklist === 22)
+check('entry feedback module lists', manifest.modules.userFeedback.principles.length === 12 && manifest.modules.userFeedback.patterns.length === 12 && manifest.modules.userFeedback.templates.length === 11 && manifest.modules.userFeedback.planned.length === 1 && manifest.modules.userFeedback.decisions.name.includes('design_user_feedback'))
 check('entry tool guide includes feedback', manifest.tools.some((t) => t.name === 'design_user_feedback' && t.actions.includes('contracts') && t.actions.includes('save-prototype')) && manifest.skills.some((s) => s.id === 'design-user-feedback'))
 check('entry route user feedback', manifest.routes.some((r) => r.id === 'user-feedback' && r.tools.includes('design_user_feedback') && r.keywords.includes('用户反馈')) && manifest.workflows.some((w) => w.id === 'user-feedback'))
 check('entry guardrail feedback origin boundary', manifest.guardrails.some((g) => g.includes('用户反馈模块边界') && g.includes('只吸收') && g.includes('独立立项') && g.includes('P2')))
@@ -237,9 +237,33 @@ check('entry goal render feedback', renderEntry(buildDesignEntry({ goal: '设计
 check('skill 13 includes feedback', DESIGN_SKILLS.length === 13 && DESIGN_SKILLS.some((s) => s.name === USER_FEEDBACK_SKILL_NAME) && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('保留 P2') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('通用语音交互设计另行独立立项') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('只吸收契约与不变量'))
 check('prompt includes feedback', DESIGN_PROMPT_SECTION.text.includes('design_user_feedback') && DESIGN_PROMPT_SECTION.text.includes('24 个工具索引') && DESIGN_PROMPT_SECTION.text.includes('13 个技能'))
 const designHubRecord = PLUGIN_REGISTRY.find((r) => r.id === 'design-hub')
-check('registry 24 tools / 13 skills', designHubRecord.tools.length === 24 && designHubRecord.tools.includes('design_user_feedback') && designHubRecord.skills.length === 13 && designHubRecord.skills.includes('design-user-feedback') && designHubRecord.version === '2.46.0')
+check('registry 24 tools / 13 skills', designHubRecord.tools.length === 24 && designHubRecord.tools.includes('design_user_feedback') && designHubRecord.skills.length === 13 && designHubRecord.skills.includes('design-user-feedback') && designHubRecord.version === '2.47.0')
 check('registry capabilities include user feedback', designHubRecord.capabilities.includes('user-feedback-audit') && designHubRecord.capabilities.includes('user-feedback-prototype-save'))
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-check('package version 2.46.0 & files include feedback modules/skill/docs', pkg.version === '2.46.0' && ['lib/user-feedback.js', 'lib/user-feedback-audit.js', 'lib/user-feedback-templates.js', 'skills/*.md', 'docs/*.md'].every((f) => pkg.files.includes(f)))
+check('package version 2.47.0 & files include feedback modules/skill/docs', pkg.version === '2.47.0' && ['lib/user-feedback.js', 'lib/user-feedback-audit.js', 'lib/user-feedback-templates.js', 'skills/*.md', 'docs/*.md'].every((f) => pkg.files.includes(f)))
+
+// 10. Phase 2 P1: four new original templates & their guardrails
+const P1_IDS = ['feedback-ai-draft', 'feedback-outcome-rating', 'feedback-ops-insights', 'feedback-close-loop']
+check('P1 templates available & scaffoldReady', P1_IDS.every((id) => FEEDBACK_TEMPLATE_META.some((t) => t.id === id && t.phase === 'P1') && getUserFeedbackTemplate(id).ok === true && getUserFeedbackTemplate(id).available === true && listUserFeedbackPatterns({ query: id }).patterns.length === 1))
+check('P1 templates generate both viewports', P1_IDS.every((id) => ['desktop', 'mobile'].every((vp) => { const b = createUserFeedbackScaffold(id, vp); return b.ok === true && b.html.includes('data-feedback-template="' + id + '"') && b.html.includes('data-viewport="' + vp + '"') })))
+check('P1 templates all verify pass / 100', P1_IDS.every((id) => ['desktop', 'mobile'].every((vp) => { const v = verifyUserFeedback({ templateId: id, viewport: vp }); return v.ok && v.verdict === 'pass' && v.score === 100 && v.checks.userFeedback.score === 100 && v.checks.genericDesign.score === 100 })))
+check('new audit rules present', ['ai.draft-editable', 'ai.voice-fallback', 'outcome.tri-state', 'outcome.per-item-optional', 'monitor.ops-signals', 'loop.verify-options'].every((id) => USER_FEEDBACK_AUDIT_RULES.some((r) => r.id === id)))
+const aiDraftHtml = generated['feedback-ai-draft/desktop'].html
+check('AI draft editable + rule fallback labels', aiDraftHtml.includes('可编辑草稿') && aiDraftHtml.includes('规则草稿（ai_fallback=true）') && aiDraftHtml.includes('AI 草稿') && aiDraftHtml.includes('应用草稿') && aiDraftHtml.includes('丢掉') && aiDraftHtml.includes('尚未落库') && aiDraftHtml.includes('只有你核对后点击“提交反馈”才建单'))
+check('AI draft never auto-submit & human confirm wording', aiDraftHtml.includes('永不自动提交') && aiDraftHtml.includes('请人工确认后点击提交反馈') && aiDraftHtml.includes('尚未提交；点击下方“提交反馈”才会建单') && aiDraftHtml.includes('单号 FB-2026-0051'))
+check('AI draft voice capture boundary & fallback', aiDraftHtml.includes('按住说话（演示）') && aiDraftHtml.includes('静音（只看文字，不播放语音）') && aiDraftHtml.includes('打断播报') && aiDraftHtml.includes('重开') && aiDraftHtml.includes('改用文字反馈') && aiDraftHtml.includes('通用语音交互设计另行独立立项') && aiDraftHtml.includes('永不自动提交') && aiDraftHtml.includes('用转写生成草稿'))
+check('AI draft voice failure is honest', aiDraftHtml.includes('语音网关暂不可用') && aiDraftHtml.includes('没有假装在听') && aiDraftHtml.includes('文字反馈不受影响'))
+const outcomeHtml = generated['feedback-outcome-rating/desktop'].html
+check('outcome tri-state & skip & optional per-item', outcomeHtml.includes('全部正确') && outcomeHtml.includes('部分错误') && outcomeHtml.includes('完全错误') && outcomeHtml.includes('跳过，暂不评价') && outcomeHtml.includes('逐条错误标记') && outcomeHtml.includes('可选增强') && outcomeHtml.includes('漏识别') && outcomeHtml.includes('多识别') && outcomeHtml.includes('备注'))
+check('outcome metric caveats & low sample', outcomeHtml.includes('不是真实准确率') && outcomeHtml.includes('全部正确数 ÷ 已反馈数') && outcomeHtml.includes('66 ÷ 96 = 68.8%') && outcomeHtml.includes('反馈率 = 96 ÷ 240') && outcomeHtml.includes('n&lt;5') && outcomeHtml.includes('自由文本关键词近似分类'))
+const opsHtml = generated['feedback-ops-insights/desktop'].html
+check('ops metrics rules heartbeats backup failclosed', opsHtml.includes('js_error') && opsHtml.includes('http_5xx') && opsHtml.includes('http_403') && opsHtml.includes('slow_api') && opsHtml.includes('auth_401') && opsHtml.includes('≥3000ms') && opsHtml.includes('心跳') && opsHtml.includes('备份') && opsHtml.includes('失败保留数据') && opsHtml.includes('fail-closed') && opsHtml.includes('180 天') && opsHtml.includes('分批≤500'))
+check('ops readonly/admin permission & manual confirm', opsHtml.includes('只读视角') && opsHtml.includes('feedback:manage') && opsHtml.includes('立即巡检（管理员）') && opsHtml.includes('执行每日扫描（管理员）') && opsHtml.includes('仅本地演示') && opsHtml.includes('window.confirm'))
+check('ops metric origin caveat & low-volume', opsHtml.includes('从 created_at 起算') && opsHtml.includes('口径仍需业务确认') && opsHtml.includes('正确÷已反馈，非真实准确率') && opsHtml.includes('不是唯一优先级'))
+const closeHtml = generated['feedback-close-loop/desktop'].html
+check('close loop verify options & optional CSAT', closeHtml.includes('已解决') && closeHtml.includes('还没解决') && closeHtml.includes('不确定') && closeHtml.includes('CSAT') && closeHtml.includes('跳过评分') && closeHtml.includes('稍后处理') && closeHtml.includes('不强制评分'))
+check('close loop reopen & regression audit trail', closeHtml.includes('重新打开并补充') && closeHtml.includes('FB-2026-0052') && closeHtml.includes('回归关联 FB-2026-0042') && closeHtml.includes('保留审计') && closeHtml.includes('通知失败不影响状态'))
+check('close loop notification preferences opt-out', closeHtml.includes('保存通知偏好') && closeHtml.includes('退出修复回访') && closeHtml.includes('不预勾选营销/研究同意') && closeHtml.includes('回收率 32%') && closeHtml.includes('CSAT 84%'))
+check('close loop no forced rating & data synthetic', closeHtml.includes('可跳过，不会反复追问') && closeHtml.includes('可以稍后回来验证') && closeHtml.includes('合成汇总'))
 
 console.log('design-hub user feedback: ' + checks + ' checks passed')
