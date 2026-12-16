@@ -59,6 +59,8 @@ design-hub ai-native action=list
 design-hub ai-native action=principles category=trust
 design-hub ai-native action=scheduling
 design-hub ai-native action=scaffold templateId=ai-agent-chat viewport=desktop
+design-hub ai-native action=audit templateId=ai-agent-chat viewport=desktop
+design-hub ai-native action=save-prototype templateId=ai-approval-checkpoint viewport=mobile
 design-hub catalog '{"query":"dashboard"}'
 design-hub validate --file audit.json
 design-hub asset action=stats

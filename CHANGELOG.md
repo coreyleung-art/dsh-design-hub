@@ -2,6 +2,60 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.44.0] - 2026-12-16
+
+# v2.44.0 — AI-native 可执行启发式审计（audit）与 Host 内原型直存（save-prototype）
+
+在 v2.43 的 AI-native 接口设计与访问调度模块之上补齐“可检查、可保存、可验收”的闭环：`design_ai_native` 仍是第 23 个工具、`design-ai-native` 仍是第 12 个技能，动作从 9 个扩展到 **11** 个（新增 `audit`、`save-prototype`）。
+
+## 一、`audit`：19 条确定性启发式规则
+
+```js
+design_ai_native({ action: 'audit', templateId: 'ai-approval-checkpoint', viewport: 'mobile' })
+design_ai_native({ action: 'audit', markup, css, schedule })
+design_ai_native({ action: 'audit', schedule: { budgets: {…}, retry: {…}, idempotency: {…}, … } })
+```
+
+- 输入：`markup`（HTML/JSX 片段或完整 HTML；或 `templateId`+`viewport` 审计内建原型，二选一）、`css`（可选，markup 内嵌 `<style>` 合并检查）、`schedule`（AI 访问调度规格对象或 JSON 对象字符串）。空输入/非法 JSON/非对象 schedule/未知 templateId/templateId 与 markup 同时提供 → `ok:false` 与说明。
+- 输出：`ok:true, action:'audit', scope:'interface'|'scheduling'|'both', verdict:'pass'|'needs-attention'|'fail', score, errors, warnings, infos, findings[], checked, rules, boundary`；`score = max(0, 100 - errors*15 - warnings*5)`；`verdict = errors>0 ? 'fail' : warnings>0 ? 'needs-attention' : 'pass'`；finding 含 `ruleId / severity / category / title / where / expected / actual / fix / principle`。
+- **interface 9 条（AIN-001…009）**：AI 使用/生成标识（error）；可停止/取消/拒绝/撤销/重试/暂停/关闭等人类控制（error）；退款/外发/发送邮件/发布内容/付款/权限变更/删除数据等有后果动作确认门（error）；来源/引用/不确定性（warning）；aria-live / role=status|log|alert 可访问状态播报（warning）；`:focus-visible` + `prefers-reduced-motion`（warning；无 CSS 时提示未核对）；涉及记忆/数据/偏好时提供临时会话/清除/关闭/停用等可撤回控制（warning）；非 AI 回退/手工/人工路径（warning）；禁止自动批准/默认批准/自动执行退款/自动发送邮件文案（error；排除「不自动发送邮件」「不得自动批准」等否定表达）。
+- **scheduling 10 条（AIN-SCH-001…010）**：预算（error）；限流 + Retry-After（warning/禁用 error）；安全有限重试（error：maxAttempts 1–5、指数退避、jitter、honorRetryAfter、可重试类别不得已含 validation/security/permission）；幂等（error）；≥2 队列等级 + fairness/权重（warning）；approval.requiredFor/approvalToken（warning）；locks/leases 带 TTL 或 revisionCheck（warning）；jobs 异步长任务状态机含终态 + cancel（warning）；observability.traceId + audit（error）与 redact/fields（warning）；circuitBreaker/fallback（warning）。
+- **内建原型全部通过**：16 个原创模板（8 模式 × desktop/mobile）经 audit 均为 `pass / 100`、0 error / 0 warning；模板公共 footer 增加持续 AI 生成/可能出错提示与非 AI 回退说明，保持本地演示（无真实模型/网络/用户数据）。
+- 渲染：Markdown 摘要、finding 表（严重度/规则/位置/实际/修复）与逐项修复说明、规则覆盖、边界声明。
+- **边界**：启发式关键词/结构自检，不执行 HTML/JS、不解析完整 DOM、不是安全扫描器/无障碍认证/法律意见/合规审计、不验证真实模型/运行时隔离/性能；error 必须修复、warning 逐项处理或记录例外，100 分不等于生产可用。
+
+## 二、`save-prototype`：Host 内生成并保存原型（解决 16KiB 桥接限制）
+
+```js
+design_ai_native({ action: 'save-prototype', templateId: 'ai-approval-checkpoint', viewport: 'mobile', projectPath?, title?, name?, note? })
+```
+
+- 在 Host 进程内生成原创自包含 HTML 并直接调用既有原型修订库 `applyPrototype`（等价 `design_prototype({ action:'apply' })`）；调用方只发送 templateId/viewport 等小参数，**规避 CLI/MCP HTTP 桥接 16KiB 请求体上限**（此前 v2.43 通过桥接提交完整 HTML 会超限）。
+- 返回 `{ ok:true, action:'save-prototype', templateId, patternId, name, viewport, filename, bytes, project, designId, revision, title, prototype:{id,name,title,currentRevision,revisions}, previewUrl, audit:{verdict,score,errors,warnings,findings}, notice }`；**不返回 html 字段**以控制上下文体积；生成内容已持久化，可用 `design_prototype({ action:'get', id, includeHtml:true })` 或 Prototype 标签页查看。
+- 自动运行 `audit({ templateId, viewport })` 并返回摘要；仍需 `design_validate`、`design_gate`、证据与人工评审。
+- 纯函数 `runAiNative` 中返回明确错误（需 Host 工具路径）；非法 templateId/viewport 返回 `ok:false` 与 available 列表；`index.js` 中 `design_ai_native` 改为接收 ctx 以便 resolveProjectDir/resolveSessionId 并调用原型库。
+
+## 三、接入与文档
+
+- `lib/ai-native-audit.js`（新增）：19 条规则目录、`auditAiNative()` 启发式引擎、score/verdict/findings。
+- `lib/ai-native.js`：动作 9→11；profile.counts.auditRules=19；`runAiNative` 支持 audit、save-prototype 给出 Host 提示并导出 audit；renderer 增加 audit 与 save-prototype 摘要；scope/list next 同步。
+- `index.js`：`design_ai_native` schema 新增 action enum（audit/save-prototype）、参数 `markup/css/schedule/projectPath/title/name/note`；新增 Host 层 `saveAiNativePrototype`（生成 → audit → applyPrototype）；注册工厂传入 ctx；描述更新为 19 条规则/直存/边界。
+- `lib/entry.js`：TOOL_GUIDE actions 11 项；manifest counts 新增 `aiNativeAuditRules:19`；nextCalls 增 audit/save-prototype；场景路线/workflow/commands/compact/full/goal/overview/guardrail 增加 audit 与 save-prototype 说明与边界（启发式非安全扫描、save-prototype 写项目原型库）。
+- `lib/skill.js` + `skills/design-ai-native.md` + `skills/design-master.md` + `skills/design-hub-cli.md`：描述/路由/命令/完整审计规则与合格 schedule 示例、save-prototype 行为与边界同步。
+- `lib/mcp-server.js` instructions（仍 <4096 bytes，实测约 3581 bytes）说明 audit/save-prototype 与启发式边界；`lib/mcp-tool-manifest.json` 重建（23 工具，紧凑 schema 约 49.8KB→文档约 49KB）。
+- `lib/plugin-registry.js`：新增能力 `ai-native-audit`、`ai-native-prototype-save`，关联说明更新为含 19 条审计规则/原型直存；`package.json`/`scripts/verify.mjs` 纳入 `lib/ai-native-audit.js`。
+- 文档更新：README、ENTRY、docs/ai-native.md（新增 5.4 审计与 5.5 直存章节、模块清单、动作与边界）、docs/mcp.md（v2.44.0）、docs/MAINTENANCE.md；release notes 本文件。
+
+## 四、测试
+
+- `tests/ai-native.test.mjs`：**161 项通过**（原 113 + 新增 48 项：19 规则目录、16 个内建模板逐个 pass/100、缺少 AI 标识/控制等错误与可操作修复、CSS focus-visible/reduced-motion 缺失、确认门缺失/具备、否定表达不误报、自动批准危险文案、隐私控制缺失、合格 schedule 100 分、JSON 字符串、坏 schedule 全规则/部分 schedule、误把 validation 列入可重试、合并范围、非法输入与渲染、audit 参数/schema、save-prototype 首次保存/返回摘要无 html/previewUrl/自动审计/持久化到原型库、第二次保存不同模板、非法模板与视口、渲染、临时目录清理）。
+- 回归：entry 86、mcp 96、skills 77、dsh-design 82、mobile-auth-components 319、mobile-auth 170、mobile-auth-p2 70；全仓 `node scripts/verify.mjs`：**39 passed, 2 skipped, 0 failed**。
+- 发布后计划重载运行态并实测：原生 `design_ai_native` audit（内建/自定义/坏 schedule）与 save-prototype（临时项目，返回 id/修订/自动审计）、`design_prototype get` 读取持久化、CLI 与 MCP `audit`/`save-prototype`（实测绕开桥接 16KiB 限制）、`design_entry` / MCP serverInfo 2.44.0、最终发布审计。
+
+## 五、边界
+
+启发式审计不是安全扫描、无障碍认证、合规审计或运行验证；save-prototype 是本地演示原型起点，不替代 design_validate/design_gate/真实用户与无障碍/安全/隐私/法务/压力测试；上游快照与指南引用边界同 v2.43 不变。
+
 ## [2.43.2] - 2026-12-16
 
 # v2.43.2 — 为 CLI 补上 `ai-native` 别名

@@ -404,7 +404,7 @@
     },
     {
       "name": "design_ai_native",
-      "description": "AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则（意图优先、能力透明、人类控制、确认门、溯源、结构化工件、渐进披露、诚实反馈、隐私最小化、包容与回退、评测闭环）+ 8 个界面模式与 16 个原创自包含交互 HTML 原型（desktop/mobile：agent-chat、copilot-in-context、artifact-review、approval-checkpoint、long-running-task、ai-preferences-controls、ai-access-console、agent-handoff）+ AI 访问调度设计（4 层架构、10 个模式：能力发现/意图路由/准入预算/优先级公平/异步长任务/幂等重试/资源租约/上下文输出预算/流式背压/熔断观测、请求信封、长任务状态机、Design Hub 参考访问策略：工具分级、预算、重试、审批、审计）+ 16 项验收检查表（interface + scheduling）。Design Hub 参考访问策略为设计建议，不代表当前运行时已强制实施。模板目录同时包含已拉取的上游开放许可参考快照：OpenAI Apps SDK UI（MIT tokens/README）与 MCP Apps 官方示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG Generative AI、Google PAIR、Microsoft HAX、AG-UI、A2A、MCP tasks 等调研记录。原则为 Design Hub adapter 整理/官方资料转述，不是厂商认证；原创原型为本地演示，不调用真实模型、不发网络请求。",
+      "description": "AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则 + 8 个界面模式 + 16 个原创自包含交互 HTML 原型（desktop/mobile）+ AI 访问调度设计（4 层架构、10 个模式、请求信封、长任务状态机、Design Hub 参考访问策略；设计建议，不代表当前运行时已强制实施）+ 16 项验收检查表。提供可执行启发式审计 audit（19 条规则：interface 9 + scheduling 10，输出 verdict/score/findings/fix；不是安全扫描或合规认证）与 save-prototype（Host 内生成并直接保存到项目原型修订库，返回 id/修订/预览 URL/自动审计摘要，避免通过 CLI/MCP HTTP 桥接传入大 HTML 触发 16KiB 请求体限制）。模板目录含已拉取上游开放许可快照：OpenAI Apps SDK UI（MIT）与 MCP Apps 示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG、PAIR、HAX、AG-UI、A2A、MCP tasks 调研；原创原型本地演示，不调用真实模型、不发网络请求。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -419,9 +419,11 @@
               "templates",
               "template",
               "scaffold",
+              "audit",
+              "save-prototype",
               "checklist"
             ],
-            "description": "默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / checklist"
+            "description": "默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / audit / save-prototype / checklist"
           },
           "id": {
             "type": "string",
@@ -429,7 +431,7 @@
           },
           "templateId": {
             "type": "string",
-            "description": "scaffold 的原创模板 id：ai-agent-chat / ai-copilot-in-context / ai-artifact-review / ai-approval-checkpoint / ai-long-running-task / ai-preferences-controls / ai-access-console / ai-agent-handoff"
+            "description": "scaffold / save-prototype 的原创模板 id（ai-agent-chat / ai-copilot-in-context / ai-artifact-review / ai-approval-checkpoint / ai-long-running-task / ai-preferences-controls / ai-access-console / ai-agent-handoff）；audit 时与 markup 二选一，审计内建模板及其视口"
           },
           "viewport": {
             "type": "string",
@@ -437,7 +439,7 @@
               "desktop",
               "mobile"
             ],
-            "description": "scaffold 视口：desktop（默认）或 mobile；每个模板输出对应布局的自包含 HTML"
+            "description": "scaffold / audit(templateId) / save-prototype 视口：desktop（默认）或 mobile"
           },
           "category": {
             "type": "string",
@@ -458,6 +460,35 @@
               "scheduling"
             ],
             "description": "checklist 分组过滤：interface（AI-native 界面与信任）或 scheduling（AI 访问调度）"
+          },
+          "markup": {
+            "type": "string",
+            "description": "audit：待审 HTML/JSX 片段或完整 HTML（与 templateId 二选一）；启发式关键词/结构检查，不执行 HTML/JS"
+          },
+          "css": {
+            "type": "string",
+            "description": "audit：可选 CSS；检查 :focus-visible 与 prefers-reduced-motion（markup 内嵌 <style> 也会合并检查）"
+          },
+          "schedule": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "audit：AI 访问调度规格对象（也接受 JSON 对象字符串）：budgets/budget、rateLimit、retry（maxAttempts、backoff、jitter、honorRetryAfter、retryable）、idempotency、queues、fairness、approval、locks、jobs、observability、circuitBreaker/fallback"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "save-prototype：项目根目录；默认当前会话工作目录（同 design_prototype）"
+          },
+          "title": {
+            "type": "string",
+            "description": "save-prototype：可选原型显示标题"
+          },
+          "name": {
+            "type": "string",
+            "description": "save-prototype：可选稳定名称；默认 <templateId>-<viewport>"
+          },
+          "note": {
+            "type": "string",
+            "description": "save-prototype：可选修订备注"
           }
         },
         "additionalProperties": false

@@ -196,7 +196,7 @@ HTML 原型优先用 `design_prototype` 保存修订，再把 Prototype 作为�
 - `design_catalog`：目录与选型；`view:'compact'|'detail'`，`id` 精确查询。
 - `design_recipe`：8 个页面配方的分区、组件、状态、令牌、无障碍与验收。
 - `design_mobile`：iOS/Android/HarmonyOS 规范与令牌、8 模板、8 流程样板（scaffold）、25 部件/手势模块（components/component/kit）、7 个登录交互原型（login-templates/login-template/login-scaffold）、5 个跨 App 授权登录逻辑模板（auth-flows/auth-flow：identity-chain + wecom/wechat/douyin/alipay，11 变体/19 状态/16 安全规则）、16 个授权标准部件（auth-components/auth-component/auth-kit，可按 phase 过滤：P0 8 + P1 8，含账号恢复/二次验证/风控挑战/设备会话/多账号切换/游客升级/通知偏好/第三方 SDK 清单；provider-list/scope-consent/transaction-status/qr-login-panel/result-recovery/phone-bind-form/conflict-resolver/linked-identity-list）、4 家 P2 扩展 Provider 标准件（auth-providers/auth-provider：passkey/apple/google/enterprise-sso，8 变体/22 官方来源/21 专项场景）、AuthErrorTaxonomy 与 AuthProviderAdapter 契约（auth-contracts，17 错误码/17 一致性场景）、对比与多端导出。
-- `design_ai_native`：AI-native 接口设计与 AI 访问调度；`list` / `principles` / `patterns` / `pattern` / `scheduling` / `templates` / `template` / `scaffold` / `checklist`。
+- `design_ai_native`：AI-native 接口设计与 AI 访问调度；`list` / `principles` / `patterns` / `pattern` / `scheduling` / `templates` / `template` / `scaffold`（自包含 HTML 原型）/ `audit`（19 条规则启发式审计 markup/css/schedule 或内建模板）/ `save-prototype`（Host 内保存到项目原型库并自动审计）/ `checklist`（16 项）。
 - `design_dsh`：DSH 插件设计与交互引擎；`list` / `profile` / `tokens`（116 个 --dsw-* 令牌，light/dark）/ `rules`（27 条）/ `patterns`（7 个插件 UI 模式）/ `audit`（DSH 契约启发式）/ `export`（css/json/dtcg）。
 - `design_tokens`：导入 DTCG / Tokens Studio / Figma Variables / 扁平令牌，对比 12 槽位覆盖、暗色缺口与源令牌映射。
 - `design_export`：把上述任一格式编译成 CSS / SCSS / JS / JSON / Swift / Android XML。

@@ -20,10 +20,57 @@ design_ai_native({ action: 'patterns' }); design_ai_native({ action: 'pattern', 
 design_ai_native({ action: 'scheduling' }); design_ai_native({ action: 'scheduling', topic: 'retry' })
 design_ai_native({ action: 'templates' }); design_ai_native({ action: 'template', id: 'ai-agent-chat' })
 design_ai_native({ action: 'scaffold', templateId: 'ai-agent-chat', viewport: 'desktop' }) // 或 mobile；返回自包含 HTML
+design_ai_native({ action: 'audit', templateId: 'ai-agent-chat', viewport: 'desktop' }) // 审计内建模板（19 条规则）
+design_ai_native({ action: 'audit', markup, css, schedule }) // 审计自定义 AI-native 界面/调度规格
+design_ai_native({ action: 'save-prototype', templateId: 'ai-approval-checkpoint', viewport: 'mobile', projectPath }) // Host 内生成、保存并自动审计
 design_ai_native({ action: 'checklist', group: 'interface' }) // interface / scheduling / 不传=全部 16 项
 ```
 
 CLI 示例：`design-hub ai-native action=list`、`design-hub ai-native action=scheduling`、`design-hub ai-native action=scaffold templateId=ai-approval-checkpoint viewport=mobile`。
+
+## 可执行审计（audit）与原型直存（save-prototype）
+
+### audit（19 条启发式规则：interface 9 + scheduling 10）
+
+```js
+design_ai_native({ action: 'audit', templateId: 'ai-approval-checkpoint', viewport: 'mobile' })
+design_ai_native({ action: 'audit', markup: '<main>…</main>', css: '…', schedule: { budgets: {…}, retry: {…}, idempotency: {…}, … } })
+design_ai_native({ action: 'audit', schedule: { /* 只审调度规格 */ } })
+```
+
+- 返回 `verdict`（`pass` / `needs-attention` / `fail`）、`score`（100 起：error -15、warning -5）、`errors / warnings / infos`、`findings[]`（`ruleId / severity / title / category / where / expected / actual / fix / principle`）、`rules.interface`、`rules.scheduling`、`checked` 与 `boundary`。
+- **interface 规则**：`AIN-001` AI 标识（error）→ `AIN-002` 可停止/取消/拒绝/撤销/重试等控制（error）→ `AIN-003` 退款/外发/发布/付款/删除等有后果动作确认门（error）→ `AIN-004` 来源/引用/不确定性（warning）→ `AIN-005` aria-live/role=status 等状态播报（warning）→ `AIN-006` `:focus-visible` 与 `prefers-reduced-motion`（warning；无 CSS 也提示未核对）→ `AIN-007` 记忆/数据/偏好时的临时会话/清除/关闭等控制（warning）→ `AIN-008` 非 AI 回退/手工/人工路径（warning）→ `AIN-009` 不得自动批准/默认批准或自动执行退款/外发（error；会排除“不自动发送邮件”等否定表达）。
+- **scheduling 规则**（`schedule` 对象/JSON 对象字符串）：`AIN-SCH-001` budgets（error）→ `AIN-SCH-002` rateLimit + Retry-After（warning/禁用 error）→ `AIN-SCH-003` retry（error；maxAttempts 1–5、指数退避、jitter:true、honorRetryAfter:true、可重试类别不得已含 validation/security/permission）→ `AIN-SCH-004` idempotency 或 idempotencyKey（error）→ `AIN-SCH-005` ≥2 个队列等级 + fairness/权重/老化（warning）→ `AIN-SCH-006` approval.requiredFor/approvalToken（warning）→ `AIN-SCH-007` locks/leases 带 TTL 或 revisionCheck（warning）→ `AIN-SCH-008` jobs.async + 终态 + cancel/progress（warning）→ `AIN-SCH-009` observability.traceId + audit（error）与 redact/fields（warning）→ `AIN-SCH-010` circuitBreaker/fallback（warning）。
+- 通过的调度规格示例（可直接作为起点）：
+
+```json
+{
+  "budgets": { "maxCalls": 8, "maxTokens": 120000, "maxOutputBytes": 48000, "maxDurationMs": 30000, "maxCost": 0.2 },
+  "rateLimit": { "qps": 5, "burst": 10, "retryAfter": true, "retryAfterSeconds": 3 },
+  "retry": { "maxAttempts": 3, "backoff": "exponential", "jitter": true, "honorRetryAfter": true, "retryable": ["429", "503", "network_timeout_uncommitted"] },
+  "idempotency": { "enabled": true, "keyFields": ["agentId", "intent", "resource"] },
+  "queues": [{ "name": "interactive", "weight": 6 }, { "name": "workflow", "weight": 3 }, { "name": "batch", "weight": 1 }],
+  "fairness": "tenant-WFQ + aging",
+  "approval": { "enabled": true, "requiredFor": ["refund", "publish", "delete", "external-send"] },
+  "locks": { "enabled": true, "ttlMs": 60000, "renew": true, "revisionCheck": true },
+  "jobs": { "async": true, "states": ["queued", "running", "paused", "awaiting-input", "succeeded", "failed", "cancelled", "expired"], "cancel": true, "progress": true },
+  "observability": { "traceId": true, "audit": true, "redact": true, "fields": ["traceId", "agentId", "tenantId", "tool", "queueClass", "durationMs", "outcome"] },
+  "circuitBreaker": { "enabled": true, "threshold": 5, "cooldownMs": 30000 },
+  "fallback": "cache-or-human"
+}
+```
+
+- **边界**：audit 是关键词/结构启发式设计自检（不执行 HTML/JS，不解析完整 DOM，不验证真实模型行为/运行时隔离/性能/安全漏洞）；不是安全扫描器、无障碍认证、法律意见或合规审计。`error` 必须修复；`warning` 逐项处理或明确记录例外；最终仍需真实用户测试与人工评审。19 条规则全部通过的内建模板可得 100 分，但不代表生产可用。
+
+### save-prototype（Host 内原型直存）
+
+```js
+design_ai_native({ action: 'save-prototype', templateId: 'ai-approval-checkpoint', viewport: 'mobile', projectPath: '<项目根>', title?, name?, note? })
+```
+
+- 在 Host 进程内生成原创自包含 HTML，调用既有原型修订库直接保存（等价 `design_prototype({ action: 'apply' })`，但调用方只需发送 templateId/viewport 等小参数，**规避 CLI/MCP HTTP 桥接 16KiB 请求体限制**）；返回 `action:'save-prototype'`、`templateId/viewport/filename/bytes`、`designId`、`revision`、`prototype{ id, title, currentRevision, revisions }`、`previewUrl`、`audit{ verdict, score, errors, warnings, findings }` 与边界提示。
+- 生成后**自动跑 audit**（内建模板当前 16 个均 100 分/pass）；不自动替代 `design_validate`、`design_gate`、证据截图或真实评审。保存需要 `projectPath`（省略默认当前会话工作目录）与正常原型库；不支持通过纯函数 `runAiNative` 调用（返回明确错误，需 Host 工具路径）。
+- CLI：`design-hub ai-native action=save-prototype templateId=ai-approval-checkpoint viewport=mobile`（不传 projectPath 时使用 Host 当前工作目录；CLI `--json` 结果在 `.result` 中）；MCP 同样调用 Host 工具 `design_ai_native`。
 
 ## AI-native 设计原则（11 条 · Design Hub adapter 整理）
 
