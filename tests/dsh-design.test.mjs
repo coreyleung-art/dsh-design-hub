@@ -2,7 +2,7 @@
  * DSH Plugin Design Engine tests: official token snapshot, core-slot mapping,
  * rules/patterns catalogs, audit heuristics and exports.
  */
-import { __internals } from '../index.js'
+import { __internals, apply, describeDesignHubTools } from '../index.js'
 import { SLOTS, findSystem, findEngine } from '../lib/catalog.js'
 import {
   DSH_REFERENCE, DSH_DESIGN_ENGINE, DSH_ACTIONS, DSH_COLOR_TOKENS, DSH_SCALE_TOKENS,
@@ -140,5 +140,20 @@ check('design_dsh tool executes and renders', toolList.ok === true && toolText.s
 const toolTokens = await def.execute({ action: 'tokens', theme: 'dark' })
 check('design_dsh tool tokens render', def.output.render({ action: 'tokens', theme: 'dark' }, toolTokens)[0].text.includes('#151517'))
 check('design_dsh tool error render', def.output.render({}, runDsh({ action: 'nope' }))[0].text.includes('可用'))
+// Native apply() registration must include every tool from the shared factory list
+// (CLI/MCP already use the list; this catches a native Host registration omission).
+const registered = []
+const fakeCtx = {
+  effect(fn, label) {
+    if (label === 'design-hub: CLI server' || label === 'design-hub: plugin registry watcher') return
+    try { fn() } catch (error) { /* registered tools still collected; failures asserted below */ }
+  },
+  tools: { register(definition) { registered.push(definition.name); return () => {} } },
+  provide() {}, get() { return undefined }, inject() { return () => {} }, logger: { warn() {} },
+}
+apply(fakeCtx)
+const describedNames = describeDesignHubTools().map((tool) => tool.name)
+check('native apply registers design_dsh', registered.includes('design_dsh'))
+check('native apply covers all factory tools', registered.length === 22 && describedNames.length === 22 && describedNames.every((name) => registered.includes(name)) && new Set(registered).size === 22)
 
 console.log('design-hub DSH plugin design engine: ' + String(checks) + ' checks passed')

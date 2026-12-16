@@ -140,7 +140,7 @@ design_dsh({ action: 'export', format: 'css', prefix: 'dh' }) // css | json | dt
 
 - 目录：`SYSTEMS` 新增 `dsh-plugin`（名称 DSH Plugin UI（DeepSeek Harness）），`ENGINES` 新增 `dsh-plugin-engine`（role codegen）；目录统计变为 **22 个设计系统 / 23 个设计引擎**。`design_catalog` / `design_bridge` / `design_plan` 自动可见并可用。
 - 工具/技能：第 22 个工具 `design_dsh`（entry/CLI/MCP/registry 全部同步），第 11 个技能 `design-dsh-plugin`；`design_entry` 新增 DSH 插件路线与 workflow；全局设计提示与 `design-master` 路由指向 `design-dsh-plugin`。
-- 测试：`tests/dsh-design.test.mjs` **74 项**（令牌数与关键实际值、12 槽映射、规则/模式引用完整性、审计各类发现、导出、工具集成）；`tests/entry.test.mjs` **82 项**；`tests/mcp.test.mjs` **89 项**；`tests/skills.test.mjs` 74 项；全仓 `node scripts/verify.mjs`：**35 passed, 2 skipped, 0 failed**（新增 `tests/dsh-design.test.mjs` 后测试文件从 34 增至 35）。
+- 测试：`tests/dsh-design.test.mjs` **76 项**（令牌数与关键实际值、12 槽映射、规则/模式引用完整性、审计各类发现、导出、工具集成，以及 `apply()` 原生注册全部 22 个工具、含 `design_dsh` 的回归检查）；`tests/entry.test.mjs` **82 项**；`tests/mcp.test.mjs` **89 项**；`tests/skills.test.mjs` 74 项；全仓 `node scripts/verify.mjs`：**35 passed, 2 skipped, 0 failed**（新增 `tests/dsh-design.test.mjs` 后测试文件从 34 增至 35）。
 - 真实验证：`design_dsh` 输出经 Node 直接调用与 CLI/MCP 测试；MCP 静态清单随 22 工具重新生成（`node scripts/build-mcp-manifest.mjs`），工具描述含 DSH 关键事实。
 
 ## 9. 已知边界

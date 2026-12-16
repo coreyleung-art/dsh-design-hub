@@ -2,6 +2,17 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.38.1] - 2026-12-16
+
+### Fixed — design_dsh 原生 Host 工具注册缺失（v2.38.0 回归修复）
+
+- 修复 v2.38.0 中 `design_dsh` 只出现在共享工具工厂（CLI / MCP / 能力入口）而 **未注册到 Host 原生工具表** 的问题：运行中调用 `design_dsh` 曾返回 `unknown tool "design_dsh"`。
+- 根因：`apply(ctx)` 中保留了一份手工维护的 `ctx.tools.register(...)` 列表，新增工具加入 `designHubToolFactories(ctx)` 后未同步该列表。现重构为 **`apply(ctx)` 遍历同一个 `designHubToolFactories(ctx)` 工厂列表注册全部原生工具**，CLI/MCP/原生三面不再各自维护工具名单；`design_dsh` 现已在 Host 原生工具表可见可调用。
+- 新增 `tests/dsh-design.test.mjs` 回归：用 fake ctx 调用真实 `apply()`，断言原生注册覆盖全部 22 个工厂工具且包含 `design_dsh`（测试项 74 → **76**）。源码不再单独手工维护原生注册列表，避免下次新增工具遗漏。
+- 验证记录更新：`tests/dsh-design.test.mjs` 76 项、`tests/entry.test.mjs` 82 项、`tests/mcp.test.mjs` 89 项、`tests/skills.test.mjs` 74 项全部通过；全仓 `node scripts/verify.mjs`：35 passed / 2 skipped / 0 failed。
+- 发布后将稳定运行态更新到 `installed/releases/2.38.1` 并重载 Host，实测原生 `design_dsh`（list / tokens / rules / patterns / audit / export）、`design_entry` 的 DSH 路线、CLI `design-hub dsh ...`、MCP `tools/list`（22 个）与 `tools/call design_dsh` 均可用；`design-dsh-plugin` 技能已注册进可用技能目录。
+- 2.38.0 的全部 DSH 插件设计引擎、令牌包与交互规则不变。
+
 ## [2.38.0] - 2026-12-16
 
 ### Added — DSH 插件设计引擎与令牌模块（专门模块）

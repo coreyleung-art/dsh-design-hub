@@ -168,7 +168,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.38.0'
+const CLI_VERSION = '2.38.1'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -3856,46 +3856,6 @@ export function describeDesignHubTools(ctx = { get: () => undefined }) {
 
 export function apply(ctx) {
   try {
-    ctx.effect(() => ctx.tools.register(entryDefinition()), 'design-hub: tool design_entry')
-  } catch (error) {
-    warn(ctx, 'design_entry registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(catalogDefinition()), 'design-hub: tool design_catalog')
-  } catch (error) {
-    warn(ctx, 'design_catalog registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(bridgeDefinition()), 'design-hub: tool design_bridge')
-  } catch (error) {
-    warn(ctx, 'design_bridge registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(validateDefinition()), 'design-hub: tool design_validate')
-  } catch (error) {
-    warn(ctx, 'design_validate registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(planDefinition()), 'design-hub: tool design_plan')
-  } catch (error) {
-    warn(ctx, 'design_plan registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(recipeDefinition()), 'design-hub: tool design_recipe')
-  } catch (error) {
-    warn(ctx, 'design_recipe registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(tokensDefinition()), 'design-hub: tool design_tokens')
-  } catch (error) {
-    warn(ctx, 'design_tokens registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(mobileDefinition()), 'design-hub: tool design_mobile')
-  } catch (error) {
-    warn(ctx, 'design_mobile registration failed', error)
-  }
-  try {
     const service = createDesignHubService({
       resolveProject: (explicit) => resolveProjectDir(ctx, explicit),
       version: CLI_VERSION,
@@ -3903,6 +3863,17 @@ export function apply(ctx) {
     ctx.provide('designHub', service)
   } catch (error) {
     warn(ctx, 'designHub service registration failed', error)
+  }
+
+  // Native tool surface: register every tool from the same single factory list
+  // used by the CLI bridge and MCP descriptors, so adding a tool cannot leave
+  // the Host native registry out of sync with CLI/MCP again.
+  for (const [name, factory] of designHubToolFactories(ctx)) {
+    try {
+      ctx.effect(() => ctx.tools.register(factory()), 'design-hub: tool ' + name)
+    } catch (error) {
+      warn(ctx, name + ' registration failed', error)
+    }
   }
 
   // CLI surface: the same tool definitions, exposed through a local JSON-RPC
@@ -3913,71 +3884,6 @@ export function apply(ctx) {
     try { cliTools.set(name, factory()) } catch (error) { warn(ctx, name + ' CLI registration failed', error) }
   }
   startCliServer(ctx, cliTools, warn)
-  try {
-    ctx.effect(() => ctx.tools.register(contextDefinition(ctx)), 'design-hub: tool design_context')
-  } catch (error) {
-    warn(ctx, 'design_context registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(exportDefinition()), 'design-hub: tool design_export')
-  } catch (error) {
-    warn(ctx, 'design_export registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(artifactDefinition(ctx)), 'design-hub: tool design_artifact')
-  } catch (error) {
-    warn(ctx, 'design_artifact registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(assetDefinition(ctx)), 'design-hub: tool design_asset')
-  } catch (error) {
-    warn(ctx, 'design_asset registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(prototypeDefinition(ctx)), 'design-hub: tool design_prototype')
-  } catch (error) {
-    warn(ctx, 'design_prototype registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(evidenceDefinition(ctx)), 'design-hub: tool design_evidence')
-  } catch (error) {
-    warn(ctx, 'design_evidence registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(gateDefinition(ctx)), 'design-hub: tool design_gate')
-  } catch (error) {
-    warn(ctx, 'design_gate registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(graphicDefinition(ctx)), 'design-hub: tool design_graphic')
-  } catch (error) {
-    warn(ctx, 'design_graphic registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(model3dDefinition(ctx)), 'design-hub: tool design_3d')
-  } catch (error) {
-    warn(ctx, 'design_3d registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(videoDefinition(ctx)), 'design-hub: tool design_video')
-  } catch (error) {
-    warn(ctx, 'design_video registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(runDefinition(ctx)), 'design-hub: tool design_run')
-  } catch (error) {
-    warn(ctx, 'design_run registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(boardDefinition(ctx)), 'design-hub: tool design_board')
-  } catch (error) {
-    warn(ctx, 'design_board registration failed', error)
-  }
-  try {
-    ctx.effect(() => ctx.tools.register(registryDefinition(ctx)), 'design-hub: tool design_registry')
-  } catch (error) {
-    warn(ctx, 'design_registry registration failed', error)
-  }
 
   // Global runtime skills: every agent in this profile sees the workflow and
   // the delivery gate. Failure is non-fatal; the tools still work.
