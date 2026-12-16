@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "serverName": "design-hub",
   "generatedBy": "scripts/build-mcp-manifest.mjs",
-  "toolCount": 23,
+  "toolCount": 24,
   "tools": [
     {
       "name": "design_entry",
-      "description": "设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 23 个工具速查、12 个技能、当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）+ 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。",
+      "description": "设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 24 个工具速查、13 个技能、当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）+ 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -26,7 +26,7 @@
               "guardrails",
               "all"
             ],
-            "description": "可选：overview（默认，能力地图总览）| tools（23 个工具）| modules（全部模块/配方/系统清单、AI-native 模块、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）"
+            "description": "可选：overview（默认，能力地图总览）| tools（24 个工具）| modules（全部模块/配方/系统清单、AI-native 与用户反馈模块、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）"
           }
         },
         "additionalProperties": false
@@ -494,6 +494,104 @@
           "save": {
             "type": "boolean",
             "description": "verify：为 true 时把内建模板生成的原型直接保存到项目原型修订库（等价 save-prototype），返回 prototype 摘要；默认 false。仅 templateId + viewport 的内建模板支持保存，自定义 markup 不保存。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_user_feedback",
+      "description": "用户反馈与闭环设计：12 原则、12 模式（P0 7/P1 4/P2 1）、四态+类型文案、契约不变量、P0 7 模板×desktop/mobile=14 原创原型、20 条审计、verify、save-prototype。只吸收契约与不变量；AI 草稿/语音反馈属 P1 采集入口，通用语音交互另立项；P2 保留。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "principles",
+              "patterns",
+              "pattern",
+              "specs",
+              "contracts",
+              "templates",
+              "template",
+              "scaffold",
+              "audit",
+              "verify",
+              "save-prototype",
+              "checklist"
+            ],
+            "description": "默认 list；可选动作见 enum"
+          },
+          "id": {
+            "type": "string",
+            "description": "pattern/template id"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "P0 模板 id（见 templates）；P1/P2 为 planned"
+          },
+          "viewport": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile"
+            ],
+            "description": "desktop|mobile"
+          },
+          "category": {
+            "type": "string",
+            "description": "principles/patterns 分类"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ],
+            "description": "阶段过滤"
+          },
+          "query": {
+            "type": "string",
+            "description": "关键词"
+          },
+          "topic": {
+            "type": "string",
+            "description": "specs/contracts 主题（见对应返回）"
+          },
+          "group": {
+            "type": "string",
+            "description": "checklist 分组"
+          },
+          "markup": {
+            "type": "string",
+            "description": "HTML/JSX（与 templateId 二选一）"
+          },
+          "css": {
+            "type": "string",
+            "description": "可选 CSS"
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "项目根目录"
+          },
+          "title": {
+            "type": "string",
+            "description": "原型标题"
+          },
+          "name": {
+            "type": "string",
+            "description": "稳定名称"
+          },
+          "note": {
+            "type": "string",
+            "description": "修订备注"
+          },
+          "save": {
+            "type": "boolean",
+            "description": "verify 时 true 保存内建原型"
           }
         },
         "additionalProperties": false

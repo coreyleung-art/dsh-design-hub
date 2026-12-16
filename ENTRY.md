@@ -8,14 +8,14 @@
 design_entry({})                          // 30 秒能力地图：工具、模块、场景路由、工作流、护栏
 design_entry({ goal: '移动端拖拽排序组件' }) // 按自然语言目标返回最相关路线与工具
 design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 7 个登录交互原型 / 5 个跨 App 授权逻辑模板 / 16 个授权标准部件（P0 8 + P1 8，7 类）/ 4 家 P2 扩展 Provider（8 变体）/ 契约 / 配方 / 系统与引擎
-design_entry({ section: 'tools' })        // 23 个工具的用途与 actions
+design_entry({ section: 'tools' })        // 24 个工具的用途与 actions
 design_entry({ section: 'routes' })       // 全部场景路由与每步调用示例
 design_entry({ section: 'all' })          // 完整能力手册
 ```
 
 一次 `design_entry({})` 或 `design_entry({ goal })` 返回：
 
-- **23 个工具 / 12 个技能**：按领域给出用途与起手调用，不再遗漏或猜工具名；
+- **24 个工具 / 13 个技能**：按领域给出用途与起手调用，不再遗漏或猜工具名；
 - **可直接使用的模块货架**：
   - 移动模板 8 个：onboarding、sign-in、home-tabs、list-detail、settings、bottom-sheet、checkout、feedback-states；
   - 流程样板 8 × 3 端：每个模板可由 `design_mobile({ action: 'scaffold' })` 生成 iOS / Android / HarmonyOS 自包含可交互 HTML；
@@ -92,7 +92,7 @@ design-hub call design_entry section=modules
 design-hub call design_entry goal="做一张 A4 海报"
 design-hub tools                    # 仅 Host 工具名单（23 个）
 design-hub skill list               # 仅技能名单（11 个）
-design-hub mcp --print-config       # 生成 MCP 客户端配置（stdio，23 个工具）
+design-hub mcp --print-config       # 生成 MCP 客户端配置（stdio，24 个工具）
 design-hub mcp --print-config --tools core  # 只暴露 9 个高频工具
 design-hub dsh action=profile       # DSH 插件设计引擎
 design-hub dsh action=tokens theme=dark
@@ -127,7 +127,7 @@ Windows 包内启动器：`design-hub/bin/design-hub.cmd`。
 
 ## 3. MCP 适配器（stdio · 给其他 AI 客户端）
 
-设计中心提供零依赖 stdio MCP server **`design-hub-mcp`**（也可用 `design-hub mcp` 启动）。它把 23 个工具通过标准 MCP 暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等；每次 `tools/call` 桥接到运行中的本机 Host，返回与原生工具相同的渲染文本。
+设计中心提供零依赖 stdio MCP server **`design-hub-mcp`**（也可用 `design-hub mcp` 启动）。它把 24 个工具通过标准 MCP 暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等；每次 `tools/call` 桥接到运行中的本机 Host，返回与原生工具相同的渲染文本。
 
 ```bash
 design-hub mcp --print-config                 # 带绝对路径的 mcpServers JSON

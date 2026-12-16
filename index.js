@@ -60,6 +60,7 @@ import { renderMobileAuthComponents, renderMobileAuthComponent, renderMobileAuth
 import { renderMobileAuthContracts } from './lib/mobile-auth-contracts.js'
 import { renderAuthExtensionProviders, renderAuthExtensionProvider } from './lib/mobile-auth-p2.js'
 import { AI_NATIVE_ACTIONS, runAiNative, renderAiNativeResult, createAiNativeScaffold, auditAiNative, verifyAiNative } from './lib/ai-native.js'
+import { USER_FEEDBACK_ACTIONS, runUserFeedback, renderUserFeedbackResult, createUserFeedbackScaffold, auditUserFeedback, verifyUserFeedback } from './lib/user-feedback.js'
 import { applyPrototype, getPrototype, getSelection, listPrototypes, prototypeHtml, setSelection } from './lib/prototype.js'
 import { getGate, renderGate, saveBrief, saveDirections, saveQa, selectDirection } from './lib/gate.js'
 import { capturePrototype, listEvidence } from './lib/evidence.js'
@@ -173,7 +174,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.45.0'
+const CLI_VERSION = '2.46.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -275,14 +276,14 @@ function entryDefinition() {
     name: 'design_entry',
     description:
       '设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。' +
-      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 23 个工具速查、12 个技能、' +
+      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 24 个工具速查、13 个技能、' +
       '当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）+ 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。' +
       '传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。',
     parameters: {
       type: 'object',
       properties: {
         goal: { type: 'string', description: '可选：自然语言目标，例如“给移动端做一个手势组件”“做一张 A4 海报”“审阅这个 GLB 模型”。按关键词返回最相关路线（最多 3 条）与工具/模块。' },
-        section: { type: 'string', enum: DESIGN_ENTRY_SECTIONS, description: '可选：overview（默认，能力地图总览）| tools（23 个工具）| modules（全部模块/配方/系统清单、AI-native 模块、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）' },
+        section: { type: 'string', enum: DESIGN_ENTRY_SECTIONS, description: '可选：overview（默认，能力地图总览）| tools（24 个工具）| modules（全部模块/配方/系统清单、AI-native 与用户反馈模块、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）' },
       },
       additionalProperties: false,
     },
@@ -3902,6 +3903,77 @@ function aiNativeDefinition(ctx = { get: () => undefined }) {
   }
 }
 
+async function saveUserFeedbackPrototype(options, ctx) {
+  const projectDir = resolveProjectDir(ctx, options.projectPath)
+  const sessionId = resolveSessionId(ctx)
+  const viewport = typeof options.viewport === 'string' && options.viewport.trim() !== '' ? options.viewport.trim() : 'desktop'
+  const built = createUserFeedbackScaffold(options.templateId ?? options.id, viewport)
+  if (built.ok !== true) return { ...built, action: 'save-prototype' }
+  const audit = auditUserFeedback({ templateId: built.templateId, viewport: built.viewport })
+  const title = typeof options.title === 'string' && options.title.trim() !== '' ? options.title.trim() : built.name + ' · ' + built.viewportLabel
+  const applied = applyPrototype(projectDir, { action: 'apply', title, name: options.name || built.templateId + '-' + built.viewport, html: built.html, note: options.note || ('design_user_feedback save-prototype · ' + built.filename) }, sessionId)
+  if (applied.ok !== true) return { ok: false, action: 'save-prototype', error: applied.error || '原型保存失败' }
+  const design = applied.design || {}
+  const revision = applied.revision || {}
+  return {
+    ok: true, action: 'save-prototype', templateId: built.templateId, patternId: built.patternId, name: built.name, viewport: built.viewport, filename: built.filename, bytes: built.bytes,
+    project: projectDir, designId: design.id, revision: revision.revision, title: design.title,
+    prototype: { id: design.id, name: design.name, title: design.title, currentRevision: design.currentRevision, revisions: design.revisions },
+    previewUrl: '/design-hub/prototype/html?project=' + encodeURIComponent(projectDir) + '&id=' + encodeURIComponent(design.id || '') + '&revision=' + String(revision.revision || ''),
+    audit: { verdict: audit.verdict, score: audit.score, errors: audit.errors, warnings: audit.warnings, findings: audit.findings.map((f) => ({ ruleId: f.ruleId, severity: f.severity, title: f.title, where: f.where, fix: f.fix })) },
+    notice: built.notice,
+  }
+}
+
+function userFeedbackDefinition(ctx = { get: () => undefined }) {
+  return {
+    name: 'design_user_feedback',
+    description:
+      '用户反馈与闭环设计：12 原则、12 模式（P0 7/P1 4/P2 1）、四态+类型文案、契约不变量、P0 7 模板×desktop/mobile=14 原创原型、20 条审计、verify、save-prototype。只吸收契约与不变量；AI 草稿/语音反馈属 P1 采集入口，通用语音交互另立项；P2 保留。',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: USER_FEEDBACK_ACTIONS, description: '默认 list；可选动作见 enum' },
+        id: { type: 'string', description: 'pattern/template id' },
+        templateId: { type: 'string', description: 'P0 模板 id（见 templates）；P1/P2 为 planned' },
+        viewport: { type: 'string', enum: ['desktop', 'mobile'], description: 'desktop|mobile' },
+        category: { type: 'string', description: 'principles/patterns 分类' },
+        phase: { type: 'string', enum: ['P0', 'P1', 'P2'], description: '阶段过滤' },
+        query: { type: 'string', description: '关键词' },
+        topic: { type: 'string', description: 'specs/contracts 主题（见对应返回）' },
+        group: { type: 'string', description: 'checklist 分组' },
+        markup: { type: 'string', description: 'HTML/JSX（与 templateId 二选一）' },
+        css: { type: 'string', description: '可选 CSS' },
+        projectPath: { type: 'string', description: '项目根目录' },
+        title: { type: 'string', description: '原型标题' },
+        name: { type: 'string', description: '稳定名称' },
+        note: { type: 'string', description: '修订备注' },
+        save: { type: 'boolean', description: 'verify 时 true 保存内建原型' },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render(_args, value) { return [{ type: 'text', text: renderUserFeedbackResult(value) }] },
+    },
+    async execute(args) {
+      const options = args !== null && typeof args === 'object' ? args : {}
+      try {
+        if (options.action === 'save-prototype') return await saveUserFeedbackPrototype(options, ctx)
+        if (options.action === 'verify') {
+          const result = verifyUserFeedback(options)
+          if (result.ok !== true || options.save !== true) return result
+          if (typeof options.templateId !== 'string' || options.templateId.trim() === '') return { ...result, saved: false, saveError: 'save:true 仅支持 templateId + viewport 的内建模板；自定义 markup 未保存。' }
+          const saved = await saveUserFeedbackPrototype(options, ctx)
+          if (saved.ok !== true) return { ...result, saved: false, saveError: saved.error || '原型保存失败' }
+          return { ...result, saved: true, prototype: { designId: saved.designId, revision: saved.revision, title: saved.title, prototype: saved.prototype, previewUrl: saved.previewUrl, filename: saved.filename, bytes: saved.bytes, audit: saved.audit } }
+        }
+        return runUserFeedback(options)
+      } catch (error) { return { ok: false, error: error instanceof Error ? error.message : String(error) } }
+    },
+  }
+}
+
 function designHubToolFactories(ctx) {
   return [
     ['design_entry', () => entryDefinition()],
@@ -3913,6 +3985,7 @@ function designHubToolFactories(ctx) {
     ['design_tokens', () => tokensDefinition()],
     ['design_mobile', () => mobileDefinition()],
     ['design_ai_native', () => aiNativeDefinition(ctx)],
+    ['design_user_feedback', () => userFeedbackDefinition(ctx)],
     ['design_dsh', () => dshDefinition()],
     ['design_context', () => contextDefinition(ctx)],
     ['design_export', () => exportDefinition()],
@@ -4020,8 +4093,10 @@ export const __internals = {
   tokensDefinition,
   mobileDefinition,
   aiNativeDefinition,
+  userFeedbackDefinition,
   runAiNative,
   renderAiNativeResult,
+  runUserFeedback,
   contextDefinition,
   exportDefinition,
   artifactDefinition,

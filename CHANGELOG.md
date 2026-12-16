@@ -2,6 +2,61 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.46.0] - 2026-12-16
+
+# v2.46.0 — 用户反馈与闭环模块（`design_user_feedback` / `design-user-feedback`）
+
+Design Hub 新增第 **24** 个工具 `design_user_feedback` 与第 **13** 个技能 `design-user-feedback`。本版本交付 **Phase 1（P0）**：设计原则、规范、契约与不变量参考、7 个 P0 模式 × desktop/mobile = **14 个原创自包含交互 HTML 原型**、20 条反馈专项启发式审计、`verify` 组合校验、Host 内 `save-prototype` 与 22 项验收清单；P1/P2 保留在后续版本范围。
+
+## 已确认决策与范围
+
+- 工具/技能命名：`design_user_feedback` / `design-user-feedback`。
+- **保留 P2**：公共反馈板/路线图/更新日志保留在范围内，不砍范围；P1 4 个模式（AI 草稿与语音反馈、结果评价、洞察与自动监察、修复回访）与 P2 1 个模式（公共反馈板）已定义规范/模式/契约，生成器在后续版本交付。
+- **四态 + 类型文案**：`open/processing/fixed/dropped` 为核心枚举；bug/feature 分叉状态文案（待处理/待评估、处理中/评估中、已修复/已上线、不处理/不采纳）。`needs_info/duplicate_of/planned_release/regression_of` 只做关系或标记，不新增状态。
+- **AI 与语音纳入 P1，但边界明确**：AI 草稿只生成可编辑草稿，规则兜底、永不自动提交；语音反馈仅作为反馈采集的可选入口（按住说话/转写/静音/打断/重开/失败三态/文字回退）；**通用语音交互设计后续独立立项出模块/模板**，不在本模块扩展。
+- **只吸收契约与不变量，模板独立原创**：吸收用户 RFID 与 activity-schedule-system 反馈模块的契约/不变量/已文档化模式；不复制项目源码、组件、DDL、品牌素材或数据。
+
+## 新增内容
+
+### 1. 知识库与规范（`lib/user-feedback-data.js` / `-specs.js` / `-contracts.js`）
+
+- **12 条原则**：low-friction 就近低打扰、clarity-boundary 反馈≠客服/投诉、minimum-required 最少必填、draft-safety 草稿不丢、confirm-before-send 先确认再提交、privacy-by-default 数据最小化/知情同意、evidence-over-description 结构化证据、traceable-closed-loop 可追踪闭环、merge-with-transparency 幂等/去重/回归可信、human-accountable-ai AI 辅助但人负责、accessible-inclusive WCAG 2.2 AA、measurable-learning 指标驱动改进。
+- **12 个模式**（P0 7 + P1 4 + P2 1 保留），每个含 whenToUse / anatomy / states / a11y / antiPatterns / metrics / relatedPrinciples / 来源。
+- **12 个规范主题**：entry、form、context、screenshot、my-feedback、triage、accessibility（P0 详细）+ ai-voice、outcome、monitor、close-loop（P1）+ board（P2）；另有 states / roles / decisions 主题。
+- **契约与不变量参考**：7 个实体；幂等 + 三层去重/回归；指纹含 appId/租户、探针不含 message；12 个 `FB-*` 错误码及 UI 动作；**15 条不变量**（身份/归因唯一源、失败≠空、通知失败不回滚、清理先备份失败不删、FORCE RLS/SET LOCAL、输入值永不采集等）；自动监察默认参考（5 探针规则、promote/regression/cleanup/heartbeat）；保留期；指标口径；API 轮廓。
+- **22 项验收清单**：experience / accessibility / privacy / contract / operations / ai / analytics / community。
+
+### 2. P0 7 个原创模板 × desktop/mobile = 14 个自包含 HTML 原型（`lib/user-feedback-templates.js`）
+
+- `feedback-entry`：可拖拽悬浮球/角标/安全区/抽屉菜单/焦点归还/不打断；反馈≠客服边界。
+- `feedback-bug-form`：页面归属+自动定位信息+最少必填（发生了什么）+步骤/期望+附件上限/上传中禁提交+失败保留/复制/重试幂等说明。
+- `feedback-feature-form`：想要什么/绕行/影响范围（只有我/我们店/全公司）/期望收益；不承诺排期。
+- `feedback-context-evidence`：页面确认（是/最近页/点选/跳过）、点选高亮/触屏确认/Esc、白名单上下文预览/移除、**绝不读取示例输入值**、URL 去 query/hash。
+- `feedback-screenshot-attachments`：模拟截图 canvas、矩形/箭头/文字、4 色、撤销/清空、原图+标注双附件、上限/移除/上传失败/主单不回滚。
+- `feedback-my-feedback`：本人反馈/类型状态筛选/搜索/状态按类型文案/处理说明/时间线/`?focus=` 深链高亮/空态与加载失败区分。
+- `feedback-admin-triage`：故障/需求双 Tab+待办计数/统计/筛选/列表→详情抽屉/合法下一状态/只读权限解释/事件时间线/409 冲突重载。
+
+全部为 Design Hub 独立原创：内联 CSS/JS、无外部依赖/网络请求、无真实后端/模型/个人信息；light/dark、focus-visible、reduced-motion、role=status、触控目标与移动安全区。
+
+### 3. 反馈专项审计 + verify + Host save-prototype
+
+- **20 条反馈启发式规则**：入口边界、可访问名称、表单 label、错误文本、live region、焦点、减少动效、触控目标、草稿保留、不读存储/不发请求、上下文透明、附件隐私、AI 人工确认、类型状态文案、我的反馈时间线/深链、只读权限解释、原创自包含、合成演示、不复制项目源码、失败≠空。
+- `design_user_feedback({ action: "verify", templateId, viewport })`：反馈 audit + 通用 `design_validate`；14 个内建原型均 **pass / 100**。支持 `save:true` 与 `save-prototype` 在 Host 内保存原型修订库（返回 id/修订/预览 URL/审计摘要，不通过 CLI/MCP 传大 HTML）。
+- 与既有模块边界：只吸收契约/不变量；不复制 Fider AGPL 代码；`audit` 为启发式自检、不执行 HTML/JS，不是安全/无障碍/隐私/合规认证。
+
+### 4. 工具/技能/入口/文档/测试集成
+
+- `design_feedback` → `design_user_feedback`：第 24 个工具，**13 个 action**：list / principles / patterns / pattern / specs / contracts / templates / template / scaffold / audit / verify / save-prototype / checklist。
+- 新技能 `design-user-feedback`（第 13 个技能，含便携 `skills/design-user-feedback.md`），已有 master 路由/全局提示/MCP instructions 已更新。
+- `design_entry`：新路线 `user-feedback`、workflow、tool guide、module shelf（12 原则/12 模式/14 个 P0 原型/5 个规划模板）、guardrail、counts、commands、nextCalls；manifest/CLI/MCP 均为 **24 工具 / 13 技能**。
+- CLI 别名：`design-hub feedback ...` / `design-hub user-feedback ...`。
+- 文档：`docs/user-feedback.md`（使用与规范）、`docs/user-feedback-research.md`（完整调研与吸收清单/实施基线，含已确认决策）。
+- 测试：新增 `tests/user-feedback.test.mjs`（254 checks：目录、原则、模式、四态/类型文案、规范、契约、14 模板生成/脚本语法/自包含/无障碍/关键交互、20 条审计、verify 双 100、save-prototype 持久化、entry/skill/registry/MCP）；既有计数断言同步到 24/13；全仓 verify：**40 个测试文件通过、2 个显式跳过（browser/ffmpeg）、0 失败**。
+
+## 边界
+
+用户反馈模块是设计规范、契约参考、启发式审计与原创本地原型，**不是**生产 SDK/后端/DDL/客服系统或合规认证；不替代真实用户研究、无障碍/安全/隐私/法务评审或压测。AI/语音通用交互属于后续独立模块；P1/P2 原型生成器为后续阶段，范围保留。
+
 ## [2.45.0] - 2026-12-16
 
 # v2.45.0 — AI-native 组合校验（`verify`）与通用 `design_validate` 验收对齐

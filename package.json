@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.45.0",
+  "version": "2.46.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
@@ -106,7 +106,13 @@
     "lib/ai-native-data.js",
     "lib/ai-native-templates.js",
     "templates/ai-native/upstream",
-    "lib/ai-native-audit.js"
+    "lib/ai-native-audit.js",
+    "lib/user-feedback.js",
+    "lib/user-feedback-data.js",
+    "lib/user-feedback-specs.js",
+    "lib/user-feedback-contracts.js",
+    "lib/user-feedback-templates.js",
+    "lib/user-feedback-audit.js"
   ],
   "dsh": {
     "bundle": {
