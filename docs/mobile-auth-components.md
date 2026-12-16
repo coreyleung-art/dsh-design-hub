@@ -1,6 +1,6 @@
 # 授权登录标准部件与契约（v2.40 · P0）
 
-在 v2.39 的 7 个登录交互原型 + 5 个跨 App 授权逻辑模板之上，v2.40 把**可复用授权界面**拆成 **8 个 P0 授权标准部件**，并补齐两份逻辑契约：**AuthErrorTaxonomy**（17 个 `AUTH_*` 错误码）与 **AuthProviderAdapter v1.0.0**（方法/能力/不变量/一致性场景 + 4 家 Provider、11 个变体的能力声明）。
+在 v2.39 的 7 个登录交互原型 + 5 个跨 App 授权逻辑模板之上，v2.40 把**可复用授权界面**拆成 **8 个 P0 授权标准部件**，并补齐两份逻辑契约：**AuthErrorTaxonomy**（17 个 `AUTH_*` 错误码）与 **AuthProviderAdapter v1.0.0**（方法/能力/不变量/一致性场景 + 4 家 Provider、10 个实现变体的能力声明；另有 identity-chain 的 authorization-code 编排变体，5 个逻辑模板共 11 个变体）。
 
 > 全部属于 Design Hub **设计与实现契约 + 本地可交互演示**，不是可直接上线的组件包/SDK/后端；Provider 能力中的 `unknown` / `to_verify` 项接入前必须按官方最新文档与真实沙箱核对。演示不含真实 Provider SDK、真实二维码、短信/邮件或真实凭据。
 
@@ -80,7 +80,7 @@ design_mobile({ action: 'auth-contracts', providerId: 'wechat' })    // 过滤�
 - **能力字段**：`entryType`、`scopes`、`codeTTL`、`supportsState`（true/false/optional/sdk-dependent/to_verify）、`supportsRefresh`（true/false/unknown/to_verify）、`supportsRevoke`（true/false/unknown/not_specified_in_cited_docs/to_verify）、`requiresInstalledApp`、`subjectTypes`、`unknowns`。
 - **不变量（16 条）**：全部 `AUTH_SECURITY_RULES`（`auth.secret.server-only`、`auth.code.single-use`、`auth.state.bound`、`auth.redirect.exact`、`auth.identity.server-resolved`、`auth.scope-key`、`auth.union.scope`、`auth.no-auto-merge`、`auth.session.own`、`auth.scope.minimal`、`auth.consent.explicit`、`auth.fallback.always`、`auth.risk.controls`、`auth.logout.unbind`、`auth.logs.no-secrets`、`auth.env.isolation`）。
 
-### Provider 能力声明（`AUTH_PROVIDER_CAPABILITIES`，11 变体）
+### Provider 能力声明（`AUTH_PROVIDER_CAPABILITIES`，4 家 / 10 个实现变体；另有 identity-chain 编排变体）
 
 | Provider | 变体 | scopes / 入口 | codeTTL 与能力声明要点 | 显式未知/待核对（示例） |
 | --- | --- | --- | --- | --- |
@@ -103,7 +103,7 @@ design_mobile({ action: 'auth-contracts', providerId: 'wechat' })    // 过滤�
 
 ## 5. 验收与边界
 
-- `tests/mobile-auth-components.test.mjs`：**191 项检查通过**，覆盖 17 错误码与 6 类/重试策略/恢复动作/信号映射、Adapter 契约/校验器/能力声明（含 unknown 断言）、17 一致性场景、8 部件契约与分类过滤、8×3=24 个独立演示（生成、自包含、无网络、脚本语法、标记、provider 渲染）、3 个 auth-kit 整合库（8 iframe / sandbox / srcdoc 转义 / 脚本语法）、渲染器、`design_mobile` 动作接线、schema 与工具执行、validateMobileCatalog。
+- `tests/mobile-auth-components.test.mjs`：**192 项检查通过**，覆盖 17 错误码与 6 类/重试策略/恢复动作/信号映射、Adapter 契约/校验器/能力声明（含 unknown 断言）、17 一致性场景、8 部件契约与分类过滤、8×3=24 个独立演示（生成、自包含、无网络、脚本语法、标记、provider 渲染）、3 个 auth-kit 整合库（8 iframe / sandbox / srcdoc 转义 / 脚本语法）、渲染器、`design_mobile` 动作接线、schema 与工具执行、validateMobileCatalog。
 - 回归：`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 93 项、其余既有测试；全仓 `node scripts/verify.mjs` 应为 **37 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
 - **边界**：8 个标准件是本地 HTML/CSS/JS 演示与契约，不是 npm 组件包/React/Vue/ArkUI/Compose 绑定，也不是生产认证实现；iframe 演示为 `srcdoc` 本地沙箱，不发网络请求。`AuthErrorTaxonomy`、`AuthProviderAdapter`、能力声明是 Design Hub 的设计/实现契约；Provider 的 `unknown` / `to_verify`、能力字段与官方返回字段需在真实接入前按官方最新文档/应用沙箱复核。`providerId` 过滤对 8 个标准件仅做参数校验（当前所有标准件均适用于四家 Provider 的通用编排，不按 provider 缩减部件列表）。
 - 配套文档：[登录交互原型与跨 App 授权逻辑](mobile-auth.md)、[移动组件与交互模块库](mobile-kit.md)、[Skills](../skills/design-mobile.md)。

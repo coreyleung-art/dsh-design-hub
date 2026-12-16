@@ -2,6 +2,24 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.40.1] - 2026-12-16
+
+# v2.40.1 — 授权标准部件契约计数与渲染修正
+
+v2.40.0 的补丁版本，修正文档/控制台对 Provider 变体数量的歧义，并提升契约渲染与入口路由的准确性；功能与契约结构保持兼容。
+
+## 修正
+
+- **Provider 变体计数口径**：明确区分 `Provider 适配能力声明` 与逻辑模板总数——4 家 Provider 的 `AUTH_PROVIDER_CAPABILITIES` 共覆盖 **10 个实现变体**（企业微信 2 / 微信 3 / 抖音 2 / 支付宝 3）；`identity-chain` 另有 1 个 `authorization-code` 编排变体，因此 5 个逻辑模板合计 **11 个变体**。修正 README、ENTRY、docs/mobile-auth-components.md、docs/mcp.md、skills/design-mobile.md、CHANGELOG 与发布说明中的相关表述，避免把 11 个逻辑变体误写成 Provider 能力声明数量。
+- **`auth-contracts` 返回与渲染增强**：返回新增 `providerVariantCount`（4 家全量时为 10，单 Provider 过滤时为对应变体数）；渲染头部显示“Provider 实现变体：10（另有 identity-chain 的 authorization-code 编排变体 1 个，逻辑模板变体合计 11）”；`AuthErrorTaxonomy` 的错误条目按 6 个分类标题分组输出（此前分类标题与条目分离）。
+- **`design_entry` 目标路由权重**：auth-login 关键词补充“错误恢复”“授权标准部件”“授权标准件”“标准交互部件”“auth-contracts”，使“用授权标准部件做手机号绑定与错误恢复面板…”类目标优先命中“登录页交互原型 / 跨 App 授权登录逻辑”路线，而不是先命中通用移动部件路线。
+- **测试**：`tests/mobile-auth-components.test.mjs` 增加 Provider 实现变体 = 10、逻辑模板总变体 = 11、identity-chain 编排变体、`providerVariantCount`、渲染按分类分组的断言；检查数 191 → **192 项通过**。回归：`mobile-auth` 170、`entry` 85、`mcp` 93；全仓 `node scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**。
+- 文档与说明中的测试计数同步为 192；docs/mcp.md 验证记录更新为 v2.40.1。
+
+## 边界（不变）
+
+8 个 P0 授权标准部件仍为本地 HTML/CSS/JS 演示与接口契约；AuthErrorTaxonomy、AuthProviderAdapter、能力声明仍是设计/实现契约而非可执行 SDK/后端；`unknown/to_verify` 项需接入前按官方最新文档与真实沙箱复核。
+
 ## [2.40.0] - 2026-12-16
 
 # v2.40.0 — 授权登录标准化部件与契约（P0）
@@ -42,7 +60,7 @@
 - **必须属性**：`provider / variant / contractVersion / capabilities / evidence`。
 - **必须方法**：`buildAuthorizeRequest`、`exchangeCode`、`normalizeIdentity`、`mapError`；**可选**：`fetchProfile`、`refreshToken`（声明 supportsRefresh=true 时必须实现）、`revokeToken`。每个方法声明输入/输出字段与安全约束（secret 不出现于请求、仅服务端换码、不重放 code、不信任客户端身份、错误返回标准 AUTH_*）。
 - **能力字段**：`entryType / scopes / codeTTL / supportsState / supportsRefresh / supportsRevoke / requiresInstalledApp / subjectTypes / unknowns`；**16 条不变量**沿用全部安全规则；**17 个一致性场景**（allow-new/existing/union-cross-app、deny、cancel、expired、state-mismatch、transaction-consumed、provider-unavailable、network-retryable、rate-limited、identity-incomplete、config-invalid、identity-conflict、account-disabled、risk-challenge、session-issue-failed）。
-- **4 家 Provider、11 个变体能力声明**（`AUTH_PROVIDER_CAPABILITIES`）：
+- **4 家 Provider、10 个实现变体能力声明**（`AUTH_PROVIDER_CAPABILITIES`；另有 identity-chain 的 `authorization-code` 编排变体，5 个逻辑模板共 11 个变体）：
   - 企业微信 `wecom`：`in-app-oauth` / `web-login`；scope/时效/成员 userid vs 非成员 openid；`supportsRefresh: unknown`、`supportsRevoke: not_specified_in_cited_docs`；不同应用形态 token、敏感字段等 unknown 明示。
   - 微信 `wechat`：`native-app-sdk` / `web-qr-login` / `app-scan-qr`；scope 分别仅 `snsapi_userinfo` / `snsapi_login` / 应用拥有 scope；前两者 code 10 分钟一次、refresh 约 30 天；`app-scan-qr` 的 authCode TTL/refresh/revoke 标为 `to_verify`；unionid 条件、快速登录版本、SDK 扫码票据等 unknown 明示。
   - 抖音 `douyin`：`native-app-sdk` / `web-scan-login`；`user_info`、网站扫码登录/JS Bridge 条件；authCode TTL、refresh/revoke、SDK 方法名、`union_id/unionid` 命名与条件等 `to_verify`/unknown 明示。
@@ -60,7 +78,7 @@
 
 ## 测试与验收
 
-- 新增 `tests/mobile-auth-components.test.mjs`：**191 项检查通过**（契约校验、错误分类/信号映射、Adapter 校验器、能力声明含 unknown 断言、17 场景、8 部件 metadata/分类过滤、8×3=24 个演示生成/自包含/无网络/脚本语法/标记、3 个 kit 整合库（8 iframe/sandbox/srcdoc 转义/脚本语法）、渲染器、`design_mobile` 动作接线、schema 与工具执行、校验器）。
+- 新增 `tests/mobile-auth-components.test.mjs`：**192 项检查通过**（契约校验、错误分类/信号映射、Adapter 校验器、能力声明含 unknown 断言、17 场景、8 部件 metadata/分类过滤、8×3=24 个演示生成/自包含/无网络/脚本语法/标记、3 个 kit 整合库（8 iframe/sandbox/srcdoc 转义/脚本语法）、渲染器、`design_mobile` 动作接线、schema 与工具执行、校验器）。
 - 回归：`tests/mobile-auth.test.mjs` 170 项（动作数断言更新为 20）、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 93 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**。
 - 发布后需重载运行态并实测原生 `design_mobile` 新动作、`design_entry` 登录/标准件路线、CLI、MCP（serverInfo 2.40.0 / listTools 22 / 新动作调用）；完成后再做最终幂等 publish 审计。
 

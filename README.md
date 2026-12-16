@@ -66,7 +66,7 @@ design_mobile({ action: 'auth-flow', flowId: 'wechat', variantId: 'web-qr-login'
 
 ### 授权登录标准部件与契约（v2.40 · `design_mobile` P0 扩充）
 
-把整页原型进一步拆成**可组合的授权标准件**：新增 8 个 P0 交互标准部件（4 类：`entry` 登录入口 / `authorize` 授权过程 / `binding` 绑定与冲突 / `account` 账号安全），并补齐两份逻辑契约：`AuthErrorTaxonomy`（17 个 `AUTH_*` 标准错误码、6 类、重试策略/恢复动作/已核实 Provider 信号映射）与 `AuthProviderAdapter v1.0.0`（方法/能力/16 条不变量/17 个一致性场景 + 4 家 Provider、11 个变体能力声明，未知/待核对项显式标注）。
+把整页原型进一步拆成**可组合的授权标准件**：新增 8 个 P0 交互标准部件（4 类：`entry` 登录入口 / `authorize` 授权过程 / `binding` 绑定与冲突 / `account` 账号安全），并补齐两份逻辑契约：`AuthErrorTaxonomy`（17 个 `AUTH_*` 标准错误码、6 类、重试策略/恢复动作/已核实 Provider 信号映射）与 `AuthProviderAdapter v1.0.0`（方法/能力/16 条不变量/17 个一致性场景 + 4 家 Provider、10 个实现变体的能力声明（另有 identity-chain 的 authorization-code 编排变体，逻辑模板共 11 个变体；未知/待核对项显式标注）。
 
 ```js
 design_mobile({ action: 'auth-components' }) // 8 个 P0 标准部件；可按 category=entry|authorize|binding|account 过滤
@@ -79,7 +79,7 @@ design_mobile({ action: 'auth-contracts' }) // AuthErrorTaxonomy + AuthProviderA
 - **8 个标准件**：`auth-provider-list`（入口矩阵，ready/loading/not-installed/disabled/fallback）、`auth-scope-consent`（必需/可选 scope，可选默认未勾选，同意记录带 policyVersion）、`auth-transaction-status`（阶段/中止/有限重试/终态）、`qr-login-panel`（waiting/scanned/confirming/success/expired/cancelled，generation/TTL，刷新作废旧码）、`auth-result-recovery`（消费标准错误码渲染文案/重试策略/恢复动作）、`phone-bind-form`（手机号/邮箱、验证码节流、已有账号发 `bind-conflict` 不自动合并；复用 `otp-input`）、`account-conflict-resolver`（脱敏候选≤2、默认不选、二次验证后合并/登录已有/切换/取消）、`linked-identity-list`（绑定/解绑确认对话框焦点陷阱+Esc、至少保留一种方式守卫）。
 - **契约要点**：用户取消/拒绝为 info 且不自动重试；`AUTH_STATE_MISMATCH` / `AUTH_TRANSACTION_CONSUMED` 为 blocking、禁止自动重试；有限重试有 `maxAttempts` 且新发起需新 transaction；`AUTH_IDENTITY_CONFLICT` 无自动合并动作；已核实信号映射：微信 SDK `-2`→CANCELLED、`-4`→DENIED，OAuth `40029`→CODE_EXCHANGE_FAILED、`45011`→RATE_LIMITED；未映射信号要求 adapter 显式映射。Adapter 方法 `buildAuthorizeRequest / exchangeCode / normalizeIdentity / mapError`（必须）+ `fetchProfile / refreshToken / revokeToken`（可选）；`unknown/to_verify` 项（如扫码 authCode TTL、抖音 WebBridge 参数、refresh/revoke 能力等）必须接入前核对官方文档。
 - **演示生成物**：8 个部件 × 3 端 = 24 个独立 HTML 演示（约 53–66KB/个）+ 3 个 `auth-kit-<platform>.html` 整合库（约 534KB，含 8 个 `sandbox="allow-scripts"` 的 `srcdoc` iframe；嵌入 HTML 经 `<` 转义防脚本注入）；本地演示不含真实 SDK/二维码/短信/邮件/凭据，不发起网络请求；均使用平台令牌与语义变量，支持深浅色与 reduced-motion。单独 `auth-components` 货架不改变原 25 个通用部件/5 类。
-- **验收**：`tests/mobile-auth-components.test.mjs` **191 项通过**；回归 `mobile-auth` 170、`entry` 85、`mcp` 93，全仓 `verify` **37 passed, 2 skipped, 0 failed**。详见 [授权登录标准部件与契约](docs/mobile-auth-components.md)。
+- **验收**：`tests/mobile-auth-components.test.mjs` **192 项通过**；回归 `mobile-auth` 170、`entry` 85、`mcp` 93，全仓 `verify` **37 passed, 2 skipped, 0 failed**。详见 [授权登录标准部件与契约](docs/mobile-auth-components.md)。
 
 ### DSH 插件设计引擎与令牌模块（v2.38 · `design_dsh`）
 

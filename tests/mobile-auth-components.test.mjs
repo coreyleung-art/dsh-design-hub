@@ -3,6 +3,7 @@
  */
 import { __internals } from '../index.js'
 import { buildMobileTokens, runMobile, MOBILE_ACTIONS, validateMobileCatalog } from '../lib/mobile.js'
+import { listMobileAuthFlows } from '../lib/mobile-auth.js'
 import {
   AUTH_CONTRACTS_VERSION, AUTH_ERROR_TAXONOMY, AUTH_ERROR_CATEGORY_LABELS, AUTH_PROVIDER_SIGNAL_MAP,
   AUTH_CONFORMANCE_CASES, AUTH_PROVIDER_ADAPTER_CONTRACT, AUTH_PROVIDER_CAPABILITIES,
@@ -42,6 +43,7 @@ check('error taxonomy list/filter', errFilter.ok === true && errFilter.count ===
 // adapter contract + capabilities
 const adapterContract = getAuthContracts({})
 check('getAuthContracts ok', adapterContract.ok === true && adapterContract.contractsVersion === AUTH_CONTRACTS_VERSION && adapterContract.errorTaxonomy.errors.length === 17 && adapterContract.providerAdapters.length === 4 && adapterContract.conformanceCases.length === 17)
+check('provider adapter variants 10 vs logic total 11', adapterContract.providerVariantCount === 10 && adapterContract.providerAdapters.reduce((sum, provider) => sum + provider.variants.length, 0) === 10 && getAuthContracts({ providerId: 'wechat' }).providerVariantCount === 3 && listMobileAuthFlows({}).flows.reduce((sum, flow) => sum + flow.variantCount, 0) === 11 && listMobileAuthFlows({}).flows.find((flow) => flow.id === 'identity-chain').variantIds.join(',') === 'authorization-code')
 check('adapter contract methods', ['buildAuthorizeRequest', 'exchangeCode', 'normalizeIdentity', 'mapError'].every((name) => AUTH_PROVIDER_ADAPTER_CONTRACT.methodContracts.some((method) => method.name === name && method.required === true)) && AUTH_PROVIDER_ADAPTER_CONTRACT.methodContracts.some((method) => method.name === 'refreshToken' && method.required === false))
 check('adapter contract invariants 16', AUTH_PROVIDER_ADAPTER_CONTRACT.invariants.length === 16 && AUTH_PROVIDER_ADAPTER_CONTRACT.invariants.includes('auth.secret.server-only') && AUTH_PROVIDER_ADAPTER_CONTRACT.invariants.includes('auth.no-auto-merge') && AUTH_PROVIDER_ADAPTER_CONTRACT.invariants.includes('auth.session.own'))
 check('adapter contract capability schema', AUTH_PROVIDER_ADAPTER_CONTRACT.capabilityFields.length === 9 && AUTH_PROVIDER_ADAPTER_CONTRACT.capabilityFields.every((field) => field.name && field.required !== undefined && field.note) && AUTH_PROVIDER_ADAPTER_CONTRACT.conformance.cases.length === 17 && AUTH_PROVIDER_ADAPTER_CONTRACT.conformance.requiredErrorCodes.length === 17)
@@ -57,7 +59,7 @@ check('adapter validator pass', validateAuthProviderAdapter(fakeAdapter).ok === 
 check('adapter validator failures', validateAuthProviderAdapter({ provider: 'wechat', variant: 'native-app-sdk', contractVersion: AUTH_CONTRACTS_VERSION }).ok === false && validateAuthProviderAdapter({ ...fakeAdapter, variant: 'nope' }).ok === false && validateAuthProviderAdapter({ ...fakeAdapter, refreshToken: undefined }).ok === false && validateAuthProviderAdapter({ ...fakeAdapter, contractVersion: '0.0.1' }).ok === false && validateAuthProviderAdapter({ ...fakeAdapter, capabilities: { ...fakeAdapter.capabilities, entryType: undefined } }).ok === false)
 check('conformance cases complete', AUTH_CONFORMANCE_CASES.length === 17 && new Set(AUTH_CONFORMANCE_CASES.map((c) => c.id)).size === 17 && AUTH_CONFORMANCE_CASES.every((c) => c.when && c.expect && (c.expect.error === null || ERROR_CODES.has(c.expect.error))) && AUTH_CONFORMANCE_CASES.filter((c) => c.expect.error !== null).every((c) => typeof c.expect.must !== 'undefined' || typeof c.expect.mustNot !== 'undefined'))
 const contractsText = renderMobileAuthContracts(adapterContract)
-check('contracts render', contractsText.startsWith('# 授权登录标准契约（1.0.0）') && contractsText.includes('## AuthErrorTaxonomy（17 个标准错误码）') && contractsText.includes('### 已核实的 Provider 信号映射') && contractsText.includes('## AuthProviderAdapter 契约（1.0.0）') && contractsText.includes('### `wechat` 微信授权登录') && contractsText.includes('## 一致性测试场景（17）') && contractsText.includes('validateAuthProviderAdapter'))
+check('contracts render', contractsText.startsWith('# 授权登录标准契约（1.0.0）') && contractsText.includes('Provider 实现变体：10（另有 identity-chain 的 authorization-code 编排变体 1 个，逻辑模板变体合计 11）') && contractsText.includes('## AuthErrorTaxonomy（17 个标准错误码）') && contractsText.includes('### 用户选择/取消（user，2）') && contractsText.indexOf('AUTH_CANCELLED') < contractsText.indexOf('AUTH_EXPIRED') && contractsText.indexOf('AUTH_EXPIRED') < contractsText.indexOf('### 安全校验（security，3）') && contractsText.includes('### 已核实的 Provider 信号映射') && contractsText.includes('## AuthProviderAdapter 契约（1.0.0）') && contractsText.includes('### `wechat` 微信授权登录') && contractsText.includes('## 一致性测试场景（17）') && contractsText.includes('validateAuthProviderAdapter'))
 check('contracts render error', renderMobileAuthContracts({ ok: false, error: 'x' }).includes('x'))
 
 // components metadata
