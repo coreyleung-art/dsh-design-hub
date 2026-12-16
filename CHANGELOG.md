@@ -2,6 +2,68 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.40.0] - 2026-12-16
+
+# v2.40.0 — 授权登录标准化部件与契约（P0）
+
+在 v2.39.0 的 7 个登录交互原型 + 5 个跨 App 授权登录逻辑模板之上，把整页模板拆成可组合的 **8 个 P0 授权标准部件**，并补齐 **AuthErrorTaxonomy（17 个标准错误码）** 与 **AuthProviderAdapter v1.0.0** 契约。
+
+## 新增 8 个 P0 授权标准部件（4 类）
+
+新增 `design_mobile` 动作：`auth-components`（列表/分类/关键词/Provider 参数校验）、`auth-component`（详情；带 `platformId` 时附自包含演示 HTML）、`auth-kit`（整合部件库）。每个部件包含：
+`summary / intent / mapsToTemplates / mapsToStates / errorBindings / securityNotes / tokens / a11y / contract{props,events,slots,stateModel,composition} / demoSpec`。
+
+- **entry（1）**
+  - `auth-provider-list` 第三方登录入口矩阵：ready / loading / not-installed / disabled / fallback；事件 `select`、`consent-blocked`、`fallback-select`。
+- **authorize（4）**
+  - `auth-scope-consent` 授权范围同意卡：必需 scope 锁定、可选默认未勾选、`consent-accepted` 带 policyVersion、`consent-declined`。
+  - `auth-transaction-status` 授权交易状态面板：launching → authorizing → callback_received → exchanging_code → resolving_identity → 终态；可中止；有限重试每次新 transaction；安全失败不重试。
+  - `qr-login-panel` 扫码登录面板：waiting / scanned / confirming / success / expired / cancelled；generation/TTL；刷新/过期作废旧码；原创示意二维码不可扫描；Provider 渲染可注入。
+  - `auth-result-recovery` 授权结果与错误恢复面板：消费 AuthErrorTaxonomy 的 17 个标准码，按 severity/retryPolicy/actions 渲染；取消/拒绝中性展示，blocking 错误聚焦并向读屏播报。
+- **binding（2）**
+  - `phone-bind-form` 手机号/邮箱绑定表单：联系方式切换与校验、6 位验证码（演示码 123456）、发送倒计时、已有账号发出 `bind-conflict` 不自动合并；契约声明复用现有 `otp-input`。
+  - `account-conflict-resolver` 账号冲突/多账号决策器：脱敏候选最多可见 2 个、默认不选择、验证后绑定/登录已有/切换/取消、合并前二次验证、不可逆影响说明；事件 `decision`、`step-up-submit`、`merge-confirmed`。
+- **account（1）**
+  - `linked-identity-list` 已绑定登录方式列表：bound/unbound 等状态徽标、绑定、解绑确认对话框（role=dialog、aria-modal、Tab 焦点陷阱、Esc/遮罩取消并回焦）、“至少保留一种方式”守卫；事件 `bind-request`、`unbind-request`、`unbind-confirm`、`unbind-cancel`、`guard-blocked`。
+
+**演示**：8 个部件 × 3 端 = 24 个独立自包含 HTML（约 53–66KB/个；`auth-provider-list-ios.html`、`auth-scope-consent-ios.html`、`auth-transaction-status-ios.html`、`auth-qr-login-panel-ios.html`、`auth-result-recovery-ios.html`、`auth-phone-bind-form-ios.html`、`auth-account-conflict-resolver-ios.html`、`auth-linked-identity-list-ios.html` 等）；另有 3 个 `auth-kit-<platform>.html` 整合库（约 534KB：8 个 `sandbox="allow-scripts"` 的 `srcdoc` iframe，内嵌 HTML 经 `<` 转义防 `</script>` 注入；4 类筛选 + 数量播报）。本地演示不发真实网络/第三方授权/短信/邮件/二维码，不包含真实凭据或账号数据。新增货架不改变原 25 个通用部件 / 5 类计数。
+
+## AuthErrorTaxonomy（17 个标准错误码 / 6 类）
+
+新增 `auth-contracts` 动作（可按 providerId/flowId 过滤）返回：
+- 17 个 `AUTH_*` 码：`AUTH_CANCELLED`、`AUTH_DENIED`、`AUTH_EXPIRED`、`AUTH_STATE_MISMATCH`、`AUTH_TRANSACTION_CONSUMED`、`AUTH_PROVIDER_UNAVAILABLE`、`AUTH_RATE_LIMITED`、`AUTH_NETWORK_RETRYABLE`、`AUTH_UPSTREAM_ERROR`、`AUTH_CODE_EXCHANGE_FAILED`、`AUTH_IDENTITY_INCOMPLETE`、`AUTH_CONFIG_INVALID`、`AUTH_BINDING_REQUIRED`、`AUTH_IDENTITY_CONFLICT`、`AUTH_ACCOUNT_DISABLED`、`AUTH_RISK_CHALLENGE_REQUIRED`、`AUTH_SESSION_ISSUE_FAILED`；
+- 每条含 `category / severity / flowState / presentation / messageKey / defaultMessage / retryPolicy{mode,maxAttempts,requiresNewTransaction,requiresNewUserGesture,backoff} / actions / announce / telemetryEvent / securityEvent`；
+- 关键策略：用户取消/拒绝为 info 且不自动重试；`AUTH_STATE_MISMATCH`、`AUTH_TRANSACTION_CONSUMED` 为 blocking 且 `retryPolicy.mode='none'`；有限重试明确 `maxAttempts`（RATE_LIMITED 3、NETWORK_RETRYABLE 3、UPSTREAM_ERROR 2、SESSION_ISSUE_FAILED 2）且需新 transaction 的错误每次重试必须新发起；`AUTH_IDENTITY_CONFLICT` 恢复动作为验证绑定/登录已有/切换/取消，无自动合并；
+- 已核实信号映射：微信 SDK `-2`→AUTH_CANCELLED、`-4`→AUTH_DENIED；微信 OAuth `40029`→AUTH_CODE_EXCHANGE_FAILED、`45011`→AUTH_RATE_LIMITED（附官方来源 URL 与说明）；未映射信号由 `mapProviderSignal` 安全落入 `AUTH_UPSTREAM_ERROR` 并提示 adapter 显式映射，不直接展示原始 Provider 错误；
+- `findAuthError(code)`、`listAuthErrorTaxonomy({category,query})` 可查询。
+
+## AuthProviderAdapter v1.0.0 契约 + 4 家能力声明
+
+- **必须属性**：`provider / variant / contractVersion / capabilities / evidence`。
+- **必须方法**：`buildAuthorizeRequest`、`exchangeCode`、`normalizeIdentity`、`mapError`；**可选**：`fetchProfile`、`refreshToken`（声明 supportsRefresh=true 时必须实现）、`revokeToken`。每个方法声明输入/输出字段与安全约束（secret 不出现于请求、仅服务端换码、不重放 code、不信任客户端身份、错误返回标准 AUTH_*）。
+- **能力字段**：`entryType / scopes / codeTTL / supportsState / supportsRefresh / supportsRevoke / requiresInstalledApp / subjectTypes / unknowns`；**16 条不变量**沿用全部安全规则；**17 个一致性场景**（allow-new/existing/union-cross-app、deny、cancel、expired、state-mismatch、transaction-consumed、provider-unavailable、network-retryable、rate-limited、identity-incomplete、config-invalid、identity-conflict、account-disabled、risk-challenge、session-issue-failed）。
+- **4 家 Provider、11 个变体能力声明**（`AUTH_PROVIDER_CAPABILITIES`）：
+  - 企业微信 `wecom`：`in-app-oauth` / `web-login`；scope/时效/成员 userid vs 非成员 openid；`supportsRefresh: unknown`、`supportsRevoke: not_specified_in_cited_docs`；不同应用形态 token、敏感字段等 unknown 明示。
+  - 微信 `wechat`：`native-app-sdk` / `web-qr-login` / `app-scan-qr`；scope 分别仅 `snsapi_userinfo` / `snsapi_login` / 应用拥有 scope；前两者 code 10 分钟一次、refresh 约 30 天；`app-scan-qr` 的 authCode TTL/refresh/revoke 标为 `to_verify`；unionid 条件、快速登录版本、SDK 扫码票据等 unknown 明示。
+  - 抖音 `douyin`：`native-app-sdk` / `web-scan-login`；`user_info`、网站扫码登录/JS Bridge 条件；authCode TTL、refresh/revoke、SDK 方法名、`union_id/unionid` 命名与条件等 `to_verify`/unknown 明示。
+  - 支付宝 `alipay`：`native-app-sdk` / `web-redirect` / `mini-program-authcode`；`auth_user`/`auth_base`、auth_code 动态 3 分钟至 24 小时；refresh/revoke、App SDK 参数、state 长度限制、user_id→open_id 过渡期字段等 `to_verify`/unknown 明示。
+- **校验 helpers**：`validateAuthProviderAdapter(adapter)`（属性/方法/变体/刷新实现/错误映射校验）；`mapProviderSignal(...)`；`getAuthContracts(...)`；`validateAuthContracts()`。
+- **边界**：以上均为 Design Hub adapter 设计/实现契约，不是可直接运行的 SDK/后端；能力声明中的 `unknown/to_verify` 接入前必须按官方最新文档与真实沙箱核对。
+
+## 入口、技能、CLI、MCP 与文档
+
+- `design_entry`：`auth-login` 路线/工作流增加 `auth-components`、`auth-component`、`auth-kit`、`auth-contracts` 步骤/命令/护栏；`section:"modules"`、`overview`、manifest 增加 8 个标准部件、4 类、契约版本、17 错误码/场景计数与 `authContracts`。
+- `design_mobile`：动作 16 → 20（新增 `auth-components`、`auth-component`、`auth-kit`、`auth-contracts`）；描述/schema 同步（`componentId`/`category`/`query`）；`list` 与渲染补充标准部件与契约。
+- `design-mobile` 技能（内嵌与便携）、`design-master`、`design-hub-cli` 提示同步；`lib/plugin-registry.js` 新增能力 `mobile-auth-components`、`mobile-auth-error-taxonomy`、`mobile-auth-provider-adapter` 及关联。
+- MCP：`lib/mcp-tool-manifest.json` 重新生成（22 工具，紧凑 schema 约 43.6KB）；instructions 更新；`tests/mcp.test.mjs` 更新断言。
+- 文档：新增 `docs/mobile-auth-components.md`；更新 README、ENTRY、docs/mcp.md、docs/mobile-auth.md、docs/dsh-plugin-design.md、docs/MAINTENANCE.md、skills/design-mobile.md、skills/design-master.md、skills/design-hub-cli.md；`package.json` files 与 `scripts/verify.mjs` 必需文件加入新模块/文档/测试。
+
+## 测试与验收
+
+- 新增 `tests/mobile-auth-components.test.mjs`：**191 项检查通过**（契约校验、错误分类/信号映射、Adapter 校验器、能力声明含 unknown 断言、17 场景、8 部件 metadata/分类过滤、8×3=24 个演示生成/自包含/无网络/脚本语法/标记、3 个 kit 整合库（8 iframe/sandbox/srcdoc 转义/脚本语法）、渲染器、`design_mobile` 动作接线、schema 与工具执行、校验器）。
+- 回归：`tests/mobile-auth.test.mjs` 170 项（动作数断言更新为 20）、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 93 项、`tests/skills.test.mjs` 74 项、`tests/dsh-design.test.mjs` 82 项；全仓 `node scripts/verify.mjs`：**37 passed, 2 skipped, 0 failed**。
+- 发布后需重载运行态并实测原生 `design_mobile` 新动作、`design_entry` 登录/标准件路线、CLI、MCP（serverInfo 2.40.0 / listTools 22 / 新动作调用）；完成后再做最终幂等 publish 审计。
+
 ## [2.39.0] - 2026-12-16
 
 ### Added — 登录交互原型模板 + 跨 App 授权登录逻辑模板（design_mobile 扩充）

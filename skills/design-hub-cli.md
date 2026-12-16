@@ -34,7 +34,7 @@ node "<包目录>/bin/design-hub-mcp.mjs" --help  # 选项与配置说明
 - 工具裁剪：`--tools all|core|entry|name,name` 或 `DESIGN_HUB_MCP_TOOLS`；`core` 包含 `design_entry`、`design_catalog`、`design_plan`、`design_mobile`、`design_tokens`、`design_validate`、`design_prototype`、`design_evidence`、`design_gate`。
 - 前置条件：Node.js >= 20，且本机已启动启用了设计中心插件的 DeepSeek Harness（Host）。适配器只连接本机回环端点、不监听端口、不保存凭据；Host 未运行时 `tools/list` 仍可读静态清单，调用会返回明确错误。
 - 项目级工具（prototype/evidence/gate/artifact/asset/context/board）建议显式传 `projectPath`。结果是一个 text content block，不返回结构化图片块/资源；工具返回 `ok:false` 时 MCP `isError:true`。
-- DSH 原生的 `@deepseek-ai/dsh-mcp-client` 可用 `transport: stdio`、`command: node`、`args: ['<包目录>/bin/design-hub-mcp.mjs']`，22 个工具 schema 约 42KB，建议配置 `toolLoading: on-demand`；同 profile 已有原生设计工具时无需重复挂 MCP。详细配置见 `docs/mcp.md`。
+- DSH 原生的 `@deepseek-ai/dsh-mcp-client` 可用 `transport: stdio`、`command: node`、`args: ['<包目录>/bin/design-hub-mcp.mjs']`，22 个工具 schema 约 44KB，建议配置 `toolLoading: on-demand`；同 profile 已有原生设计工具时无需重复挂 MCP。详细配置见 `docs/mcp.md`。
 
 ## 发现与调用
 
@@ -47,6 +47,10 @@ design-hub mobile action=login-templates
 design-hub mobile action=login-scaffold templateId=auth-entry platformId=ios
 design-hub mobile action=auth-flow flowId=identity-chain
 design-hub mobile action=auth-flow flowId=wechat variantId=web-qr-login
+design-hub mobile action=auth-components
+design-hub mobile action=auth-component componentId=auth-result-recovery platformId=ios
+design-hub mobile action=auth-kit platformId=ios
+design-hub mobile action=auth-contracts
 design-hub catalog '{"query":"dashboard"}'
 design-hub validate --file audit.json
 design-hub asset action=stats

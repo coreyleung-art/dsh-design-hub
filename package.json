@@ -1,6 +1,6 @@
 {
   "name": "dsh-design-hub",
-  "version": "2.39.0",
+  "version": "2.40.0",
   "type": "module",
   "description": "Design Hub: design systems, tokens, validation, prototype revisions, browser evidence, gates, artifacts, canvas and multi-domain design review.",
   "bin": {
@@ -45,6 +45,8 @@
     "lib/mobile.js",
     "lib/mobile-auth.js",
     "lib/mobile-auth-data.js",
+    "lib/mobile-auth-components.js",
+    "lib/mobile-auth-contracts.js",
     "lib/mobile-data.js",
     "lib/mobile-templates.js",
     "lib/mobile-scaffolds.js",

@@ -1,6 +1,6 @@
 # Design Mobile
 
-移动端设计规范与令牌模块：把 iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的交互规则、设计引擎与分层令牌接入 Design Hub 的同一套工作流；另含 **7 个登录交互原型模板** 与 **跨 App 授权登录逻辑模板**（统一身份链 + 企业微信 / 微信 / 抖音 / 支付宝）。
+移动端设计规范与令牌模块：把 iOS（Apple HIG）、Android（Material 3 / Jetpack Compose）、HarmonyOS（ArkUI / HarmonyOS Design）的交互规则、设计引擎与分层令牌接入 Design Hub 的同一套工作流；另含 **7 个登录交互原型模板**、**跨 App 授权登录逻辑模板**（统一身份链 + 企业微信 / 微信 / 抖音 / 支付宝）、**8 个 P0 授权标准部件**与 **AuthErrorTaxonomy / AuthProviderAdapter 契约**。
 
 > AI 入口：进入设计中心可先 `design_entry({ goal: '移动端 …' })` 一次看到移动模板、流程样板、25 个部件/手势模块与路由；也可直接 `design_mobile({ action: 'list' })`，它会返回三端规范、8 个模板、8 个流程样板与 25 个部件/手势模块（5 类）的清单。
 
@@ -11,6 +11,7 @@
 - 需要从原创移动模板（引导、登录、首页导航、列表详情、设置、底部弹层、结算、反馈态）开始写 PageSpec；
 - 需要设计登录页、第三方授权入口、授权同意与数据范围、扫码登录状态、App 拉起/返回结果态、首次授权后绑定手机号、账号中心身份链或身份冲突/合并确认；
 - 需要评估企业微信、微信、抖音、支付宝的跨 App 授权登录逻辑（入口参数、SDK/二维码/网页流程、服务端换取、openid/open_id/unionid/userid 作用域、状态机、安全规则与常见错误）。
+- 需要把授权界面拆成可复用标准件（Provider 入口矩阵、授权同意卡、交易状态面板、扫码面板、错误恢复面板、手机号/邮箱绑定表单、账号冲突决策器、已绑定登录方式列表），或落地统一错误分类/Provider Adapter 契约时。
 
 ## 流程
 
@@ -53,6 +54,20 @@
    - **支付宝 `alipay`**：App 支付宝登录（OpenSDK auth_code）、PC/网页 `publicAppAuthorize.htm`（scope 仅 `auth_user` / `auth_base`；auth_base 基础/静默，auth_user 需用户主动同意）与小程序 `my.getAuthCode`。服务端 `alipay.system.oauth.token`（`grant_type=authorization_code`、`code`）换取 access_token 与用户标识；**auth_code 一次有效，官方动态有效期 3 分钟至 24 小时**（过期未用即失效）。`open_id` 是应用维度标识（同一用户不同应用 openid 不同）；`user_id` 是后续不再独立开放、被 open_id 替换的内部标识，仅兼容历史数据，不能当跨应用全局账号。网页/登录授权 `state` 不可预测并绑定会话（注意长度/字符限制）。
    - 详细字段、官方链接与边界见 `design_mobile({ action: 'auth-flow', ... })` 与 `docs/mobile-auth.md`；每家模板都列出未确认/易变项，接入前以对应官方最新文档与真实应用沙箱复核。
 
+## 授权登录标准部件与契约（P0 扩充）
+
+从整页原型进一步抽出 **8 个可组合标准件**（单独 `auth-components` 货架，不改变既有 25 个通用部件计数）和 **2 份逻辑契约**：
+
+1. `design_mobile({ action: 'auth-components' })` 列出 8 个 P0 标准件（4 类：`entry` / `authorize` / `binding` / `account`；可按 `category`、`query`、`providerId` 过滤）；`design_mobile({ action: 'auth-component', componentId })` 看完整契约（`props` / `events` / `stateModel` / `slots` / `composition` / `errorBindings` / `a11y` / `securityNotes` / 令牌）；带 `platformId: 'ios'|'android'|'harmonyos'` 时返回独立演示 `html`（`demo` 字段，文件 `auth-<name>-<platform>.html`），可直接 `design_prototype({ action: 'apply', title, html })`。`design_mobile({ action: 'auth-kit', platformId })` 生成 8 个标准件的整合部件库（每个演示在独立 `srcdoc` 沙箱 iframe，文件 `auth-kit-<platform>.html`）。
+   - `entry`：`auth-provider-list` 第三方登录入口矩阵（ready / loading / not-installed / disabled / fallback，事件 `select` / `consent-blocked` / `fallback-select`）
+   - `authorize`：`auth-scope-consent` 授权范围同意卡（必需不可取消、可选默认未勾选、`consent-accepted` 带 `policyVersion`）；`auth-transaction-status` 授权交易状态面板（阶段/可中止/有限重试/终态收口）；`qr-login-panel` 扫码登录面板（waiting/scanned/confirming/success/expired/cancelled，generation/TTL，刷新作废旧码）；`auth-result-recovery` 授权结果与错误恢复面板（消费 AuthErrorTaxonomy）
+   - `binding`：`phone-bind-form` 手机号/邮箱绑定表单（复用 `otp-input` 语义，发送节流、校验、已有账号 `bind-conflict` 事件，不自动合并）；`account-conflict-resolver` 账号冲突/多账号决策器（脱敏候选最多可见 2 个、默认不选择、验证后绑定/登录已有/切换/取消、合并前二次验证）
+   - `account`：`linked-identity-list` 已绑定登录方式列表（bound/unbound 等状态、绑定、解绑确认对话框焦点陷阱/Esc 回焦、最后一种方式守卫）
+2. `design_mobile({ action: 'auth-contracts' })`（可带 `providerId` / `flowId` 过滤）获取两份标准契约：
+   - **AuthErrorTaxonomy**：17 个 `AUTH_*` 标准错误码（6 类：user / provider / security / network / account / system）。每个含 `severity / flowState / presentation / messageKey / defaultMessage / retryPolicy{mode,maxAttempts,requiresNewTransaction,requiresNewUserGesture,backoff} / actions / announce / telemetryEvent`。用户取消/拒绝为 info 且不自动重试；`AUTH_STATE_MISMATCH` / `AUTH_TRANSACTION_CONSUMED` 为 blocking、禁止自动重试；有限重试必须 `maxAttempts` 且新发起需新 transaction；`AUTH_IDENTITY_CONFLICT` 只提供验证绑定/登录已有/切换/取消，无自动合并动作。已核实 Provider 信号映射：微信 SDK `-2`→AUTH_CANCELLED、`-4`→AUTH_DENIED，微信 oauth `40029`→AUTH_CODE_EXCHANGE_FAILED、`45011`→AUTH_RATE_LIMITED；未映射信号落入 `AUTH_UPSTREAM_ERROR` 提示，要求 adapter 显式映射。
+   - **AuthProviderAdapter v1.0.0**：必须属性 `provider / variant / contractVersion / capabilities / evidence`；方法 `buildAuthorizeRequest`、`exchangeCode`、`normalizeIdentity`、`mapError`（必须），可选 `fetchProfile`、`refreshToken`、`revokeToken`；能力字段 `entryType / scopes / codeTTL / supportsState / supportsRefresh / supportsRevoke / requiresInstalledApp / subjectTypes / unknowns`；16 条不变量沿用安全规则。4 家 Provider 能力声明覆盖 11 个变体：**明确写出 unknowns / to_verify**（例如微信 `app-scan-qr` 的 authCode TTL、抖音 WebBridge 参数/TTL、企业微信不同应用形态 token、支付宝 refresh/revoke 与 user_id→open_id 过渡），未在引用文档明确的 refresh/revoke 不假设为 true。另有 17 个一致性场景（allow-new、allow-existing、deny/cancel/expired、state-mismatch、transaction-consumed、provider-unavailable、network-retryable、rate-limited、identity-conflict、account-disabled、risk-challenge、session-issue-failed 等）。工具侧可用 `validateAuthProviderAdapter(adapter)`、`mapProviderSignal(provider, channel, rawSignal)` 辅助校验。
+3. 实现提示：标准件只组合语义令牌与通用部件（`otp-input`、`alert-dialog`、`toast`、`progress` 等），不把 8 个标准件塞进通用部件库；事件通过 `events` 契约上抛，错误统一由 `auth-result-recovery` 消费 `AUTH_*` 呈现；不要在页面里复制 provider 原始错误码/文案。完整契约、错误码表与测试场景见 `design_mobile({ action: 'auth-contracts' })` 与 `docs/mobile-auth-components.md`。
+
 ## 证据与边界
 
 - 令牌的 `status` 区分 `official` / `official-source`（可追溯到官方来源）与 `adapter`（官方没有单一固定令牌时，Design Hub 为 12 语义槽互通提供的可替换基线）。**不要把 adapter 值称为平台强制规定。**
@@ -62,10 +77,11 @@
 - `scaffold` 是可交互 HTML 演示起点，不是生产认证、支付、通知或网络 SDK：账号、验证码、通知开关、订单号、金额与库存都是本地演示数据，引导不会请求真实系统权限；正式接入时必须替换为真实认证、幂等提交、支付与风控逻辑。24 个样板交互由真实浏览器脚本 `scripts/mobile-scaffold-acceptance.mjs` 回归（366 项），但仍需在目标平台 WebView/原生容器与读屏软件下复检。
 - 组件与交互模块（`components` / `component` / `kit`）是可复用的语义 HTML/CSS/JS 模式演示，不是 npm 组件包或 React/Vue/ArkUI/Compose/SwiftUI 绑定；原生 `<dialog>` 的顶层模态依赖现代 WebView；指针拖动已在 headless Chromium 验证，但真机触屏、旧 WebView 与读屏软件仍需复检。详见 `docs/mobile-kit.md`。
 - **登录/授权扩充边界**：7 个登录交互原型是本地自包含 HTML 交互模板（演示码 123456、示意二维码不可扫描、不发送真实短信、不连接真实第三方 SDK/网络），不保存真实账号或凭据；它们不是生产认证实现。5 个跨 App 授权逻辑模板（`identity-chain` + 四家 provider）基于 2026-12-16 检索的官方公开文档与 Design Hub adapter 编排（29 个官方来源、19 个状态、16 条安全规则），**不是可直接上线的 SDK 或后端**；API 版本、SDK 方法、scope、返回字段、资格条件（如 unionid 出现条件）、风控与合规要求以对应官方最新文档和实际沙箱为准。不得把模板中的端点/参数示例当作免验证的生产契约，也不得在模板基础上伪造官方授权页面。
+- **标准件与契约边界**：8 个 P0 授权标准部件是本地 HTML/CSS/JS 演示 + props/events/stateModel 契约（事件日志、演示码 123456、状态切换均为本地演示），不是生产组件包/SDK；`AuthErrorTaxonomy`、`AuthProviderAdapter` 与能力声明是 Design Hub 实现/验收契约，不是可直接运行的 SDK 或后端；能力声明中的 `unknown/to_verify`（以及 provider 的 refresh/revoke、SDK 版本/字段、资格条件）接入前必须按官方最新文档与真实沙箱核对；未在已核实信号映射表中的 Provider 原始错误由 adapter.mapError 映射，不得直接将原始错误/密钥/令牌展示给用户。
 
 ## 工具
 
-- `design_mobile`：`list` / `profile` / `tokens` / `templates` / `template` / `compare` / `export` / `scaffold` / `components` / `component` / `kit` / `login-templates` / `login-template` / `login-scaffold` / `auth-flows` / `auth-flow`。
+- `design_mobile`：`list` / `profile` / `tokens` / `templates` / `template` / `compare` / `export` / `scaffold` / `components` / `component` / `kit` / `login-templates` / `login-template` / `login-scaffold` / `auth-flows` / `auth-flow` / `auth-components` / `auth-component` / `auth-kit` / `auth-contracts`。
 - `design_export`：消费 `design_mobile` 返回的 12 语义槽令牌。
 - `design_plan` / `design_catalog`：平台化选型与计划。
 - `design_prototype` / `design_evidence` / `design_gate`：原型、证据与验收。

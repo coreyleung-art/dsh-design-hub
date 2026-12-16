@@ -7,7 +7,7 @@
 ```js
 design_entry({})                          // 30 秒能力地图：工具、模块、场景路由、工作流、护栏
 design_entry({ goal: '移动端拖拽排序组件' }) // 按自然语言目标返回最相关路线与工具
-design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 7 个登录交互原型 / 5 个跨 App 授权逻辑模板 / 配方 / 系统与引擎
+design_entry({ section: 'modules' })      // 全部模板 / 样板 / 25 个部件与手势模块 / 7 个登录交互原型 / 5 个跨 App 授权逻辑模板 / 8 个 P0 授权标准部件 / 契约 / 配方 / 系统与引擎
 design_entry({ section: 'tools' })        // 22 个工具的用途与 actions
 design_entry({ section: 'routes' })       // 全部场景路由与每步调用示例
 design_entry({ section: 'all' })          // 完整能力手册
@@ -22,6 +22,7 @@ design_entry({ section: 'all' })          // 完整能力手册
 - 部件与手势模块 **25 个 / 5 类**：输入与操作、选择控件、反馈与浮层、结构与手势、手势动作（pull-refresh、drag-sort、swipe-dismiss、long-press-menu、double-tap-zoom）；整合页用 `kit`，单模块用 `component`；
 - **登录交互原型模板 7 个**：`auth-entry` / `auth-consent` / `qr-login` / `app-return-auth` / `phone-bind` / `account-link` / `identity-conflict`；`design_mobile({ action: 'login-templates' })` 查看，`login-template` 详情，`login-scaffold({ templateId, platformId })` 生成 iOS/Android/HarmonyOS 三端自包含可交互 HTML 原型（本地演示，不连真实 provider、不生成真实二维码/短信）。
 - **跨 App 授权登录逻辑模板 5 个**：统一身份链编排 `identity-chain` + 企业微信 `wecom` / 微信 `wechat` / 抖音 `douyin` / 支付宝 `alipay`（11 个实现变体、19 个状态、16 条必须安全规则、29 个官方来源，捕获 2026-12-16）；`design_mobile({ action: 'auth-flows' })` 列表，`auth-flow({ flowId | providerId, variantId? })` 获取官方入口、服务端换取、身份链、决策表与边界。
+- **P0 授权标准部件 8 个 / 4 类**：`auth-provider-list`、`auth-scope-consent`、`auth-transaction-status`、`qr-login-panel`、`auth-result-recovery`、`phone-bind-form`、`account-conflict-resolver`、`linked-identity-list`；`auth-components` 列表 / `auth-component` 契约（带 `platformId` 生成独立演示 HTML）/ `auth-kit` 整合部件库；另 `auth-contracts` 提供 **AuthErrorTaxonomy**（17 个 `AUTH_*` 错误码、重试策略、恢复动作、已核实 Provider 信号映射）与 **AuthProviderAdapter v1.0.0**（方法/能力/不变量/17 一致性场景 + 4 家 11 变体能力声明，`unknown/to_verify` 显式标注）。详见 [docs/mobile-auth-components.md](docs/mobile-auth-components.md)。
   - 页面配方 8 个：dashboard、settings-form、data-table、marketing-hero、mobile-checkout、empty-state、auth、pricing；
 - 设计系统 22 个 / 设计引擎 23 个（`design_catalog({ view: 'compact' })` 查看全部，含 DSH 插件设计引擎）；
 - **场景路由与工作流**：选系统、做令牌、做页面、移动样板/部件库、原型证据与验收、平面/印前、3D、视频、ComfyUI、资产与项目交接；
@@ -57,6 +58,11 @@ design_mobile({ action: 'auth-flow', flowId: 'wecom', variantId: 'in-app-oauth' 
 design_mobile({ action: 'auth-flow', flowId: 'wechat', variantId: 'web-qr-login' })
 design_mobile({ action: 'auth-flow', flowId: 'douyin', variantId: 'web-scan-login' })
 design_mobile({ action: 'auth-flow', flowId: 'alipay', variantId: 'web-redirect' })
+design_mobile({ action: 'auth-components' }) // 8 个 P0 授权标准部件；category=entry|authorize|binding|account
+design_mobile({ action: 'auth-component', componentId: 'auth-result-recovery' }) // props/events/stateModel/错误绑定/无障碍
+design_mobile({ action: 'auth-component', componentId: 'qr-login-panel', platformId: 'ios' }) // 附独立自包含演示 HTML
+design_mobile({ action: 'auth-kit', platformId: 'ios' }) // 8 部件整合库（srcdoc 沙箱 iframe，534KB 左右）
+design_mobile({ action: 'auth-contracts' }) // 错误分类 + Provider Adapter 契约 + 能力声明 + 一致性场景
 ```
 
 - 关键事实：企业微信成员 `userid` / 非成员 `openid`，`snsapi_privateinfo` 必须 `agentid`（否则按 base 且无敏感信息），code 一次 5 分钟；微信 App 原生 scope 只能 `snsapi_userinfo`、网站扫码 `snsapi_login`，`openid` 应用级、`unionid` 同一开放平台账号级；抖音 `open_id` 应用级、`union_id/unionid` 同开发者/同主体条件内，网站应用当前为扫码登录；支付宝 `open_id` 应用级、`user_id` 退役中，`auth_code` 一次有效 3 分钟至 24 小时动态，`auth_base` 静默基础 / `auth_user` 主动同意。
@@ -81,6 +87,10 @@ design-hub mobile action=login-templates
 design-hub mobile action=login-scaffold templateId=auth-entry platformId=ios
 design-hub mobile action=auth-flow flowId=identity-chain
 design-hub mobile action=auth-flow flowId=wechat variantId=web-qr-login
+design-hub mobile action=auth-components
+design-hub mobile action=auth-component componentId=auth-result-recovery platformId=ios
+design-hub mobile action=auth-kit platformId=ios
+design-hub mobile action=auth-contracts
 ```
 
 没有 `design-hub` 命令时：

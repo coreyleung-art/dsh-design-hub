@@ -1,4 +1,4 @@
-# 登录交互原型模板与跨 App 授权登录逻辑模板（v2.39）
+# 登录交互原型模板与跨 App 授权登录逻辑模板（v2.39；标准部件见 v2.40）
 
 设计中心移动模块新增授权登录扩充，补齐“登录页不只是手机号/验证码”的跨 App 授权场景：
 
@@ -128,6 +128,7 @@ MCP（`design-hub-mcp`）自动获得同一 `design_mobile` 工具与新 schema�
 ## 6. 验收与边界
 
 - 新增 `tests/mobile-auth.test.mjs`：**170 项检查通过**，覆盖数据完整性、7×3=21 个原型的生成/自包含/脚本编译/标记、7 模板与 5 逻辑模板/别名/筛选/变体、四家关键事实（端点/scope/身份作用域/时效/边界）、19 状态/16 安全规则、渲染器、`design_mobile` 动作接线、schema 与 `__internals.renderMobileResult`。
-- 全仓回归：`tests/mobile-auth.test.mjs` 170 项、`tests/entry.test.mjs` 84 项、`tests/mcp.test.mjs` 91 项、`tests/dsh-design.test.mjs` 82 项、`tests/skills.test.mjs` 74 项等；`node scripts/verify.mjs` 为 **36 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
+- 全仓回归（v2.40 更新）：`tests/mobile-auth.test.mjs` 170 项、`tests/mobile-auth-components.test.mjs` 191 项、`tests/entry.test.mjs` 85 项、`tests/mcp.test.mjs` 93 项、`tests/dsh-design.test.mjs` 82 项、`tests/skills.test.mjs` 74 项等；`node scripts/verify.mjs` 为 **37 passed, 2 skipped, 0 failed**（跳过项为既有浏览器取证与视频帧环境条件）。
+- 标准部件与契约（v2.40 扩充）：基于本页 7 个交互原型与 5 个逻辑模板，新增 **8 个 P0 授权标准部件**（`auth-components` / `auth-component` / `auth-kit`）和 **AuthErrorTaxonomy（17 个错误码）+ AuthProviderAdapter v1.0.0 契约**（`auth-contracts`）；完整说明见 [授权登录标准部件与契约](mobile-auth-components.md)。
 - 设计验证：`design_validate` 可用于原型 HTML 的通用对比度/焦点/按钮名称/alt 检查；但 `login-prototype` 是演示原型，不替代真实授权回归、真实 OAuth 沙箱、实际 SDK 回调、风控与合规审查。
 - 生产实现建议：先按 `auth-flow` 选择 provider + variant，再对照官方最新文档确认端点/字段/scope/资格；后端实现 transaction、state 校验、服务端换码、身份链唯一约束与审计；最后用真实沙箱账号覆盖允许/拒绝/取消/过期/未安装/可重试失败/state 不匹配、绑定手机号/已有账号/身份冲突合并/解绑最后方式等回归。
