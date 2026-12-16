@@ -2,6 +2,61 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.45.0] - 2026-12-16
+
+# v2.45.0 — AI-native 组合校验（`verify`）与通用 `design_validate` 验收对齐
+
+在 v2.44 的 audit/save-prototype 之上补齐“两类验收一次跑完”的闭环，并把 16 个原创原型对齐到 Design Hub 通用确定性验收规则。`design_ai_native` 仍是第 23 个工具、`design-ai-native` 仍是第 12 个技能，动作从 11 个扩展到 **12** 个（新增 `verify`）。
+
+## 一、模板通用验收对齐（16 个内建原型现在双验收均 pass / 100）
+
+v2.44 的 AI-native audit 全部通过，但用通用 `design_validate` 检验时（传入 markup + 从 `<style>` 提取的 CSS）暴露 1 error + 2 warning；本次从共享 CSS 根因修复：
+
+- **`type.min-size` error**：`.ai-kbd` 的 `font-size:11px` → `12px`，所有字号 ≥12px。
+- **`space.grid` warning**：共享 CSS 中所有 padding/margin/gap 值经 `snapSpacing()` 对齐到 4 的倍数（10→12、6→8、18→20、9→8、13→12、5→4、14→16、11→12、7→8）；4px 网格检查 0 finding。
+- **`color.hardcoded` warning**：新增语义 `--ai-on-accent` 令牌替代字面 `color:#fff`；`:root` 与暗色覆盖的设计令牌声明改为逐行书写（`formatTokenBlocks()`），使 token 声明从硬编码颜色启发式豁免；0 finding。
+- 16 个原创原型（8 模式 × desktop/mobile）保持自包含本地交互 HTML（无外部请求、无真实模型），现在 **AI-native audit（19 条）与通用 design_validate 均为 pass / 100 分、0 finding**。
+
+## 二、新增 `verify`：AI-native audit + 通用 design_validate 组合校验
+
+```js
+design_ai_native({ action: 'verify', templateId: 'ai-approval-checkpoint', viewport: 'mobile' })
+design_ai_native({ action: 'verify', markup, css, schedule }) // 自定义；仅 schedule 也可
+design_ai_native({ action: 'verify', templateId: 'ai-agent-chat', viewport: 'desktop', save: true, projectPath, title?, name?, note? })
+```
+
+- 运行 **AI-native 启发式审计（19 条：interface 9 + scheduling 10）** 与既有 **`design_validate` 确定性规则**（对比度、最小字号、4px 间距、硬编码颜色、alt/按钮名称/占位符/焦点/减少动效等），合并结果。
+- 返回：`{ ok:true, action:'verify', templateId?, viewport?, filename?, bytes?, verdict:'pass'|'needs-attention'|'fail', score, errors, warnings, checks:{ aiNative:{verdict,score,errors,warnings,findings,rules}, genericDesign:null|{verdict,score,errors,warnings,findings,checks,manualCount} }, boundary, next }`。
+  - `errors = aiNative.errors + genericDesign.errors`、`warnings` 同理；任一 error 即 `fail`；无 error 有 warning 为 `needs-attention`；全通过 `pass`。
+  - `score = genericDesign ? Math.round((aiNative.score + genericDesign.score)/2) : aiNative.score`。
+  - 仅提供 `schedule` 时通用界面验收为 `genericDesign:null`，仅用 audit 判定。
+- **内建模板**：16 个 `verify({ templateId, viewport })` 全部 `pass / 100 / errors 0 / warnings 0`，同时 `checks.aiNative` 与 `checks.genericDesign` 均 pass 100、0 finding。
+- **自定义界面示例**：合规 markup+CSS（无硬编码颜色）→ pass 100；含内联 `outline:2px solid #333` → `needs-attention` / 98 分，`genericDesign.findings` 归因 `color.hardcoded`；缺 AI 标识/控制入口 → `fail`，AI audit 给 `AIN-001/002` 等 error 与修复；坏调度规格 → fail。
+- **`save: true`**：仅 `templateId + viewport` 的内建模板支持；Host 在同一调用内保存原型到项目原型修订库，返回 `saved:true` 与 `prototype:{designId,revision,title,prototype,previewUrl,filename,bytes,audit}`；默认 `save:false`，`verify` 为纯计算不写项目（测试断言不创建 `.design-hub`）。自定义 `markup` 带 `save:true` 返回 `saved:false` + `saveError`；`templateId` 与 `markup/css` 同时传、`templateId` 混入 `schedule` 均返回 `ok:false` 与错误。
+- 错误参数：空输入、未知模板、非法 schedule JSON 等返回 `ok:false, action:'verify'` 与可用说明；`runAiNative({action:'verify',...})` 同样支持纯校验；`runAiNative({action:'verify',save:true})` 不访问文件系统（save 只在 Host 工具路径生效）。
+- 新渲染 `renderAiNativeVerify`：输出合并 verdict/score、AI-native 审计摘要及 findings、通用 design_validate 摘要及 findings、可选保存摘要、下一步（save-prototype / design_gate / design_evidence）与边界。
+- **边界**：verify 不运行真实浏览器渲染/交互、不验证真实模型行为/运行时强制隔离/性能；AI audit 是启发式、通用 design_validate 是确定性静态规则；两者通过不等于生产/无障碍/安全/隐私/合规认证，仍需 design_gate、证据与人工评审。
+
+## 三、接入与文档
+
+- `lib/ai-native.js`：`AI_NATIVE_ACTIONS` 11→12（`verify`）；新增 `verifyAiNative()`（import `validateDesign` from `./validate.js`）；`runAiNative` / `renderAiNativeResult` 支持 verify；list next 增加 verify；`renderAiNativeVerify`。
+- `lib/ai-native-templates.js`：新增 `formatTokenBlocks` / `snapSpacing` / `AI_PREPARED_CSS`，page() 输出准备后的共享 CSS；`--ai-on-accent`、≥12px、4px 网格、逐行 token；保持 16 原型自包含与 AI-native audit 全通过。
+- `index.js`：import `verifyAiNative`；description 更新 12 动作与 verify/100 分；schema 新增 `save` boolean、action description 加 verify；execute 分支 `verify`（纯校验；`save:true` 且内建模板时复用 `saveAiNativePrototype` 合并 `saved/prototype` 或 `saveError`）。
+- `lib/entry.js`：TOOL_GUIDE actions/说明加 verify；场景路线/workflow/commands/nextCalls/compact/full/goal/guardrail 加 verify 组合校验说明与边界。
+- `lib/skill.js` + `skills/design-ai-native.md`（新增 verify 章节、用法/示例/边界）、`skills/design-master.md`、`skills/design-hub-cli.md` 同步；全局提示加入 verify 组合校验（内建模板均 100 分）。
+- `lib/mcp-server.js` instructions 加 `verify（audit + 通用 design_validate 组合校验…）`，仍 <4096 bytes（实测约 3730）；registry 新增 `ai-native-verify` 能力；`lib/mcp-tool-manifest.json` 重建（23 工具，紧凑 schema 约 50.3KB）。
+- 文档：`docs/ai-native.md`（模块清单/动作/参数/5.6 组合校验/测试 192）、`README.md`（v2.43–v2.45 章节、v2.45 段落、测试 192）、`ENTRY.md`（verify 示例/动作）、`docs/mcp.md`（v2.45.0、192 项、verify schema/验证记录）；包版本/注册表/CHANGELOG 由 release prepare 更新。
+
+## 四、测试
+
+- `tests/ai-native.test.mjs`：**192 项通过**（v2.44 161 + 新增 31 项：verify 16 内建模板逐个双 pass/100、自定义合格双通过、内联硬编码颜色→needs-attention + `color.hardcoded` 归因、缺标识/控制 fail、仅调度 pass/fail/`genericDesign:null`、非法输入、渲染 pass/fail/error、`verify save:true` 保存/摘要无 html/持久化/标题备注、默认 save:false 不写项目、自定义 markup saveError、未知模板错误、临时目录清理）。
+- 回归：entry 86、mcp 96、skills 77、dsh-design 82、mobile-auth-components 319、mobile-auth 170、mobile-auth-p2 70；全仓 `node scripts/verify.mjs`：**39 passed, 2 skipped, 0 failed**。
+- 发布后计划实测：重载后 Host/runtime 2.45.0、23 工具；原生/CLI/MCP 的 verify（内建 100、自定义 warning、坏调度 fail、save:true 保存与自动审计）；verify 保存的原型可在原型库读到；MCP serverInfo 2.45.0、listTools 23、RESULT ok；核对远端/工作区与运行态。
+
+## 五、边界
+
+模板 CSS 对齐与 verify 仅提升静态验收一致性，不执行真实浏览器交互/真实模型/性能测试；通用 design_validate 的手动清单（manual）与 AI-native audit 的启发式 warning/error 仍需人工处理；save:true 仅保存内建模板原创原型；上游快照/指南引用边界同前。
+
 ## [2.44.0] - 2026-12-16
 
 # v2.44.0 — AI-native 可执行启发式审计（audit）与 Host 内原型直存（save-prototype）

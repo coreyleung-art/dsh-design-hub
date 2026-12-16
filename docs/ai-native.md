@@ -1,6 +1,6 @@
 # AI-native 接口设计与 AI 访问调度（`design_ai_native`）
 
-v2.43.0 新增（v2.43.1 修复 design_entry 工具 schema 描述；v2.43.2 补 CLI ai-native 别名；**v2.44.0 增加可执行启发式审计 audit 与 Host 内 save-prototype 原型直存**）第 23 个 Design Hub 工具 **`design_ai_native`** 与第 12 个技能 **`design-ai-native`**：让所有访问 Design Hub 的 AI 通过 `design_entry`、全局提示、技能与 MCP instructions 都知道 **AI-native 界面应该怎么设计**，以及 **如何针对 AI 的访问调度进行设计**。同时给出 8 个界面模式对应的 **16 个原创自包含可交互 HTML 原型**（desktop/mobile），并调研、拉取了开放许可的上游标准化参考快照。
+v2.43.0 新增（v2.43.1 修复 design_entry 工具 schema 描述；v2.43.2 补 CLI ai-native 别名；**v2.44.0 增加可执行启发式审计 audit 与 Host 内 save-prototype 原型直存；v2.45.0 增加 verify 组合校验（audit + 通用 design_validate）并让 16 个内建模板两项验收均达 100 分**）第 23 个 Design Hub 工具 **`design_ai_native`** 与第 12 个技能 **`design-ai-native`**：让所有访问 Design Hub 的 AI 通过 `design_entry`、全局提示、技能与 MCP instructions 都知道 **AI-native 界面应该怎么设计**，以及 **如何针对 AI 的访问调度进行设计**。同时给出 8 个界面模式对应的 **16 个原创自包含可交互 HTML 原型**（desktop/mobile），并调研、拉取了开放许可的上游标准化参考快照。
 
 > **定位与边界**：知识包为 Design Hub adapter 整理与官方公开指南/协议转述（捕获日期 2026-12-16，包版本 `2026.12.1`），**不是厂商认证、法律意见、合规审计或生产实现**；`designHubAccessPolicy` 是设计参考策略，**不代表当前运行时已强制实施配额/队列/幂等/租约**。16 个原创原型是本地静态交互演示：**不调用真实 AI 模型、不发网络请求、不处理真实用户数据**，不替代真实用户测试、无障碍/安全/隐私/法务评审或压力测试。上游快照归原项目所有并按原许可使用、未修改、仅作参考不参与运行时 HTML 生成。
 
@@ -16,7 +16,8 @@ v2.43.0 新增（v2.43.1 修复 design_entry 工具 schema 描述；v2.43.2 补 
 | AI 访问调度设计模式 | 10（4 层架构） | `scheduling`（可加 `topic` 过滤） |
 | Design Hub 参考访问策略 | 4 类工具分级 + 预算/重试/审批/审计 | `scheduling` |
 | 可执行启发式审计规则 | **19**（interface 9 + scheduling 10） | `audit({ templateId, viewport })` 或 `audit({ markup, css, schedule })` |
-| 原型直存 | Host 内生成并保存到项目原型修订库，自动审计 | `save-prototype({ templateId, viewport, projectPath? })` |
+| 组合校验 verify | AI-native audit（19 条）+ 通用 deterministic `design_validate` | `verify({ templateId, viewport, save? })` 或 `verify({ markup, css, schedule })` |
+| 原型直存 | Host 内生成并保存到项目原型修订库，自动审计 | `save-prototype({ templateId, viewport, projectPath? })` 或 `verify({ ..., save:true })` |
 | 验收检查表 | 16 项（interface 8 + scheduling 8） | `checklist`（可加 `group`） |
 
 ## 2. 动作与参数
@@ -31,6 +32,8 @@ design_ai_native({ action: 'templates' }) // 原创模板 + 上游快照 + 上�
 design_ai_native({ action: 'template', id: 'ai-agent-chat' }) // 原创模板详情；或 openai-apps-sdk-ui / mcp-apps-examples（含本地文件 bytes/exists）
 design_ai_native({ action: 'scaffold', templateId: 'ai-agent-chat', viewport: 'desktop' }) // viewport: desktop（默认）| mobile
 design_ai_native({ action: 'audit', templateId: 'ai-agent-chat', viewport: 'desktop' }) // 19 条规则；或 audit({ markup, css, schedule })
+design_ai_native({ action: 'verify', templateId: 'ai-agent-chat', viewport: 'desktop' }) // AI audit + 通用 design_validate 组合校验
+design_ai_native({ action: 'verify', templateId: 'ai-agent-chat', viewport: 'desktop', save: true }) // 组合校验并保存内建模板
 design_ai_native({ action: 'save-prototype', templateId: 'ai-approval-checkpoint', viewport: 'mobile', projectPath: '<可选>' }) // Host 内保存并自动审计
 design_ai_native({ action: 'checklist', group: 'scheduling' }) // interface | scheduling；支持 query
 ```
@@ -38,6 +41,7 @@ design_ai_native({ action: 'checklist', group: 'scheduling' }) // interface | sc
 - CLI：`design-hub ai-native action=list`、`design-hub ai-native action=principles category=trust`、`design-hub ai-native action=scheduling`、`design-hub ai-native action=templates`、`design-hub ai-native action=scaffold templateId=ai-agent-chat viewport=desktop`、`design-hub ai-native action=audit templateId=ai-agent-chat viewport=desktop`、`design-hub ai-native action=save-prototype templateId=ai-approval-checkpoint viewport=mobile`、`design-hub ai-native action=checklist group=scheduling`。
 - 参数校验：未知 `action` / `category` / `origin` / `group` / `topic` / `templateId` / `viewport` 返回 `ok:false` 与可选值列表；`pattern` 同时接受模式 id 或模板 id。`audit` 新增 `markup` / `css` / `schedule`（或 `templateId`+`viewport`）；`save-prototype` 新增 `projectPath` / `title` / `name` / `note` 并复用 `templateId`/`viewport`。
 - `scaffold` 返回 `{ ok, action:'scaffold', templateId, patternId, name, viewport, viewportLabel, filename, title, bytes, html, features, notice, next }`；`html` 为完整自包含 HTML，可直接传给 `design_prototype({ action: 'apply', title, html })` 保存预览。
+- `verify` 输入复用 `templateId+viewport` 或 `markup/css/schedule` 并新增 `save`（boolean，默认 false）；`save` 仅内建模板支持；`save-prototype` 输入参数同前。
 
 ## 3. 11 条 AI-native 设计原则
 
@@ -143,6 +147,25 @@ v2.44.0 起 `design_ai_native({ action: 'save-prototype', templateId, viewport, 
 - 纯函数 `runAiNative({ action:'save-prototype' })` 不访问文件系统，返回明确错误提示需通过 Host 工具路径；非法 templateId/viewport 返回 `ok:false` 与 available 列表。
 - CLI：`design-hub ai-native action=save-prototype templateId=ai-approval-checkpoint viewport=mobile`（`--json` 返回 `{ok,tool,result}`，保存位置默认 Host 当前会话工作目录或显式传 `projectPath`；CLI 也可用 `--file` 传 JSON 参数）。MCP 同样调用 Host 工具 `design_ai_native`。
 
+## 5.6 组合校验（`verify`）与通用 `design_validate` 对齐
+
+v2.45.0 新增 `design_ai_native({ action: 'verify', ... })`：一次运行 **AI-native 启发式 audit（19 条）** 与既有 **`design_validate` 确定性规则**（对比度、最小字号 ≥12px、4px 间距网格、硬编码颜色、alt/按钮可访问名称、焦点、减少动效等），合并输出验收摘要。
+
+```js
+design_ai_native({ action: 'verify', templateId: 'ai-approval-checkpoint', viewport: 'mobile' })
+design_ai_native({ action: 'verify', markup, css, schedule }) // 自定义；仅 schedule 也可
+design_ai_native({ action: 'verify', templateId: 'ai-agent-chat', viewport: 'desktop', save: true, projectPath, title?, name?, note? })
+```
+
+- 返回：`{ ok:true, action:'verify', templateId?, viewport?, filename?, bytes?, verdict:'pass'|'needs-attention'|'fail', score, errors, warnings, checks:{ aiNative:{verdict,score,errors,warnings,findings,rules}, genericDesign:null|{verdict,score,errors,warnings,findings,checks,manualCount} }, boundary, next }`。`errors` 为两类 errors 之和，任一 error 即 fail；`score` 为两项分数平均（仅有调度规格时为 audit 分数）。
+- **16 个内建原创模板（desktop × mobile）现在两项检查均为 `pass / 100`、0 finding**：
+  - 修复共享 CSS 中 11px 最小字号错误 → 全部 ≥12px；
+  - 间距声明对齐 4px 网格（padding/margin/gap 值收敛到 4/8/12/16/20 等倍数）；
+  - 语义 on-accent 令牌替代字面 `color:#fff`，设计令牌声明逐行书写（从硬编码颜色启发式豁免）→ 通用 `design_validate` 的 `color.hardcoded` 0；
+  - 仍保留 AI-native 审计全部 19 条通过、自包含 HTML 与本地交互（16 个模板文本仍是自包含原型，无外部请求）。
+- **`save: true`**：仅 `templateId + viewport`（内建模板）支持；Host 在同一调用中把生成的原创 HTML 保存到项目原型修订库并返回 `saved:true` + `prototype:{designId,revision,title,prototype,previewUrl,filename,bytes,audit}`；默认 `save:false`，`verify` 为纯计算不写文件。自定义 `markup`/仅 `schedule` 带 `save:true` 返回 `saved:false` + `saveError`（自定义内容未保存）；`verify` 的 templateId 不能同时传 markup/css，也不能混入 schedule（调度规格请单独 `audit({schedule})`）。
+- **边界**：`verify` 不运行真实浏览器渲染/交互、不验证真实模型行为/运行时强制隔离/性能；AI audit 为启发式、通用 design_validate 为确定性规则，两者均不等于生产/无障碍/安全/隐私/合规认证；仍需 `design_gate`、`design_evidence` 证据、真实用户测试与人工评审。
+
 ## 6. 调研与已拉取的上游标准化参考
 
 详细调研笔记见 [AI-native 上游标准化调研](ai-native-research.md)，快照与文件 SHA-256 见 [`templates/ai-native/upstream/NOTICE.md`](../templates/ai-native/upstream/NOTICE.md)。
@@ -161,7 +184,7 @@ v2.44.0 起 `design_ai_native({ action: 'save-prototype', templateId, viewport, 
 - **工具**：`design_ai_native` 注册为第 23 个工具（`MOBILE` 等既有工具不变）；`lib/entry.js` 新增 `ai-native` 场景路线/工作流/关键词/命令/护栏/模块与计数。
 - **技能**：`design-ai-native` 为第 12 个全局技能（`skills/design-ai-native.md` + 内嵌 `lib/skill.js`）；`design-master`、全局提示与 MCP instructions 均可路由到它。
 - **MCP**：manifest 重新生成为 23 个工具；instructions 增加 AI-native 模块与边界；`design-hub-mcp` 仍可 `--tools core` 精简。
-- **测试**：`tests/ai-native.test.mjs` **161 项**（在 v2.43 的 113 项基础上新增 19 条审计规则、内建模板全部 pass/100、错误/警告/修复、调度合格/不合格/部分规则、合并范围、审计渲染、schema/入口、save-prototype 保存/持久化/自动审计/非法参数/临时目录清理等），覆盖模块校验、原则/模式/调度/检查表、16 个模板生成与脚本语法、自包含/无外部请求、上游快照/许可、工具接线/错误/schema、入口/MCP/技能/注册表回归；既有测试中的工具/技能计数与 manifest 大小已同步；`scripts/verify.mjs` 校验新文件与登记表。
+- **测试**：`tests/ai-native.test.mjs` **192 项**（v2.43 113 → v2.44 161 → v2.45 192：新增 verify 组合校验的内建 16 模板逐个 pass/100、自定义合格 markup 双通过、通用 `color.hardcoded` warning 归因、自定义缺失项 fail、仅调度校验、非法输入、渲染、verify save:true 保存/持久化/摘要/自定义 saveError、默认 save:false 不写项目、临时目录清理，以及 v2.44 的 19 条规则/内建 audit pass/坏调度/save-prototype 等），覆盖模块校验、原则/模式/调度/检查表、16 个模板生成与脚本语法、自包含/无外部请求、上游快照/许可、工具接线/错误/schema、入口/MCP/技能/注册表回归；既有测试中的工具/技能计数与 manifest 大小已同步；`scripts/verify.mjs` 校验新文件与登记表。
 - **CLI/MCP/原生实测**：发布后重载运行态，`design-hub ai-native action=list` 等 CLI、MCP `callTool design_ai_native`、原生 `design_ai_native` 与 `design_entry({ goal: '…AI-native…' })` 均验证（验证记录见 CHANGELOG 与最终交付说明）。
 
 ## 8. 相关文件

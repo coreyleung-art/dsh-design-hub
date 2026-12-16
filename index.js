@@ -59,7 +59,7 @@ import { renderMobileLoginTemplates, renderMobileLoginTemplate, renderMobileLogi
 import { renderMobileAuthComponents, renderMobileAuthComponent, renderMobileAuthComponentDemo, renderMobileAuthKit } from './lib/mobile-auth-components.js'
 import { renderMobileAuthContracts } from './lib/mobile-auth-contracts.js'
 import { renderAuthExtensionProviders, renderAuthExtensionProvider } from './lib/mobile-auth-p2.js'
-import { AI_NATIVE_ACTIONS, runAiNative, renderAiNativeResult, createAiNativeScaffold, auditAiNative } from './lib/ai-native.js'
+import { AI_NATIVE_ACTIONS, runAiNative, renderAiNativeResult, createAiNativeScaffold, auditAiNative, verifyAiNative } from './lib/ai-native.js'
 import { applyPrototype, getPrototype, getSelection, listPrototypes, prototypeHtml, setSelection } from './lib/prototype.js'
 import { getGate, renderGate, saveBrief, saveDirections, saveQa, selectDirection } from './lib/gate.js'
 import { capturePrototype, listEvidence } from './lib/evidence.js'
@@ -173,7 +173,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.44.0'
+const CLI_VERSION = '2.45.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -3856,11 +3856,11 @@ function aiNativeDefinition(ctx = { get: () => undefined }) {
   return {
     name: 'design_ai_native',
     description:
-      'AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则 + 8 个界面模式 + 16 个原创自包含交互 HTML 原型（desktop/mobile）+ AI 访问调度设计（4 层架构、10 个模式、请求信封、长任务状态机、Design Hub 参考访问策略；设计建议，不代表当前运行时已强制实施）+ 16 项验收检查表。提供可执行启发式审计 audit（19 条规则：interface 9 + scheduling 10，输出 verdict/score/findings/fix；不是安全扫描或合规认证）与 save-prototype（Host 内生成并直接保存到项目原型修订库，返回 id/修订/预览 URL/自动审计摘要，避免通过 CLI/MCP HTTP 桥接传入大 HTML 触发 16KiB 请求体限制）。模板目录含已拉取上游开放许可快照：OpenAI Apps SDK UI（MIT）与 MCP Apps 示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG、PAIR、HAX、AG-UI、A2A、MCP tasks 调研；原创原型本地演示，不调用真实模型、不发网络请求。',
+      'AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则 + 8 个界面模式 + 16 个原创自包含交互 HTML 原型（desktop/mobile）+ AI 访问调度设计（4 层架构、10 个模式、请求信封、长任务状态机、Design Hub 参考访问策略；设计建议，不代表当前运行时已强制实施）+ 16 项验收检查表 + 19 条启发式审计规则（audit：interface 9 + scheduling 10，输出 verdict/score/findings/fix；不是安全扫描或合规认证）。verify 组合校验 = AI-native audit + 通用 design_validate（对比度/字号/4px 间距/硬编码颜色/alt/按钮/焦点/减少动效等；16 个内建模板均通过两项检查得 100 分）；可加 save:true 在 Host 内保存内建模板原型。save-prototype 在 Host 内生成并直接保存到项目原型修订库，返回 id/修订/预览 URL/自动审计摘要，避免通过 CLI/MCP HTTP 桥接传入大 HTML 触发 16KiB 请求体限制。模板目录含已拉取上游开放许可快照：OpenAI Apps SDK UI（MIT）与 MCP Apps 示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG、PAIR、HAX、AG-UI、A2A、MCP tasks 调研；原创原型本地演示，不调用真实模型、不发网络请求。',
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: AI_NATIVE_ACTIONS, description: '默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / audit / save-prototype / checklist' },
+        action: { type: 'string', enum: AI_NATIVE_ACTIONS, description: '默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / audit / verify / save-prototype / checklist' },
         id: { type: 'string', description: 'pattern / template 的 id（如 agent-chat / ai-agent-chat / openai-apps-sdk-ui / mcp-apps-examples）；pattern 也接受模板 id' },
         templateId: { type: 'string', description: 'scaffold / save-prototype 的原创模板 id（ai-agent-chat / ai-copilot-in-context / ai-artifact-review / ai-approval-checkpoint / ai-long-running-task / ai-preferences-controls / ai-access-console / ai-agent-handoff）；audit 时与 markup 二选一，审计内建模板及其视口' },
         viewport: { type: 'string', enum: ['desktop', 'mobile'], description: 'scaffold / audit(templateId) / save-prototype 视口：desktop（默认）或 mobile' },
@@ -3875,6 +3875,7 @@ function aiNativeDefinition(ctx = { get: () => undefined }) {
         title: { type: 'string', description: 'save-prototype：可选原型显示标题' },
         name: { type: 'string', description: 'save-prototype：可选稳定名称；默认 <templateId>-<viewport>' },
         note: { type: 'string', description: 'save-prototype：可选修订备注' },
+        save: { type: 'boolean', description: 'verify：为 true 时把内建模板生成的原型直接保存到项目原型修订库（等价 save-prototype），返回 prototype 摘要；默认 false。仅 templateId + viewport 的内建模板支持保存，自定义 markup 不保存。' },
       },
       additionalProperties: false,
     },
@@ -3886,6 +3887,14 @@ function aiNativeDefinition(ctx = { get: () => undefined }) {
       const options = args !== null && typeof args === 'object' ? args : {}
       try {
         if (options.action === 'save-prototype') return await saveAiNativePrototype(options, ctx)
+        if (options.action === 'verify') {
+          const result = verifyAiNative(options)
+          if (result.ok !== true || options.save !== true) return result
+          if (typeof options.templateId !== 'string' || options.templateId.trim() === '') return { ...result, saved: false, saveError: 'save:true 仅支持 templateId + viewport 的内建模板；自定义 markup 未保存。' }
+          const saved = await saveAiNativePrototype(options, ctx)
+          if (saved.ok !== true) return { ...result, saved: false, saveError: saved.error || '原型保存失败' }
+          return { ...result, saved: true, prototype: { designId: saved.designId, revision: saved.revision, title: saved.title, prototype: saved.prototype, previewUrl: saved.previewUrl, filename: saved.filename, bytes: saved.bytes, audit: saved.audit } }
+        }
         return runAiNative(options)
       }
       catch (error) { return { ok: false, error: error instanceof Error ? error.message : String(error) } }

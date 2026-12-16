@@ -22,6 +22,8 @@ design_ai_native({ action: 'templates' }); design_ai_native({ action: 'template'
 design_ai_native({ action: 'scaffold', templateId: 'ai-agent-chat', viewport: 'desktop' }) // 或 mobile；返回自包含 HTML
 design_ai_native({ action: 'audit', templateId: 'ai-agent-chat', viewport: 'desktop' }) // 审计内建模板（19 条规则）
 design_ai_native({ action: 'audit', markup, css, schedule }) // 审计自定义 AI-native 界面/调度规格
+design_ai_native({ action: 'verify', templateId: 'ai-agent-chat', viewport: 'desktop' }) // audit + 通用 design_validate 组合校验
+design_ai_native({ action: 'verify', templateId: 'ai-agent-chat', viewport: 'desktop', save: true, projectPath }) // 组合校验并保存内建原型
 design_ai_native({ action: 'save-prototype', templateId: 'ai-approval-checkpoint', viewport: 'mobile', projectPath }) // Host 内生成、保存并自动审计
 design_ai_native({ action: 'checklist', group: 'interface' }) // interface / scheduling / 不传=全部 16 项
 ```
@@ -61,6 +63,22 @@ design_ai_native({ action: 'audit', schedule: { /* 只审调度规格 */ } })
 ```
 
 - **边界**：audit 是关键词/结构启发式设计自检（不执行 HTML/JS，不解析完整 DOM，不验证真实模型行为/运行时隔离/性能/安全漏洞）；不是安全扫描器、无障碍认证、法律意见或合规审计。`error` 必须修复；`warning` 逐项处理或明确记录例外；最终仍需真实用户测试与人工评审。19 条规则全部通过的内建模板可得 100 分，但不代表生产可用。
+
+### save-prototype（Host 内原型直存）
+
+### verify（AI-native audit + 通用 design_validate 组合校验）
+
+```js
+design_ai_native({ action: 'verify', templateId: 'ai-approval-checkpoint', viewport: 'mobile' })
+design_ai_native({ action: 'verify', templateId: 'ai-agent-chat', viewport: 'desktop', save: true, projectPath, title?, name?, note? })
+design_ai_native({ action: 'verify', markup, css, schedule }) // 自定义界面/调度规格；schedule-only 也可
+```
+
+- 依次运行 **19 条 AI-native 启发式审计** 与现有 **`design_validate` 确定性规则**（对比度、最小字号 ≥12px、4px 间距网格、硬编码颜色、alt/按钮名称/焦点/减少动效等）；返回合并 `verdict`（`pass` / `needs-attention` / `fail`，任一 error 即 fail）、`score`（两者平均）、`errors/warnings`、`checks.aiNative{verdict,score,findings,rules}`、`checks.genericDesign{verdict,score,errors,warnings,findings,checks,manualCount}`、`boundary`、`next`。
+- **16 个内建原创原型（desktop/mobile）现在两项检查均为 pass / 100 分、0 finding**：模板共享 CSS 已收敛为语义令牌（含 `--ai-on-accent`）、字号 ≥12px、间距对齐 4px 网格、token 声明逐行书写（不再触发硬编码颜色启发式错误）；同时仍保持 AI-native audit 19 条全通过。
+- `save: true` 仅在 `templateId` + `viewport`（内建模板）时支持：Host 在同一调用内校验并保存原型（等价再调一次 `save-prototype` 的保存部分），返回 `saved:true` 与 `prototype{designId,revision,title,prototype,previewUrl,filename,bytes,audit}`；自定义 `markup`/仅 `schedule` 不保存，返回 `saved:false` + `saveError` 说明。默认 `save:false`，`verify` 本身是纯计算、不写文件。
+- 示例：16 个模板 verify 均 100 分；自定义最小 markup 缺 AI 标识/控制等 → `fail`；合格但含内联硬编码颜色（如 `outline:2px solid #333`）→ `needs-attention`，通用 `design_validate` 给出 `color.hardcoded` 修复建议。
+- **边界**：组合校验不运行浏览器真实渲染/交互，不验证真实模型行为、性能或运行时强制隔离；启发式 audit 与确定性 design_validate 均不能替代 `design_gate`、`design_evidence` 证据、真实用户测试、无障碍/安全/隐私/法务评审。
 
 ### save-prototype（Host 内原型直存）
 

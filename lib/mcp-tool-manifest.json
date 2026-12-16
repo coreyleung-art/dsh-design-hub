@@ -404,7 +404,7 @@
     },
     {
       "name": "design_ai_native",
-      "description": "AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则 + 8 个界面模式 + 16 个原创自包含交互 HTML 原型（desktop/mobile）+ AI 访问调度设计（4 层架构、10 个模式、请求信封、长任务状态机、Design Hub 参考访问策略；设计建议，不代表当前运行时已强制实施）+ 16 项验收检查表。提供可执行启发式审计 audit（19 条规则：interface 9 + scheduling 10，输出 verdict/score/findings/fix；不是安全扫描或合规认证）与 save-prototype（Host 内生成并直接保存到项目原型修订库，返回 id/修订/预览 URL/自动审计摘要，避免通过 CLI/MCP HTTP 桥接传入大 HTML 触发 16KiB 请求体限制）。模板目录含已拉取上游开放许可快照：OpenAI Apps SDK UI（MIT）与 MCP Apps 示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG、PAIR、HAX、AG-UI、A2A、MCP tasks 调研；原创原型本地演示，不调用真实模型、不发网络请求。",
+      "description": "AI-native 接口设计与 AI 访问调度模块：11 条 AI-native 设计原则 + 8 个界面模式 + 16 个原创自包含交互 HTML 原型（desktop/mobile）+ AI 访问调度设计（4 层架构、10 个模式、请求信封、长任务状态机、Design Hub 参考访问策略；设计建议，不代表当前运行时已强制实施）+ 16 项验收检查表 + 19 条启发式审计规则（audit：interface 9 + scheduling 10，输出 verdict/score/findings/fix；不是安全扫描或合规认证）。verify 组合校验 = AI-native audit + 通用 design_validate（对比度/字号/4px 间距/硬编码颜色/alt/按钮/焦点/减少动效等；16 个内建模板均通过两项检查得 100 分）；可加 save:true 在 Host 内保存内建模板原型。save-prototype 在 Host 内生成并直接保存到项目原型修订库，返回 id/修订/预览 URL/自动审计摘要，避免通过 CLI/MCP HTTP 桥接传入大 HTML 触发 16KiB 请求体限制。模板目录含已拉取上游开放许可快照：OpenAI Apps SDK UI（MIT）与 MCP Apps 示例壳（Apache-2.0/MIT），以及 shadcn/ui AI Elements、Apple HIG、PAIR、HAX、AG-UI、A2A、MCP tasks 调研；原创原型本地演示，不调用真实模型、不发网络请求。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -420,10 +420,11 @@
               "template",
               "scaffold",
               "audit",
+              "verify",
               "save-prototype",
               "checklist"
             ],
-            "description": "默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / audit / save-prototype / checklist"
+            "description": "默认 list；list / principles / patterns / pattern / scheduling / templates / template / scaffold / audit / verify / save-prototype / checklist"
           },
           "id": {
             "type": "string",
@@ -489,6 +490,10 @@
           "note": {
             "type": "string",
             "description": "save-prototype：可选修订备注"
+          },
+          "save": {
+            "type": "boolean",
+            "description": "verify：为 true 时把内建模板生成的原型直接保存到项目原型修订库（等价 save-prototype），返回 prototype 摘要；默认 false。仅 templateId + viewport 的内建模板支持保存，自定义 markup 不保存。"
           }
         },
         "additionalProperties": false
