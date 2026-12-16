@@ -2,6 +2,18 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.38.2] - 2026-12-16
+
+### Fixed — DSH design_bridge 真实令牌值 + 提示文案（v2.38.2）
+
+- 修复 `design_bridge({ systemId: 'dsh-plugin' })` 仍输出 Design Hub 通用蓝色基线的问题（曾出现 brand `#4d6bfe`、surface `#f7f8fa`、radius 8px、space 12px、通用 sans 与 120ms，和 `design_dsh`/目录映射自相矛盾）：
+  - `lib/bridge.js` 的 `rowsFor()` 现在对 `dsh-plugin` 从 `dshTokenPack()` 读取真实浅/深色 12 槽值：bg `#FFFFFF/#151517`、surface `#FFFFFF/#232324`、fg `#0F1115/#F9FAFB`、fg.muted `#61666B/#CFD3D6`、brand `#0F1115/#F9FAFB`（中性墨色，绝不是基线蓝）、border `rgba(0,0,0,0.1)/rgba(255,255,255,0.12)`、radius 12px、space 16px（adapter）、DSH 字体栈、text 14px、elevation-prominent、motion 0.1s。
+  - DSH 的 bridge CSS 暗色选择器使用 `body[data-ds-dark-theme]`；头部与最后一步改为 DSH 宿主消费约定（优先直接消费 `var(--dsw-*)`，不要用导出的 `--dsh-*` 文件覆盖宿主令牌），不再提示“替换品牌值”。其它设计系统的通用基线行为不变。
+- 修复 `design_dsh({action:'list'})` 来源说明中的工具名笔误：`design-dsh` → `design_dsh`。
+- 新增 `tests/dsh-design.test.mjs` 回归（76 → **82** 项）：断言 `design_bridge` 的 CSS/DTCG 使用真实 DSH 浅/深色值、DSH 深色选择器、不出现基线 `#4d6bfe`/`#f7f8fa`、步骤为“继承 DSH 宿主令牌”；`tests/smoke.mjs` 对 DSH 的 CSS 深色块断言与 DTCG 颜色断言按真实值适配（其它系统断言保持不变）。
+- 验证：`tests/dsh-design.test.mjs` 82 项、`tests/entry.test.mjs` 82 项、`tests/mcp.test.mjs` 89 项、`tests/skills.test.mjs` 74 项全部通过；全仓 `node scripts/verify.mjs`：35 passed / 2 skipped / 0 failed。
+- 发布后稳定运行态更新到 `installed/releases/2.38.2` 并重载 Host，实时验证原生 `design_dsh` 各动作、`design_entry` DSH 路线、`design_catalog({id:'dsh-plugin'})`、`design_bridge({systemId:'dsh-plugin'})` 真实值、CLI `design-hub dsh ...` 与 MCP `listTools`（22 个）/`tools/call design_dsh`。
+
 ## [2.38.1] - 2026-12-16
 
 ### Fixed — design_dsh 原生 Host 工具注册缺失（v2.38.0 回归修复）

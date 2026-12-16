@@ -62,7 +62,7 @@ design_dsh({ action: 'export', format: 'css' })       // css（--dh-* 回退契�
 
 - **关键事实**：`--dsw-alias-brand-primary` 是中性墨色（`#0F1115` / `#F9FAFB`），**不是蓝色**；交互强调/焦点蓝是 `--dsw-alias-state-business-primary`（`#4176E6` / `#7AAAFF`）；`done` 状态是紫色（`#7C3AED` / `#A78BFA`）。焦点环宽度 `2px`、回退到 business-primary；圆角 xs/sm/md/lg/xl/panel = 4/8/12/16/20/28px；动效 0.1/0.2/0.3s + `cubic-bezier(0.4, 0, 0.2, 1)`；正文默认 14px 跟随 `--dsh-content-font-size`、代码默认 11px。
 - **27 条规则 / 7 个模式**：主题继承、颜色语义、字体排版、AppFrame 布局与 390px/767px 窄窗、共享原语与控件几何、Modal 焦点/顶层、reduced-motion、locale、插件生命周期、SettingsForm 契约、人工无障碍检查；7 个模式为 plugin-panel / settings-form / confirm-modal / status-feedback / filters-tabs / empty-loading / details-locale。
-- **证据边界**：107 个 official-installed-source 令牌 + 9 个间距 adapter（DSH 无 spacing 变量，4px grid 为 Design Hub 适配）；不再分发 DSH 源 CSS/字体/图标。`audit` 是静态启发式，不替代 DSH 运行时、真实主题截图与读屏验收。详见 [DSH 插件设计引擎与令牌模块](docs/dsh-plugin-design.md)。
+- **证据边界**：107 个 official-installed-source 令牌 + 9 个间距 adapter（DSH 无 spacing 变量，4px grid 为 Design Hub 适配）；不再分发 DSH 源 CSS/字体/图标。`design_bridge({ systemId: 'dsh-plugin' })` 也使用这套真实 12 槽值（不会输出通用蓝色基线）；`audit` 是静态启发式，不替代 DSH 运行时、真实主题截图与读屏验收。详见 [DSH 插件设计引擎与令牌模块](docs/dsh-plugin-design.md)。
 
 ## 对外一句话
 

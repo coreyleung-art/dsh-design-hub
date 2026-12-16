@@ -4,6 +4,7 @@
  */
 import { __internals, apply, describeDesignHubTools } from '../index.js'
 import { SLOTS, findSystem, findEngine } from '../lib/catalog.js'
+import { buildBridge } from '../lib/bridge.js'
 import {
   DSH_REFERENCE, DSH_DESIGN_ENGINE, DSH_ACTIONS, DSH_COLOR_TOKENS, DSH_SCALE_TOKENS,
   DSH_TYPOGRAPHY_TOKENS, DSH_ALL_TOKENS, DSH_RULES, DSH_PATTERNS, DSH_LAYOUT, DSH_PACK_VERSION,
@@ -130,6 +131,18 @@ check('export invalid', runDsh({ action: 'export', format: 'nope' }).ok === fals
 check('export render', renderDshExport(cssExport).includes('# DSH 令牌导出 · css') && renderDshExport(cssExport).includes('--dh-color-bg-base') && renderDshExport(jsonExport).includes('```json'))
 check('unknown action error', runDsh({ action: 'nope' }).ok === false && runDsh({ action: 'nope' }).available.includes('tokens'))
 check('render errors graceful', renderDshTokens({ ok: false, error: 'x' }).includes('x') && renderDshAudit(null).includes('读取失败'))
+
+// generic design_bridge must use the real DSH core values, never the neutral blue baseline
+const dshBridge = buildBridge({ systemId: 'dsh-plugin', format: 'css', prefix: 'dsh' })
+const bridgeSlot = (id) => dshBridge.slots.find((slot) => slot.id === id)
+check('bridge DSH ok', dshBridge.ok === true && dshBridge.format === 'css' && dshBridge.prefix === 'dsh' && dshBridge.files.length === 1)
+check('bridge DSH light/dark values', bridgeSlot('color.bg').value === '#FFFFFF' && bridgeSlot('color.bg').darkValue === '#151517' && bridgeSlot('color.surface').value === '#FFFFFF' && bridgeSlot('color.surface').darkValue === '#232324' && bridgeSlot('color.fg').value === '#0F1115' && bridgeSlot('color.fg').darkValue === '#F9FAFB' && bridgeSlot('color.brand').value === '#0F1115' && bridgeSlot('color.brand').darkValue === '#F9FAFB' && bridgeSlot('color.fg.muted').value === '#61666B' && bridgeSlot('color.fg.muted').darkValue === '#CFD3D6')
+check('bridge DSH non-color values', bridgeSlot('radius.md').value === '12px' && bridgeSlot('space.md').value === '16px' && bridgeSlot('text.md').value === '14px' && bridgeSlot('motion.fast').value === '0.1s' && bridgeSlot('font.sans').value.includes("'Segoe UI'") && bridgeSlot('shadow.overlay').value.startsWith('var(--dsw-elevation-stroke)') && bridgeSlot('color.border').value === 'rgba(0, 0, 0, 0.1)' && bridgeSlot('color.border').darkValue === 'rgba(255, 255, 255, 0.12)')
+const dshBridgeCss = dshBridge.files[0].content
+check('bridge DSH CSS uses real values and DSH dark selector', dshBridgeCss.includes('--dsh-color-bg: #FFFFFF') && dshBridgeCss.includes('--dsh-color-brand: #0F1115') && dshBridgeCss.includes('body[data-ds-dark-theme]') && dshBridgeCss.includes('不要用此文件覆盖宿主令牌') && !dshBridgeCss.includes('#4d6bfe') && !dshBridgeCss.includes('#f7f8fa'))
+check('bridge DSH steps inherit host tokens', dshBridge.steps.some((step) => step.title === '继承 DSH 宿主令牌') && !dshBridge.steps.some((step) => step.title === '替换品牌值'))
+const dshBridgeDtcg = JSON.parse(buildBridge({ systemId: 'dsh-plugin', format: 'dtcg', prefix: 'dsh' }).files[0].content)
+check('bridge DSH DTCG real values', dshBridgeDtcg.color.brand.$value === '#0F1115' && dshBridgeDtcg.color.bg.$value === '#FFFFFF' && dshBridgeDtcg.$extensions['design-hub'].dark['color.brand'] === '#F9FAFB' && dshBridgeDtcg.$extensions['design-hub'].dark['color.bg'] === '#151517' && dshBridgeDtcg.radius.md.$value === '12px')
 
 // tool integration
 const def = __internals.dshDefinition()

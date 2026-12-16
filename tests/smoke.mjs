@@ -86,11 +86,11 @@ for (const system of SYSTEMS) {
     check(system.id + '/' + format.id + ' warnings array', Array.isArray(result.warnings))
     if (format.id === 'css') {
       check('css includes prefixed var', result.files[0].content.includes('--brand-colorBg'))
-      check('css includes dark block', result.files[0].content.includes('[data-theme="dark"]'))
+      check('css includes dark block', system.id === 'dsh-plugin' ? result.files[0].content.includes('body[data-ds-dark-theme]') : result.files[0].content.includes('[data-theme="dark"]'))
     }
     if (format.id === 'dtcg') {
       const parsed = JSON.parse(result.files[0].content)
-      check('dtcg color leaf', parsed.color.bg.$value === '#ffffff')
+      check('dtcg color leaf', parsed.color.bg.$value === (system.id === 'dsh-plugin' ? '#FFFFFF' : '#ffffff'))
       check('dtcg extension', parsed.$extensions['design-hub'].sourceSystem === system.id)
     }
     if (format.id === 'tailwind') {
