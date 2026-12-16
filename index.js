@@ -173,7 +173,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.43.0'
+const CLI_VERSION = '2.43.1'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -275,14 +275,14 @@ function entryDefinition() {
     name: 'design_entry',
     description:
       '设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。' +
-      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 22 个工具速查、11 个技能、' +
-      '当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。' +
+      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 23 个工具速查、12 个技能、' +
+      '当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）+ 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。' +
       '传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。',
     parameters: {
       type: 'object',
       properties: {
         goal: { type: 'string', description: '可选：自然语言目标，例如“给移动端做一个手势组件”“做一张 A4 海报”“审阅这个 GLB 模型”。按关键词返回最相关路线（最多 3 条）与工具/模块。' },
-        section: { type: 'string', enum: DESIGN_ENTRY_SECTIONS, description: '可选：overview（默认，能力地图总览）| tools（22 个工具）| modules（全部模块/配方/系统清单、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）' },
+        section: { type: 'string', enum: DESIGN_ENTRY_SECTIONS, description: '可选：overview（默认，能力地图总览）| tools（23 个工具）| modules（全部模块/配方/系统清单、AI-native 模块、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）' },
       },
       additionalProperties: false,
     },

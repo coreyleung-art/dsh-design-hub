@@ -2,6 +2,19 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.43.1] - 2026-12-16
+
+# v2.43.1 — 修复 design_entry 工具 schema 描述中的旧工具/技能计数
+
+v2.43.0 新增 `design_ai_native`（第 23 个工具）与 `design-ai-native`（第 12 个技能）后，运行态全局提示、入口渲染与 MCP instructions 已更新；但 `design_entry` 的工具 schema 描述仍写着旧的「22 个工具 / 11 个技能」，`section` 的 description 也仍为「tools（22 个工具）」且未提及 AI-native 模块。本次修复：
+
+- `index.js`：`design_entry` description 更新为 **23 个工具速查 / 12 个技能**，加入「AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）」；`section.description` 更新为 `tools（23 个工具）` 并在 `modules` 描述加入 AI-native 模块。
+- 重新生成 `lib/mcp-tool-manifest.json`，让 MCP `tools/list` 中 `design_entry` 的描述/schema 同步（仍为 23 个工具；紧凑 schema 约 49KB）。
+- `tests/ai-native.test.mjs` 现有「describe tools includes 23rd tool」检查加强：断言 `design_entry` 描述含「全部 23 个工具速查、12 个技能」与「AI-native 接口设计与访问调度」，且 `section` 描述含 `tools（23 个工具）`（检查总数仍为 113）。
+- 无功能行为/数据/API 变更；仅修复工具元数据与文档一致性。
+
+测试：`tests/ai-native.test.mjs` 113 项、`tests/mcp.test.mjs` 96 项通过；全仓 `node scripts/verify.mjs` 39 passed / 2 skipped / 0 failed。发布后重载运行态并核对 `design_entry` 工具 schema 描述、MCP manifest 与服务信息版本 2.43.1。
+
 ## [2.43.0] - 2026-12-16
 
 # v2.43.0 — 新增 AI-native 接口设计与 AI 访问调度模块（`design_ai_native`）

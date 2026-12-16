@@ -150,7 +150,7 @@ check('tool execute scaffold', toolScaffold.ok && toolScaffold.viewport === 'mob
 const renderedTool = toolDef.output.render({}, toolScaffold)
 check('tool output render', Array.isArray(renderedTool) && renderedTool.length === 1 && renderedTool[0].type === 'text' && renderedTool[0].text.includes('# AI → 人工无缝转接') && renderedTool[0].text.includes('ai-agent-handoff-mobile.html'))
 const described = describeDesignHubTools({ get: () => undefined })
-check('describe tools includes 23rd tool', described.length === 23 && described.some((t) => t.name === 'design_ai_native' && t.inputSchema.properties.action.enum.includes('scheduling') && t.inputSchema.properties.action.enum.includes('scaffold')))
+check('describe tools includes 23rd tool', described.length === 23 && described.some((t) => t.name === 'design_ai_native' && t.inputSchema.properties.action.enum.includes('scheduling') && t.inputSchema.properties.action.enum.includes('scaffold')) && described.find((t) => t.name === 'design_entry').description.includes('全部 23 个工具速查、12 个技能') && described.find((t) => t.name === 'design_entry').description.includes('AI-native 接口设计与访问调度') && described.find((t) => t.name === 'design_entry').inputSchema.properties.section.description.includes('tools（23 个工具）'))
 
 // 10. entry, global skill, prompt, MCP & registry integration
 const manifest = buildDesignEntryManifest()

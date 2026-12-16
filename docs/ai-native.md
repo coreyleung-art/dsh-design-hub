@@ -1,6 +1,6 @@
 # AI-native 接口设计与 AI 访问调度（`design_ai_native`）
 
-v2.43.0 新增第 23 个 Design Hub 工具 **`design_ai_native`** 与第 12 个技能 **`design-ai-native`**：让所有访问 Design Hub 的 AI 通过 `design_entry`、全局提示、技能与 MCP instructions 都知道 **AI-native 界面应该怎么设计**，以及 **如何针对 AI 的访问调度进行设计**。同时给出 8 个界面模式对应的 **16 个原创自包含可交互 HTML 原型**（desktop/mobile），并调研、拉取了开放许可的上游标准化参考快照。
+v2.43.0 新增（v2.43.1 修复 design_entry 工具 schema 描述）第 23 个 Design Hub 工具 **`design_ai_native`** 与第 12 个技能 **`design-ai-native`**：让所有访问 Design Hub 的 AI 通过 `design_entry`、全局提示、技能与 MCP instructions 都知道 **AI-native 界面应该怎么设计**，以及 **如何针对 AI 的访问调度进行设计**。同时给出 8 个界面模式对应的 **16 个原创自包含可交互 HTML 原型**（desktop/mobile），并调研、拉取了开放许可的上游标准化参考快照。
 
 > **定位与边界**：知识包为 Design Hub adapter 整理与官方公开指南/协议转述（捕获日期 2026-12-16，包版本 `2026.12.1`），**不是厂商认证、法律意见、合规审计或生产实现**；`designHubAccessPolicy` 是设计参考策略，**不代表当前运行时已强制实施配额/队列/幂等/租约**。16 个原创原型是本地静态交互演示：**不调用真实 AI 模型、不发网络请求、不处理真实用户数据**，不替代真实用户测试、无障碍/安全/隐私/法务评审或压力测试。上游快照归原项目所有并按原许可使用、未修改、仅作参考不参与运行时 HTML 生成。
 
