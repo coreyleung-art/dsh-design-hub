@@ -2,6 +2,19 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.43.2] - 2026-12-16
+
+# v2.43.2 — 为 CLI 补上 `ai-native` 别名
+
+v2.43.0/v2.43.1 文档、技能、入口命令与 CLI 示例均使用 `design-hub ai-native action=...`，但 `bin/design-hub.mjs` 的 `ALIASES` 漏注册该别名，实际会报「未知命令：ai-native」。本次修复：
+
+- `bin/design-hub.mjs`：`ALIASES` 新增 `'ai-native': 'design_ai_native'` 与 `ai_native: 'design_ai_native'`；`design-hub ai-native action=list|principles|patterns|pattern|scheduling|templates|template|scaffold|checklist` 现在与 `design-hub call design_ai_native ...` 等价，帮助页别名列表也会显示 `ai-native`。
+- `tests/ai-native.test.mjs`：既有「entry commands AI-native」检查增加断言，要求 `bin/design-hub.mjs` 注册 `'ai-native': 'design_ai_native'`（检查总数仍为 113）。
+- 文档版本号同步为 v2.43.2（docs/mcp.md、docs/ai-native.md 注明）。
+- 无工具 schema/HTML 原型/知识数据行为变更。
+
+发布后实测：`design-hub ai-native action=list` 等 CLI 动作、`--json` 结果包络（`{ok:true,tool:'design_ai_native',result:{...}}`）、scaffold 输出/文件写出与非法参数返回；重载运行态后再次检查 Host 版本 2.43.2、23 工具、12 技能。
+
 ## [2.43.1] - 2026-12-16
 
 # v2.43.1 — 修复 design_entry 工具 schema 描述中的旧工具/技能计数

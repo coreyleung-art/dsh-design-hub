@@ -26,6 +26,8 @@ const ALIASES = {
   recipe: 'design_recipe',
   tokens: 'design_tokens',
   mobile: 'design_mobile',
+  'ai-native': 'design_ai_native',
+  ai_native: 'design_ai_native',
   dsh: 'design_dsh',
   context: 'design_context',
   export: 'design_export',
