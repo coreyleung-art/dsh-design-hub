@@ -2,6 +2,44 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.38.0] - 2026-12-16
+
+### Added — DSH 插件设计引擎与令牌模块（专门模块）
+
+- 新增面向 **DeepSeek Harness（DSH）插件设计与交互设计** 的专用设计引擎模块：
+  - 新增目录系统 **`dsh-plugin`**（DSH Plugin UI（DeepSeek Harness））与设计引擎 **`dsh-plugin-engine`**（role codegen）；设计系统目录更新为 **22 个设计系统 / 23 个设计引擎**，`design_catalog` / `design_bridge` / `design_plan` 均可检索/使用。
+  - 新增第 **22** 个工具 **`design_dsh`**（DSH 插件设计引擎入口）与第 **11** 个技能 **`design-dsh-plugin`**（同步运行时技能与 `skills/design-dsh-plugin.md` 便携副本）；`design_entry` 新增 DSH 插件目标路线、workflow、工具/技能索引；CLI 新增 `design-hub dsh action=...` 别名。
+- **token pack（116 个令牌，取自本机 DSH 0.3.0-rc.2 安装包）**：`design_dsh({ action: 'tokens', theme: 'light' | 'dark' })`
+  - 70 个颜色语义令牌：背景/表面（bg-base、bg-layer-1/2/3、bg-overlay、card、settings-card、menu-surface）、边框 l1–l4、文字 primary/secondary/tertiary/caption/dimmed/link、按钮 primary/ghost/contrast/elevated/floating/info、交互 hover/active/hover-solid/hover-accent/hover-danger、状态 success/warn/error/idle/done、toast/tooltip/hovercard、焦点环与 switch thumb；每个含 CSS 变量、light/dark 实际值、来源。
+  - **关键事实已固化**：`--dsw-alias-brand-primary` 是中性墨色（`#0F1115` / `#F9FAFB`），**不是蓝色**；主按钮填充同它；交互强调/焦点蓝是 `--dsw-alias-state-business-primary`（`#4176E6` / `#7AAAFF`）；`done` 是紫色（`#7C3AED` / `#A78BFA`）；焦点环宽度 2px、回退到 business-primary。
+  - 21 个尺度/效果令牌：圆角 `--dsw-radius-xs/sm/md/lg/xl/panel` 4/8/12/16/20/28px，hairline/focus-ring-width，motion duration 0.1/0.2/0.3s + easing `cubic-bezier(0.4, 0, 0.2, 1)`，`--dsw-shadow-lv1..lv3`，`--dsw-elevation-stroke/panel/prominent/soft`，menu blur 与 mask blur。
+  - 16 个字体排版令牌：`--dsw-font-family` / `--ds-font-family-code` / `--dsw-font-family-brand`、xl-24/l-20/m-18/base-16/base-strong-16/s-14、markdown-base/small/code/code-block、内容/代码/终端字号默认值与可调范围。
+  - 9 个间距 token：DSH **没有** spacing 变量；`space.1…12`（4/8/12/16/20/24/32/40/48px）为 Design Hub 4px grid **adapter**，明确标记 `evidence: "adapter"`。其余 107 个为 `official-installed-source`。
+  - 12 语义槽完整映射：`color.bg/surface/fg/fg.muted/border/brand/radius.md/space.md/font.sans/text.md/shadow.overlay/motion.fast`，可交给 `design_export` 或 `design_tokens({ systemId:'dsh-plugin', tokens })`；`tokens`/`darkTokens`/`flat`/`darkFlat`/`allTokens`/`mapping`/`counts` 一次返回。
+- **27 条交互与设计规则（12 类）**：`theme(1) color(5) typography(3) layout(4) controls(4) overlay(1) focus(2) motion(2) localization(1) lifecycle(2) settings(1) accessibility(1)`；可按 `category` 或 `query` 筛选。内容覆盖宿主主题继承（不自行管理主题状态）、品牌墨色/交互蓝/状态语义、双主题对比度、共享字体栈与用户字号、AppFrame 布局（侧栏 264–420/默认 280/折叠 56px/<768 抽屉/<1024 自动折叠；右栏首开 45%/上限 70%/最小 300px/中心保留 400px；Modal ≥24px 视口边距；390px/767px 窄窗）、共享原语复用与 Pill/Tag/SegmentedControl/SegmentedTabs 语义、共享控件几何（Button md H36/R12、sm H28/R8；Switch 36×20；SegmentedTabs md H42/inset4、sm H34/inset2）、焦点环契约与焦点捕获/归还、顶层菜单/Modal/Escape、共享动效时长/缓动与 reduced-motion、Client locale 本地化、插件 factory 无副作用与资源清理、slot 边界（不读其他插件 DOM/CSS、不改写 body/不建第二个 app root）、SettingsForm 设置契约与无障碍人工清单。
+- **7 个插件 UI 交互模式**：`plugin-panel`、`settings-form`、`confirm-modal`、`status-feedback`、`filters-tabs`、`empty-loading`、`details-locale`；每个含 intent、结构、关键令牌、状态、关联规则、无障碍要求、常见错误与完整渲染。
+- **专用审计 `design_dsh({ action: 'audit', css, markup, code })`**（返回 verdict/score/findings/8 项人工清单）：检查 `dsh.raw-color`、`dsh.focus-outline`、`dsh.reduced-motion`、`dsh.host-token-override`、`dsh.no-host-tokens`、`dsh.remote-asset`、`dsh.host-dom-mutation`、`dsh.react-root`、`dsh.inline-handler`、`dsh.img-alt`；为静态启发式，不替代运行时/DOM/完整 WCAG。
+- **令牌导出 `design_dsh({ action: 'export', format, prefix? })`**：`css`（默认，命名空间 `--dh-*` 回退契约，`var(--dsw-*, fallback)` + `body[data-ds-dark-theme]`，不重定义宿主 `--dsw-*`）、`json`（116 令牌 + layout/geometry/reference）、`dtcg`（`$value/$type/$description/$extensions.design-hub`）。`profile`/`tokens`/`rules`/`patterns` 均有中文渲染与错误处理。
+- **证据与许可边界**：来源记录为 DSH 0.3.0-rc.2 安装包内 `@deepseek-ai/dsh-client-ui-theme`（design-platform.css/base.css/focus.css/gradient-shadow-text.css/README）、`dsh-client-ui-primitives` README、`dsh-client-ui-layout` README、`dsh-agent-preset` 的 dsh-doc ui-plugin/plugin-details；只摘录令牌与规则，不分发 DSH 源 CSS/字体/图标或其它插件源码。
+
+### Changed / Integration
+
+- `lib/catalog.js`：新增系统与引擎条目（22 systems / 23 engines），`dsh-plugin` 12 槽映射注明品牌墨色、焦点蓝与 spacing adapter。
+- `index.js`：新增 `dshDefinition()` 与 `designHubToolFactories` 注册（22 工具）、CLI factories、`__internals.dshDefinition`；`design_mobile` 原生 schema 仍为 v2.37.2 修正后的 25 模块/5 类。
+- AI 入口/技能/MCP/registry：`lib/entry.js` 新增 `design_dsh` 工具、`design-dsh-plugin` 技能、DSH 插件路线与 workflow；`lib/skill.js` 注册第 11 个技能并更新全局提示（先调 `design_entry`、DSH 插件加载 `design-dsh-plugin`、用 `design_dsh`）；`lib/mcp-server.js` instructions 更新为 22 工具/DSH 插件设计引擎，`lib/mcp-tool-manifest.json` 重新生成（22 工具）；`lib/plugin-registry.js` 新增 `design_dsh`、dsh 能力与关联；`bin/design-hub.mjs` 新增 `dsh` 别名。
+- 文档：新增 `docs/dsh-plugin-design.md`；更新 README、ENTRY、docs/mcp.md、skills/design-master.md、skills/design-hub-cli.md、skills/README.md、docs/MAINTENANCE.md 的计数、路线与用法；`scripts/verify.mjs` 纳入 `lib/dsh-design.js`、测试、新技能、新文档与 22/23 目录计数校验。
+
+### Verification
+
+- 新增 `tests/dsh-design.test.mjs`：**74 项检查通过**（引擎/参考版本、目录系统与引擎映射、116 令牌计数/唯一性/证据状态、关键品牌墨色与交互蓝/done/焦点/动效/排版值、WCAG 对比度抽检、12 语义槽 light/dark 实际值、dark overrides、tokens 非法主题、27 规则/12 类/筛选、7 模式和规则/令牌引用完整性、10 类审计发现与 clean pass、CSS/JSON/DTCG 导出与不重定义宿主令牌、工具定义/schema/execute/render）。
+- 令牌值交叉验证（Electron Node 读取安装包 CSS）：70 个颜色令牌中除 `--dsw-focus-ring-color` 由渲染样式回退外，**69 个令牌的 light/dark 实际解析值与 DSH 源样式逐项零差异**；其余尺度/排版/阴影/焦点变量名均在安装 CSS 中核对存在（动态 `--dsh-content-font-size` / `--dsh-code-font-size` / `--dsh-terminal-font-size` / `--dsh-hairline-width` 来自运行时/README，已标注来源）。
+- `tests/entry.test.mjs` **82 项**、`tests/mcp.test.mjs` **89 项**、`tests/skills.test.mjs` **74 项**全部通过；全仓 `node scripts/verify.mjs`：**35 passed, 2 skipped, 0 failed**（新增 DSH 测试文件后测试数 35）。
+- 发布后经稳定运行态安装流程自动安装 `installed/releases/2.38.0` 并切换 `installed/current`；重载 Host 后验证 2.38.0 / 22 工具 / `design_dsh` CLI 与 MCP 客户端调用、`design_entry` DSH 路由及技能目录（`design-dsh-plugin` 出现）。
+
+### Compatibility
+
+- 原有 21 个工具、10 个技能与全部既有模块/行为保持（现为 22 工具 / 11 技能，新增 `design_dsh` / `design-dsh-plugin`）；目录新增 1 系统 1 引擎（原 21/22 → 22/23）；既有 API/包 id/路由不变。DSH 令牌快照版本 0.3.0-rc.2，升级 DSH 后需重新取证。
+
 ## [2.37.3] - 2026-12-15
 
 ### Fixed

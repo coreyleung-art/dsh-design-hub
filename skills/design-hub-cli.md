@@ -6,7 +6,7 @@ whenToUse: "当其他会话、脚本、CI 或外部 AI 客户端需要在不加�
 
 # Design Hub CLI
 
-把设计中心的 **21 个工具** 暴露为本地 CLI；CLI 与 Agent 工具共用同一套 Host 实现。AI 首次进入直接调 `design_entry`（Agent 工具）或下面的 `design-hub entry`（CLI），一次获取能力地图、工具索引与模块目录。
+把设计中心的 **22 个工具** 暴露为本地 CLI；CLI 与 Agent 工具共用同一套 Host 实现。AI 首次进入直接调 `design_entry`（Agent 工具）或下面的 `design-hub entry`（CLI），一次获取能力地图、工具索引与模块目录。
 
 ## 统一入口
 
@@ -18,11 +18,11 @@ design-hub entry 移动端手势组件        # 按自然语言目标返回执�
 design-hub entry --json                # 机器可读能力地图（含 tools / modules / routes）
 ```
 
-它输出当前端点、21 个工具、10 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、8 个页面配方、场景路由与护栏；完整说明见包内 `ENTRY.md`。
+它输出当前端点、22 个工具、11 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、8 个页面配方、DSH 插件设计引擎、场景路由与护栏；完整说明见包内 `ENTRY.md`。
 
 ## MCP 适配器（stdio，给其他 AI 客户端）
 
-设计中心同时提供零依赖 MCP server：`design-hub-mcp`（或 `design-hub mcp`）。它把 21 个工具通过标准 MCP stdio JSON-RPC 暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等；每次调用都桥接到本机运行中的 Design Hub Host，返回值与原生工具相同的渲染文本。
+设计中心同时提供零依赖 MCP server：`design-hub-mcp`（或 `design-hub mcp`）。它把 22 个工具通过标准 MCP stdio JSON-RPC 暴露给 Claude Desktop / Claude Code / Codex / Cursor / DSH MCP client 等；每次调用都桥接到本机运行中的 Design Hub Host，返回值与原生工具相同的渲染文本。
 
 ```powershell
 design-hub mcp --print-config                 # 输出带绝对路径的 mcpServers JSON
@@ -34,7 +34,7 @@ node "<包目录>/bin/design-hub-mcp.mjs" --help  # 选项与配置说明
 - 工具裁剪：`--tools all|core|entry|name,name` 或 `DESIGN_HUB_MCP_TOOLS`；`core` 包含 `design_entry`、`design_catalog`、`design_plan`、`design_mobile`、`design_tokens`、`design_validate`、`design_prototype`、`design_evidence`、`design_gate`。
 - 前置条件：Node.js >= 20，且本机已启动启用了设计中心插件的 DeepSeek Harness（Host）。适配器只连接本机回环端点、不监听端口、不保存凭据；Host 未运行时 `tools/list` 仍可读静态清单，调用会返回明确错误。
 - 项目级工具（prototype/evidence/gate/artifact/asset/context/board）建议显式传 `projectPath`。结果是一个 text content block，不返回结构化图片块/资源；工具返回 `ok:false` 时 MCP `isError:true`。
-- DSH 原生的 `@deepseek-ai/dsh-mcp-client` 可用 `transport: stdio`、`command: node`、`args: ['<包目录>/bin/design-hub-mcp.mjs']`，21 个工具 schema 约 30KB，建议配置 `toolLoading: on-demand`；同 profile 已有原生设计工具时无需重复挂 MCP。详细配置见 `docs/mcp.md`。
+- DSH 原生的 `@deepseek-ai/dsh-mcp-client` 可用 `transport: stdio`、`command: node`、`args: ['<包目录>/bin/design-hub-mcp.mjs']`，22 个工具 schema 约 33KB，建议配置 `toolLoading: on-demand`；同 profile 已有原生设计工具时无需重复挂 MCP。详细配置见 `docs/mcp.md`。
 
 ## 发现与调用
 

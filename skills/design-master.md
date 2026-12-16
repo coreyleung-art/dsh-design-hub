@@ -6,15 +6,16 @@ whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、�
 
 # Design Master
 
-把任何 UI 需求从“能画出来”推进到“有系统、有标准、可验收”。设计中心当前提供 **21 个 `design_*` 工具 + 10 个技能**；本技能主用下列主流程工具，完整索引由 `design_entry` 返回。
+把任何 UI 需求从“能画出来”推进到“有系统、有标准、可验收”。设计中心当前提供 **22 个 `design_*` 工具 + 11 个技能**；本技能主用下列主流程工具，完整索引由 `design_entry` 返回。
 
 ## 进入后第一步（AI native 入口）
 
-先调用 **`design_entry({})`**（或 `design_entry({ goal: '<一句话目标>' })`）一次看清：21 个工具、10 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、21 个设计系统 / 22 个设计引擎、场景路由与护栏。
+先调用 **`design_entry({})`**（或 `design_entry({ goal: '<一句话目标>' })`）一次看清：22 个工具、11 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、场景路由与护栏。
 
 - 不知道用哪个工具 → `design_entry({ goal: '<目标>' })`，按返回的路线直接调工具；
 - 想看全部模块清单 → `design_entry({ section: 'modules' })`；
 - 只做移动规范/样板/部件或手势 → 加载 `design-mobile`；只改令牌 → `design-tokens`；只审 UI → `design-review`；交付证据/资产 → `design-workbench`；
+- 设计 DeepSeek Harness（DSH）插件 UI / 交互 / 插件详情页 → 加载 **`design-dsh-plugin`** 技能，先用 `design_dsh` 拿本机 DSH 主题令牌、交互规则与插件 UI 模式（不要套用通用 Web 设计系统）。
 - 在终端/CI → `design-hub entry [目标]` 或 `design-hub call design_entry section=modules`。
 - 外部 MCP 客户端（Claude Desktop / Claude Code / Codex / Cursor 等）→ 使用 `design-hub-mcp` stdio MCP 适配器；用 `design-hub mcp --print-config` 生成配置，`--tools core` 可只暴露 9 个高频工具（详见 `docs/mcp.md`）。
 
@@ -35,6 +36,7 @@ whenToUse: "当任务涉及界面设计、设计系统选型、设计令牌、�
 - 只评审现有 UI、不改代码 → `design-review`；
 - 令牌/主题/换肤/迁移/多端导出 → `design-tokens`；
 - 移动端三端规范/令牌/8 模板/8 流程样板/25 部件与手势模块 → `design-mobile`；
+- DeepSeek Harness 插件 UI / 交互设计（--dsw-* 主题令牌、原语、AppFrame 布局、模式与审计）→ `design-dsh-plugin`；
 - 无障碍专项审计与修复 → `design-a11y`；
 - 文稿/生成过程/ComfyUI 记录 → `design-workbench`；
 - 平面/印前 → `design-graphic`；
@@ -193,6 +195,7 @@ HTML 原型优先用 `design_prototype` 保存修订，再把 Prototype 作为�
 - `design_catalog`：目录与选型；`view:'compact'|'detail'`，`id` 精确查询。
 - `design_recipe`：8 个页面配方的分区、组件、状态、令牌、无障碍与验收。
 - `design_mobile`：iOS/Android/HarmonyOS 规范与令牌、8 模板、8 流程样板（scaffold）、25 部件/手势模块（components/component/kit）、对比与多端导出。
+- `design_dsh`：DSH 插件设计与交互引擎；`list` / `profile` / `tokens`（116 个 --dsw-* 令牌，light/dark）/ `rules`（27 条）/ `patterns`（7 个插件 UI 模式）/ `audit`（DSH 契约启发式）/ `export`（css/json/dtcg）。
 - `design_tokens`：导入 DTCG / Tokens Studio / Figma Variables / 扁平令牌，对比 12 槽位覆盖、暗色缺口与源令牌映射。
 - `design_export`：把上述任一格式编译成 CSS / SCSS / JS / JSON / Swift / Android XML。
 - `design_context`：读写项目设计记忆（系统、品牌、例外、评审），跨会话继承。
@@ -212,6 +215,7 @@ HTML 原型优先用 `design_prototype` 保存修订，再把 Prototype 作为�
 
 ## 反模式
 
+- 为 DSH 插件设计 UI 时直接套用通用 Web 设计系统或硬编码颜色：应加载 `design-dsh-plugin` 并使用 `design_dsh`；记住 `--dsw-alias-brand-primary` 是墨色、焦点/强调蓝是 `--dsw-alias-state-business-primary`。
 - 先写页面再补令牌；同一页面出现两套间距/颜色。
 - 用纯灰字“显得高级”，导致对比度不足。
 - 只做默认态，不定义 hover/focus/disabled/loading/empty/error。

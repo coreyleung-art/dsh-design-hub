@@ -105,6 +105,7 @@ import { PLUGIN_REGISTRY, PLUGIN_LAYERS, listRegistry, getRegistry, validateRegi
 import { defaultProfilePath, syncProfileRegistry, syncPluginBoard } from './lib/plugin-sync.js'
 import { createDesignHubService } from './lib/service.js'
 import { buildDesignEntry, renderEntry, DESIGN_ENTRY_SECTIONS } from './lib/entry.js'
+import { runDsh, renderDshList, renderDshProfile, renderDshTokens, renderDshRules, renderDshPatterns, renderDshAudit, renderDshExport, DSH_ACTIONS, DSH_EXPORT_TARGETS } from './lib/dsh-design.js'
 import {
   addNodes,
   autoLayout,
@@ -167,7 +168,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.37.3'
+const CLI_VERSION = '2.38.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -269,14 +270,14 @@ function entryDefinition() {
     name: 'design_entry',
     description:
       '设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。' +
-      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 21 个工具速查、10 个技能、' +
-      '当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + 21 个设计系统 / 22 个设计引擎、常用工作流、护栏与下钻调用。' +
+      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 22 个工具速查、11 个技能、' +
+      '当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。' +
       '传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。',
     parameters: {
       type: 'object',
       properties: {
         goal: { type: 'string', description: '可选：自然语言目标，例如“给移动端做一个手势组件”“做一张 A4 海报”“审阅这个 GLB 模型”。按关键词返回最相关路线（最多 3 条）与工具/模块。' },
-        section: { type: 'string', enum: DESIGN_ENTRY_SECTIONS, description: '可选：overview（默认，能力地图总览）| tools（21 个工具）| modules（全部模块/配方/系统清单）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）' },
+        section: { type: 'string', enum: DESIGN_ENTRY_SECTIONS, description: '可选：overview（默认，能力地图总览）| tools（22 个工具）| modules（全部模块/配方/系统清单、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）' },
       },
       additionalProperties: false,
     },
@@ -285,6 +286,47 @@ function entryDefinition() {
       render(_args, value) { return [{ type: 'text', text: renderEntry(value) }] },
     },
     async execute(args) { return buildDesignEntry(args !== null && typeof args === 'object' ? args : {}) },
+  }
+}
+
+function dshDefinition() {
+  return {
+    name: 'design_dsh',
+    description:
+      'DSH 插件设计与交互设计专用引擎（本机 DSH 0.3.0-rc.2 官方主题令牌/组件/布局规范）：为 DeepSeek Harness 插件 UI（主面板、设置页、Modal 确认、筛选 tabs、状态反馈、插件详情页等）提供设计引擎、令牌包、交互规则、模式与审计。' +
+      'action：list（引擎概览与关键事实）、profile（定位/AppFrame 布局/控件几何/来源）、tokens（12 语义槽 + 116 令牌、light/dark 实际值）、rules（27 条交互与设计规则，可按 category/query 筛选）、patterns（7 个插件 UI 模式，传 patternId 看详情）、audit（对 css/markup/code 做 DSH 契约启发式审计）、export（css 命名空间契约/json/dtcg 令牌导出）。' +
+      '关键事实：--dsw-alias-brand-primary 是中性墨色（浅 #0F1115 / 深 #F9FAFB），不是蓝色；交互强调/焦点蓝是 --dsw-alias-state-business-primary（#4176E6 / #7AAAFF）；done 状态是紫色。',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: DSH_ACTIONS, description: '默认 list；list / profile / tokens / rules / patterns / audit / export' },
+        theme: { type: 'string', enum: ['light', 'dark'], description: 'tokens 的解析主题；默认 light。system 由宿主解析为实际 colorScheme。' },
+        category: { type: 'string', description: 'rules 分类过滤：theme / color / typography / layout / controls / overlay / focus / motion / localization / lifecycle / settings / accessibility' },
+        query: { type: 'string', description: 'rules / patterns 关键词过滤' },
+        patternId: { type: 'string', description: 'patterns 的单个模式 id：plugin-panel / settings-form / confirm-modal / status-feedback / filters-tabs / empty-loading / details-locale' },
+        css: { type: 'string', description: 'audit：待检查的插件 CSS 文本' },
+        markup: { type: 'string', description: 'audit：待检查的 markup/JSX 文本片段（不执行，只做启发式检查）' },
+        code: { type: 'string', description: 'audit：待检查的插件 JS/TS 代码片段（用于宿主 DOM/React root/资源引用等启发式检查）' },
+        format: { type: 'string', enum: DSH_EXPORT_TARGETS, description: 'export 目标：css（默认，带明暗回退的命名空间变量）/ json / dtcg' },
+        prefix: { type: 'string', description: 'export 的 CSS 变量前缀，默认 dh（仅允许字母数字连字符）' },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render(_args, value) {
+        if (!value || value.ok !== true) return [{ type: 'text', text: 'DSH 插件设计引擎读取失败：' + String(value?.error ?? '未知错误') + (Array.isArray(value?.available) ? '；可用：' + value.available.join('、') : '') }]
+        if (value.action === 'list') return [{ type: 'text', text: renderDshList(value) }]
+        if (value.action === 'profile') return [{ type: 'text', text: renderDshProfile(value) }]
+        if (value.action === 'tokens') return [{ type: 'text', text: renderDshTokens(value) }]
+        if (value.action === 'rules') return [{ type: 'text', text: renderDshRules(value) }]
+        if (value.action === 'patterns') return [{ type: 'text', text: renderDshPatterns(value) }]
+        if (value.action === 'audit') return [{ type: 'text', text: renderDshAudit(value) }]
+        if (value.action === 'export') return [{ type: 'text', text: renderDshExport(value) }]
+        return [{ type: 'text', text: '未知结果：' + String(value.action) }]
+      },
+    },
+    async execute(args) { return runDsh(args !== null && typeof args === 'object' ? args : {}) },
   }
 }
 
@@ -3779,6 +3821,7 @@ function designHubToolFactories(ctx) {
     ['design_recipe', () => recipeDefinition()],
     ['design_tokens', () => tokensDefinition()],
     ['design_mobile', () => mobileDefinition()],
+    ['design_dsh', () => dshDefinition()],
     ['design_context', () => contextDefinition(ctx)],
     ['design_export', () => exportDefinition()],
     ['design_artifact', () => artifactDefinition(ctx)],
@@ -3970,6 +4013,7 @@ export function apply(ctx) {
 /** Exposed for tests: the exact bytes the panel and tools consume. */
 export const __internals = {
   entryDefinition,
+  dshDefinition,
   catalogDefinition,
   bridgeDefinition,
   validateDefinition,

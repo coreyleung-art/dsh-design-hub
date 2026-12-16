@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "serverName": "design-hub",
   "generatedBy": "scripts/build-mcp-manifest.mjs",
-  "toolCount": 21,
+  "toolCount": 22,
   "tools": [
     {
       "name": "design_entry",
-      "description": "设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 21 个工具速查、10 个技能、当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + 21 个设计系统 / 22 个设计引擎、常用工作流、护栏与下钻调用。传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。",
+      "description": "设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 22 个工具速查、11 个技能、当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -26,7 +26,7 @@
               "guardrails",
               "all"
             ],
-            "description": "可选：overview（默认，能力地图总览）| tools（21 个工具）| modules（全部模块/配方/系统清单）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）"
+            "description": "可选：overview（默认，能力地图总览）| tools（22 个工具）| modules（全部模块/配方/系统清单、DSH 插件设计引擎）| routes（全部场景路由）| workflows（完整工作流）| commands（CLI）| guardrails（护栏）| all（全部）"
           }
         },
         "additionalProperties": false
@@ -366,6 +366,74 @@
               ]
             },
             "description": "export 目标：json / css / swift / android / harmony；默认 [\"json\"]"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "design_dsh",
+      "description": "DSH 插件设计与交互设计专用引擎（本机 DSH 0.3.0-rc.2 官方主题令牌/组件/布局规范）：为 DeepSeek Harness 插件 UI（主面板、设置页、Modal 确认、筛选 tabs、状态反馈、插件详情页等）提供设计引擎、令牌包、交互规则、模式与审计。action：list（引擎概览与关键事实）、profile（定位/AppFrame 布局/控件几何/来源）、tokens（12 语义槽 + 116 令牌、light/dark 实际值）、rules（27 条交互与设计规则，可按 category/query 筛选）、patterns（7 个插件 UI 模式，传 patternId 看详情）、audit（对 css/markup/code 做 DSH 契约启发式审计）、export（css 命名空间契约/json/dtcg 令牌导出）。关键事实：--dsw-alias-brand-primary 是中性墨色（浅 #0F1115 / 深 #F9FAFB），不是蓝色；交互强调/焦点蓝是 --dsw-alias-state-business-primary（#4176E6 / #7AAAFF）；done 状态是紫色。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "profile",
+              "tokens",
+              "rules",
+              "patterns",
+              "audit",
+              "export"
+            ],
+            "description": "默认 list；list / profile / tokens / rules / patterns / audit / export"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "description": "tokens 的解析主题；默认 light。system 由宿主解析为实际 colorScheme。"
+          },
+          "category": {
+            "type": "string",
+            "description": "rules 分类过滤：theme / color / typography / layout / controls / overlay / focus / motion / localization / lifecycle / settings / accessibility"
+          },
+          "query": {
+            "type": "string",
+            "description": "rules / patterns 关键词过滤"
+          },
+          "patternId": {
+            "type": "string",
+            "description": "patterns 的单个模式 id：plugin-panel / settings-form / confirm-modal / status-feedback / filters-tabs / empty-loading / details-locale"
+          },
+          "css": {
+            "type": "string",
+            "description": "audit：待检查的插件 CSS 文本"
+          },
+          "markup": {
+            "type": "string",
+            "description": "audit：待检查的 markup/JSX 文本片段（不执行，只做启发式检查）"
+          },
+          "code": {
+            "type": "string",
+            "description": "audit：待检查的插件 JS/TS 代码片段（用于宿主 DOM/React root/资源引用等启发式检查）"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "css",
+              "json",
+              "dtcg"
+            ],
+            "description": "export 目标：css（默认，带明暗回退的命名空间变量）/ json / dtcg"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "export 的 CSS 变量前缀，默认 dh（仅允许字母数字连字符）"
           }
         },
         "additionalProperties": false

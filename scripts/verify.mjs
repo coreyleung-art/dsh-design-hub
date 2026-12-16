@@ -32,11 +32,12 @@ if (registryBlock !== pkg.version) fail('plugin-registry design-hub version=' + 
 if (!registrySource.includes("'design_mobile'")) fail('plugin-registry tools missing design_mobile')
 if (!registrySource.includes("'design-mobile'")) fail('plugin-registry skills missing design-mobile')
 if (!registrySource.includes("'design_entry'")) fail('plugin-registry tools missing design_entry')
+if (!registrySource.includes("'design_dsh'")) fail('plugin-registry tools missing design_dsh')
 if (!registrySource.includes("'mcp-server'")) fail('plugin-registry capabilities missing mcp-server')
-for (const file of ['lib/entry.js', 'lib/mcp-server.js', 'lib/mcp-tool-manifest.json', 'bin/design-hub-mcp.mjs', 'bin/design-hub-mcp.cmd', 'scripts/build-mcp-manifest.mjs', 'scripts/runtime-install.mjs', 'scripts/install-runtime.mjs', 'tests/runtime-install.test.mjs', 'tests/mcp.test.mjs', 'docs/mcp.md', 'lib/mobile.js', 'lib/mobile-data.js', 'lib/mobile-templates.js', 'lib/mobile-scaffolds.js', 'lib/mobile-kit.js', 'skills/design-mobile.md', 'CHANGELOG.md', 'docs/mobile-design-research.md', 'docs/mobile-scaffolds.md', 'docs/mobile-kit.md', 'docs/acceptance-2026-12-15.md', 'scripts/release.mjs', 'scripts/native-acceptance.mjs', 'scripts/mobile-scaffold-acceptance.mjs', 'scripts/mobile-kit-acceptance.mjs', 'scripts/build-mobile-templates.mjs', 'tests/mobile-kit.test.mjs', 'tests/entry.test.mjs', 'templates/mobile/onboarding-ios.html', 'templates/mobile/sign-in-ios.html', 'templates/mobile/home-tabs-android.html', 'templates/mobile/list-detail-harmonyos.html', 'templates/mobile/settings-ios.html', 'templates/mobile/bottom-sheet-android.html', 'templates/mobile/checkout-harmonyos.html', 'templates/mobile/feedback-states-ios.html', 'templates/mobile/component-kit-ios.html', 'templates/mobile/component-kit-android.html', 'templates/mobile/component-kit-harmonyos.html']) {
+for (const file of ['lib/entry.js', 'lib/dsh-design.js', 'lib/mcp-server.js', 'lib/mcp-tool-manifest.json', 'bin/design-hub-mcp.mjs', 'bin/design-hub-mcp.cmd', 'scripts/build-mcp-manifest.mjs', 'scripts/runtime-install.mjs', 'scripts/install-runtime.mjs', 'tests/runtime-install.test.mjs', 'tests/mcp.test.mjs', 'tests/dsh-design.test.mjs', 'docs/mcp.md', 'docs/dsh-plugin-design.md', 'skills/design-dsh-plugin.md', 'lib/mobile.js', 'lib/mobile-data.js', 'lib/mobile-templates.js', 'lib/mobile-scaffolds.js', 'lib/mobile-kit.js', 'skills/design-mobile.md', 'CHANGELOG.md', 'docs/mobile-design-research.md', 'docs/mobile-scaffolds.md', 'docs/mobile-kit.md', 'docs/acceptance-2026-12-15.md', 'scripts/release.mjs', 'scripts/native-acceptance.mjs', 'scripts/mobile-scaffold-acceptance.mjs', 'scripts/mobile-kit-acceptance.mjs', 'scripts/build-mobile-templates.mjs', 'tests/mobile-kit.test.mjs', 'tests/entry.test.mjs', 'templates/mobile/onboarding-ios.html', 'templates/mobile/sign-in-ios.html', 'templates/mobile/home-tabs-android.html', 'templates/mobile/list-detail-harmonyos.html', 'templates/mobile/settings-ios.html', 'templates/mobile/bottom-sheet-android.html', 'templates/mobile/checkout-harmonyos.html', 'templates/mobile/feedback-states-ios.html', 'templates/mobile/component-kit-ios.html', 'templates/mobile/component-kit-android.html', 'templates/mobile/component-kit-harmonyos.html']) {
   if (!existsSync(join(ROOT, file))) fail('missing deliverable ' + file)
 }
-const requiredPackageFiles = ['index.js', 'client.js', 'lib/entry.js', 'lib/mcp-server.js', 'lib/mcp-tool-manifest.json', 'bin/design-hub-mcp.mjs', 'bin/design-hub-mcp.cmd', 'lib/mobile.js', 'lib/mobile-data.js', 'lib/mobile-templates.js', 'skills/*.md', 'CHANGELOG.md', 'README.md']
+const requiredPackageFiles = ['index.js', 'client.js', 'lib/entry.js', 'lib/dsh-design.js', 'lib/mcp-server.js', 'lib/mcp-tool-manifest.json', 'bin/design-hub-mcp.mjs', 'bin/design-hub-mcp.cmd', 'lib/mobile.js', 'lib/mobile-data.js', 'lib/mobile-templates.js', 'skills/*.md', 'CHANGELOG.md', 'README.md']
 for (const entry of requiredPackageFiles) {
   if (!pkg.files.includes(entry)) fail('package.json files missing ' + entry)
 }
@@ -44,7 +45,9 @@ for (const entry of requiredPackageFiles) {
 const catalog = await import('../lib/catalog.js')
 const mobile = await import('../lib/mobile.js')
 const catalogStats = catalog.catalogStats()
-if (catalogStats.systems !== 21) fail('catalog systems expected 21, got ' + catalogStats.systems)
+if (catalogStats.systems !== 22) fail('catalog systems expected 22, got ' + catalogStats.systems)
+if (catalogStats.engines !== 23) fail('catalog engines expected 23, got ' + catalogStats.engines)
+if (!catalog.findSystem('dsh-plugin') || !catalog.findEngine('dsh-plugin-engine')) fail('DSH plugin design system/engine missing from catalog')
 if (!catalog.findSystem('ios') || !catalog.findSystem('harmonyos') || !catalog.findSystem('material3')) fail('mobile catalog systems missing')
 for (const engineId of ['swiftui', 'uikit', 'jetpack-compose', 'arkui', 'deveco-studio']) if (!catalog.findEngine(engineId)) fail('catalog engine missing ' + engineId)
 const quality = mobile.validateMobileCatalog()
