@@ -135,7 +135,7 @@ function coerce(value) {
 function parseToolArguments(parts, file) {
   if (file) {
     const path = isAbsolutePath(file) ? file : resolve(process.cwd(), file)
-    return JSON.parse(readFileSync(path, 'utf8'))
+    return JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''))
   }
   if (parts.length === 0) return {}
   if (parts.length === 1 && parts[0].trim().startsWith('{')) return JSON.parse(parts[0])

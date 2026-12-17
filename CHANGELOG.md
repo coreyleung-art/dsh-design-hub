@@ -2,6 +2,15 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.49.1] - 2026-12-17
+
+# v2.49.1 — CLI `register-asset --file` Windows UTF-8 BOM 修复
+
+- 修复标准资产登记 CLI 在 Windows PowerShell `Set-Content -Encoding UTF8` / 记事本保存请求 JSON（带 UTF-8 BOM）时 `JSON.parse` 报 `Unexpected token '﻿'` 的问题：`bin/design-hub.mjs` 的 `--file` 读取统一去除前导 `\uFEFF`。
+- `register-asset` 标准命令、`asset action=register` 等价入口、MCP 服务 `design_asset` action `register` 与 `design-asset-registration` 技能行为不变；契约 `design-hub.asset-registration/v1` / schemaVersion 1.0 不变。
+- 测试：`tests/asset-registration.test.mjs` 78 → **79 checks**（新增 CLI `--file` 带 BOM 仍能解析到传输层错误的回归检查）；全仓 verify **41 通过 / 2 显式跳过 / 0 失败**。
+- 版本：v2.49.1（v2.49.0 资产登记标准化的热修复）。
+
 ## [2.49.0] - 2026-12-17
 
 # v2.49.0 — 资产登记动作标准化：标准 MCP 服务、CLI、Skill 与契约套件
