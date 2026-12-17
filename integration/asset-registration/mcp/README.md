@@ -6,7 +6,7 @@
 - MCP tool 名：`design_asset`
 - 必须带 `action: "register"`
 - 标准入参：`{ action:"register", projectPath?, dryRun?, registration:{ …asset-registration/v1… } }`（也接受扁平字段；`registration` 与顶层合并，顶层优先）
-- 返回：标准回执（见 [`../contract/asset-registration-receipt.v1.schema.json`](../contract/asset-registration-receipt.v1.schema.json)）；`isError` 为 MCP 协议层错误时看适配器 error，`ok:false` 为业务错误回执。
+- 返回：标准回执（字段定义见 [`../contract/asset-registration-receipt.v1.schema.json`](../contract/asset-registration-receipt.v1.schema.json)）；MCP `tools/call` 的 `content[0].text` 是原生工具的渲染文本（成功首行 `# 资产登记 成功`，含 `artifactId/assetId/revisionId/sha256/rights`；预检首行 `# 资产登记预检（dryRun · planned）`；回放显示 `# 资产登记 回放（幂等）`）；业务失败时 `isError:true` 且文本含 `# 资产登记失败`、`错误码：AR-…`。当前适配器不返回 `structuredContent`；需要机器可读 JSON 信封请用 CLI `register-asset --json` 或原生工具返回值。
 
 ## 客户端配置（stdio）
 

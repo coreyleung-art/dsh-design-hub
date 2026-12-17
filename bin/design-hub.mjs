@@ -133,19 +133,39 @@ function coerce(value) {
 }
 
 function parseToolArguments(parts, file) {
+  let merged = {}
   if (file) {
     const path = isAbsolutePath(file) ? file : resolve(process.cwd(), file)
-    return JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''))
+    const parsed = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''))
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('--file 必须包含一个 JSON 对象')
+    merged = { ...parsed }
   }
-  if (parts.length === 0) return {}
-  if (parts.length === 1 && parts[0].trim().startsWith('{')) return JSON.parse(parts[0])
-  const result = {}
+  if (parts.length === 0) return merged
+  if (parts.length === 1 && parts[0].trim().startsWith('{')) {
+    const parsed = JSON.parse(parts[0])
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('内联 JSON 必须是对象')
+    return { ...merged, ...parsed }
+  }
+  const result = merged
   for (const part of parts) {
     const eq = part.indexOf('=')
     if (eq <= 0) throw new Error('参数应为 JSON 或 key=value：' + part)
     result[part.slice(0, eq)] = coerce(part.slice(eq + 1))
   }
   return result
+}
+
+function expandLongFlags(parts) {
+  const output = []
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = String(parts[index])
+    const match = /^--([A-Za-z][A-Za-z0-9]*)$/.exec(part)
+    if (match === null) { output.push(parts[index]); continue }
+    const next = parts[index + 1]
+    if (next !== undefined && !String(next).startsWith('--')) { output.push(match[1] + '=' + String(next)); index += 1 }
+    else output.push(match[1] + '=true')
+  }
+  return output
 }
 
 function isAbsolutePath(value) {
@@ -306,11 +326,13 @@ async function main() {
   }
 
   if (command === 'register-asset' || command === 'asset-register') {
-    const args = parseToolArguments(options.rest.slice(1), options.file)
+    const args = parseToolArguments(expandLongFlags(options.rest.slice(1)), options.file)
     args.action = 'register'
     const response = await request(endpoint.url, 'POST', 'design_asset', args)
-    print(response.body, options.json)
-    if (response.body.ok !== true) process.exitCode = 1
+    const wrapped = response.body !== null && typeof response.body === 'object' && response.body.result !== undefined && response.body.tool !== undefined
+    const payload = wrapped ? response.body.result : response.body
+    print(payload, options.json)
+    if (payload === null || payload === undefined || payload.ok !== true) process.exitCode = 1
     return
   }
 

@@ -2,6 +2,20 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.49.2] - 2026-12-17
+
+# v2.49.2 — 标准 CLI `register-asset`：参数合并、长选项与标准回执输出修复
+
+修复 v2.49.0/2.49.1 标准 CLI 实测发现的问题（均属 `bin/design-hub.mjs` 适配层，契约/工具/MCP/Host 实现不变）：
+
+- **`--file` 与显式参数合并**：此前 `--file` 存在时会忽略 `projectPath`、`libraryRoot` 等其它参数，导致登记落到默认 cwd 并报 `AR-4003`；现在文件作为基础参数，命令行 `key=value` / `--key value` 覆盖同名项（全局 `parseToolArguments` 改进，不影响只传 `--file` 的旧用法）。
+- **长选项支持**：`register-asset` 自动把 `--projectPath <值>`、`--libraryRoot <值>`、`--title <值>`、`--dryRun` 等转换为同名 `key=value`（`--dryRun` 可无值= true）；原 key=value 用法继续可用。
+- **标准输出解包**：专用 `register-asset` / `asset-register` 的 stdout 现在直接输出标准登记信封（`ok/action/contract/schemaVersion/status/idempotencyKey/receipt/next`），不再包一层 CLI `{ok,tool,result}`；通用 `design-hub asset action=register` 仍保留旧包装（其中 `result` 为标准信封）。
+- **退出码修复**：成功（`registered` / `planned` / `replayed`）退出码 0；业务失败 `ok:false`（如 `AR-4003`）退出码 1（此前可能因只看外层 `ok:true` 返回 0）；Host 不可达/解析异常仍退出 1。
+- 文档更新：`integration/asset-registration/cli/README.md`（参数组合、标准输出与退出码）、`mcp/README.md`（明确 MCP 返回渲染文本 `content[0].text`，不伪装 `structuredContent`）、`mcp/tool-descriptor.json` 同步；主 README/技能命令不变。
+- 测试：`tests/asset-registration.test.mjs` 79 → **80 checks**（新增 CLI 合并/长选项/解包/退出门控接线检查）；实测 CLI replay 输出标准信封且同一 assetId、`exit=0`；无效登记 `exit=1`。全仓 verify **41 通过 / 2 显式跳过 / 0 失败**。
+- 版本：v2.49.2。
+
 ## [2.49.1] - 2026-12-17
 
 # v2.49.1 — CLI `register-asset --file` Windows UTF-8 BOM 修复

@@ -238,10 +238,10 @@ check('entry goal render feedback', renderEntry(buildDesignEntry({ goal: '设计
 check('skill 13 includes feedback', DESIGN_SKILLS.length === 14 && DESIGN_SKILLS.some((s) => s.name === USER_FEEDBACK_SKILL_NAME) && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('保留 P2') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('通用语音交互设计另行独立立项') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('只吸收契约与不变量'))
 check('prompt includes feedback', DESIGN_PROMPT_SECTION.text.includes('design_user_feedback') && DESIGN_PROMPT_SECTION.text.includes('24 个工具索引') && DESIGN_PROMPT_SECTION.text.includes('14 个技能'))
 const designHubRecord = PLUGIN_REGISTRY.find((r) => r.id === 'design-hub')
-check('registry 24 tools / 13 skills', designHubRecord.tools.length === 24 && designHubRecord.tools.includes('design_user_feedback') && designHubRecord.skills.length === 14 && designHubRecord.skills.includes('design-user-feedback') && designHubRecord.version === '2.49.1')
+check('registry 24 tools / 13 skills', designHubRecord.tools.length === 24 && designHubRecord.tools.includes('design_user_feedback') && designHubRecord.skills.length === 14 && designHubRecord.skills.includes('design-user-feedback') && designHubRecord.version === '2.49.2')
 check('registry capabilities include user feedback', designHubRecord.capabilities.includes('user-feedback-audit') && designHubRecord.capabilities.includes('user-feedback-prototype-save'))
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-check('package version 2.49.1 & files include feedback modules/skill/docs', pkg.version === '2.49.1' && ['lib/user-feedback.js', 'lib/user-feedback-audit.js', 'lib/user-feedback-templates.js', 'skills/*.md', 'docs/*.md'].every((f) => pkg.files.includes(f)))
+check('package version 2.49.2 & files include feedback modules/skill/docs', pkg.version === '2.49.2' && ['lib/user-feedback.js', 'lib/user-feedback-audit.js', 'lib/user-feedback-templates.js', 'skills/*.md', 'docs/*.md'].every((f) => pkg.files.includes(f)))
 
 // 10. Phase 2 P1: four new original templates & their guardrails
 const P1_IDS = ['feedback-ai-draft', 'feedback-outcome-rating', 'feedback-ops-insights', 'feedback-close-loop']

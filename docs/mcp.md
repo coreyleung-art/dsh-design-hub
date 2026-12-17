@@ -1,4 +1,4 @@
-# 设计中心 MCP 适配器（v2.49.1）
+# 设计中心 MCP 适配器（v2.49.2）
 
 设计中心现在提供一个**零依赖的 stdio MCP server**：`design-hub-mcp`。它把 23 个 `design_*` 工具（含 DSH 插件设计引擎 `design_dsh` 与 AI-native 接口设计/调度 `design_ai_native`）通过标准 Model Context Protocol 暴露给 Claude Desktop、Claude Code、Codex、Cursor 或其他支持 stdio MCP 的 AI 客户端；也提供 `design-hub mcp` 子命令作为同一实现。
 

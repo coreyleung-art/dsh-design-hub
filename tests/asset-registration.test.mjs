@@ -186,6 +186,7 @@ try {
   check('MCP static manifest exposes register', mcpManifest.toolCount === 24 && mcpAsset.inputSchema.properties.action.enum.includes('register') && mcpAsset.inputSchema.properties.registration && mcpAsset.description.includes('register'))
   const cliText = fs.readFileSync(path.join(ROOT, 'bin/design-hub.mjs'), 'utf8')
   check('CLI special command wired', cliText.includes("command === 'register-asset'") && cliText.includes("command === 'asset-register'") && cliText.includes("args.action = 'register'") && cliText.includes('design-hub register-asset'))
+  check('CLI merges --file with explicit args, expands long flags & unwraps standard receipt', cliText.includes('function expandLongFlags') && cliText.includes('merged = { ...parsed }') && cliText.includes('const result = merged') && cliText.includes('const wrapped =') && cliText.includes('const payload = wrapped ? response.body.result : response.body') && cliText.includes("if (payload === null || payload === undefined || payload.ok !== true) process.exitCode = 1"))
   const help = spawnSync(process.execPath, [path.join(ROOT, 'bin/design-hub.mjs'), '--help'], { encoding: 'utf8', timeout: 30000 })
   check('CLI help lists register-asset', (String(help.stdout || '') + String(help.stderr || '')).includes('register-asset'))
   const bomFile = path.join(project, 'bom-request.json')
