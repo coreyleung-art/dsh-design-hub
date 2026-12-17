@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "contract": "design-hub.asset-registration/v1",
+  "logicalOperation": "asset.register",
+  "title": "Register Asset",
+  "description": "Register one produced deliverable as a governed, reusable asset: validate/fingerprint files, create a project workbench artifact, import to the global content-addressed library, apply rights, link the project, and return a standard receipt. Idempotent by idempotencyKey; dryRun available.",
+  "transport": {
+    "type": "stdio",
+    "server": "design-hub-mcp",
+    "command": "design-hub-mcp",
+    "profile": "design_asset (or all)",
+    "protocolNotes": "Existing Design Hub standard MCP server; tools/list exposes design_asset with action register. Host bridge must be running."
+  },
+  "binding": {
+    "tool": "design_asset",
+    "action": "register",
+    "projectPathEnv": "Pass projectPath explicitly in multi-workspace sessions.",
+    "libraryRootEnv": "Optional: DSH_DESIGN_LIBRARY for the local asset library root; register's libraryRoot override is for management/tests."
+  },
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["action"],
+    "properties": {
+      "action": { "const": "register" },
+      "projectPath": { "type": "string", "description": "Project root directory; recommended explicit." },
+      "dryRun": { "type": "boolean", "default": false },
+      "registration": { "$ref": "../../contract/asset-registration.v1.schema.json" }
+    }
+  },
+  "receiptSchema": "../../contract/asset-registration-receipt.v1.schema.json",
+  "errorCodes": ["AR-4001", "AR-4002", "AR-4003", "AR-4091", "AR-5001", "AR-5002"],
+  "examples": {
+    "toolCall": {
+      "name": "design_asset",
+      "arguments": {
+        "action": "register",
+        "projectPath": "<project-root>",
+        "registration": {
+          "title": "用户反馈管理台原型",
+          "path": "dist/user-feedback-admin.html",
+          "kind": "prototype",
+          "tags": ["user-feedback", "admin"],
+          "license": "internal-only",
+          "rights": { "status": "needs-review", "allowedUses": ["internal"] },
+          "role": "prototype"
+        }
+      }
+    }
+  },
+  "boundaries": [
+    "Host-only execution through Design Hub Host MCP bridge; not a standalone cloud service.",
+    "No network upload to third-party storage, no notifications, no licence/compliance certification.",
+    "Rights defaults are safe: needs-review / unknown / internal; clear requires explicit non-unknown license.",
+    "Does not review/certify the file content; run design_validate/design_gate and domain review separately."
+  ]
+}

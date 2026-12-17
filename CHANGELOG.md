@@ -2,6 +2,59 @@
 
 本项目采用 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的结构，版本号遵循语义化版本。更早版本见 Git 历史；本地每次发布的同步审计记录保存在 `~/.dsh/design-hub/upgrade-log.jsonl`。
 
+## [2.49.0] - 2026-12-17
+
+# v2.49.0 — 资产登记动作标准化：标准 MCP 服务、CLI、Skill 与契约套件
+
+把“登记资产”从手工拼 manifest / 多次调用收敛为**一个标准动作 `asset.register`**（契约 `design-hub.asset-registration/v1`，schemaVersion `1.0`），并用同一套 Host 实现输出 **标准 MCP 服务入口、标准 CLI、标准 Skill** 与可复制的契约套件。工具数保持 **24**，技能 **13 → 14**。
+
+## 一、标准动作：`design_asset({ action: "register", ... })`
+
+一次真实调用完成（`dryRun:true` 仅校验并返回 plan，不写入）：
+
+1. **校验**：`title`（必填 1–160）、`path/paths/files`（至少一个存在可读普通文件）、`kind/status/tags/notes/rights/role/localName/collection/source`、长度/枚举/未知字段；错误 `AR-4001/4002/4003` 返回 `errors[].field` 与修复提示。
+2. **文件指纹**：对每个文件计算 sha256、bytes、MIME；`files` 支持 `{path,mime,width,height}`，重复路径去重；`kind` 可推断（图片/视频/html/doc/model3d/source/tokens/other）。
+3. **项目 Artifact**：写入 `.design-hub/workbench/manifest.json`，透传 `runId/lineage/design/print/model3d/video/tags/notes` 等 workbench 字段；不调用印前/3D/视频审阅。
+4. **全局内容寻址资产库**：写入本机库 blob + SQLite 索引 + revision；支持标准资产 kind 映射（prototype→artifact html、model3d→artifact model、source→artifact code 等，最终库内保留标准 kind）。
+5. **权利治理**：默认 **`needs-review / license unknown / allowedUses ["internal"]`**；`rights.status:"clear"` 必须给非 `unknown` license，否则 `AR-4001`；不再继承旧迁移“版权未确认”限制；`allowedUses` 仅 `internal/marketing/print/resale`；支持 `attribution/restrictions/expiresAt`。
+6. **项目链接**：一次标准 `role` 链接（`.design-hub/asset-refs.json`），不再生成多余的 migration role 引用；`localName` 默认 title。
+7. **可选集合**：加入已有 collection（名称或 id）；不存在则登记成功并给 warning，不自动建集合。
+8. **标准回执**：`{ok, action:"register", contract, schemaVersion, dryRun, status, idempotentReplay, idempotencyKey, receipt:{registrationId,title,kind,status,artifactId,assetId,revisionId,sha256,bytes,files,rights,role,localName,links,warnings}, warnings, next}`；`next` 引导 `present` 预览与 `design_asset.get/query`。
+9. **幂等**：缺省键 `reg_auto_<sha256(project+kind+title+role+文件哈希列表)[:32]>` 或显式 `idempotencyKey`；同键真实调用回放原 asset/revision（`status:"replayed"`），不重复 Artifact/blob/修订；传 `rights/license` 刷新权利；台账 `.design-hub/assets/registrations.json`；台账与库不一致返回 `AR-4091`。
+10. **失败语义**：导入失败/异常返回 `AR-5001/5002` 并尽力回滚新 Artifact；不把失败当成功，不返回假回执。
+
+`design_asset` 既有 `import/import-local`（默认 dry-run）、查询、链接、权利、集合、清理等动作保持兼容；`importManifest` 新增 `autoLink:false` 选项供标准登记单次受控链接（默认行为不变），并支持 Artifact 的标准资产 kind 映射。
+
+## 二、三入口输出（同一实现）
+
+- **标准 MCP 服务**：既有零依赖 stdio 服务 `design-hub-mcp`（`bin/design-hub-mcp.mjs` / `.cmd`）暴露 `design_asset`，新增 `register` action 与完整入参 schema；逻辑操作名 `asset.register`。标准描述见 `integration/asset-registration/mcp/tool-descriptor.json`，客户端配置/调用示例见 `mcp/README.md`；可用 `--tools design_asset` 只暴露该工具。静态 MCP 清单已重建（24 工具，54KB 内）。
+- **标准 CLI**：新增 `design-hub register-asset --file request.json --projectPath <项目> --json`（等价 `design-hub asset action=register ...`；`asset-register` 亦可）；自动设 `action="register"`；支持 `--file` JSON、扁平 `key=value`、`--json` 紧凑输出；成功（registered/planned/replayed）退出码 0，业务错误/Host 不可达退出码 1；CLI 帮助与示例已更新。
+- **标准 Skill（第 14 个）**：`design-asset-registration` / `skills/design-asset-registration.md`；注册到 `lib/skill.js`（运行时技能与全局 prompt）、`lib/plugin-registry.js`、`design_entry`（技能名单、工具指南、新目标路由 `asset-registration`、workflow、guardrail、commands）；便携技能 `design-master` / `design-hub-cli` 同步。入口总览与 manifest 更新为 **24 工具 / 14 技能**。
+- **契约套件 `integration/asset-registration/`**：
+  - `README.md`：字段表、默认值、幂等/失败/错误码 `AR-4001/4002/4003/4091/5001/5002`、与 import/artifact 等既有动作关系；
+  - `contract/asset-registration.v1.schema.json`（请求，2020-12，additionalProperties:false）、`contract/asset-registration-receipt.v1.schema.json`（回执）；
+  - `mcp/tool-descriptor.json` + `mcp/README.md`；`cli/README.md`；`examples/request.json`、`request.minimal.json`、`receipt.json`。
+
+## 三、边界（不可混淆）
+
+- 登记 **≠ 验收/版权/合规结论**：不检查 HTML/设计质量/无障碍/印前/3D/视频；`clear` 仅调用方声明，仍需人工/法务许可复核。
+- 当前为 **Host-only 本机优先**：写入本项目 `.design-hub` 与本机库；不发送网络请求、不传第三方存储、无远端通知。MCP/CLI 只经本机回环 Host。
+- 登记不是 update：同键回放；新文件哈希/kind/role → 新登记；已有资产的修订/版本继续走资产库修订机制。
+- 不复制用户项目/第三方受限资产；PII 入库前应评估；批量迁移继续走 `import/import-local`。
+- 新技能加入后技能数 13→14；工具数保持 24；用户反馈模块（12 模式/24 原型/30 审计）与其余 23 工具不变。
+
+## 四、测试与验证
+
+- 新增 `tests/asset-registration.test.mjs`：**78 checks**（schema/descriptor/示例；dryRun 无写入；16 类校验错误 AR-4001/4002/4003；成功登记/标准回执/渲染；workbench Artifact 与全局资产库/权利/引用/台账/next；幂等回放、回放刷新权利、dryRun 回放；内容变化生成新登记；显式幂等键；kind 推断与模板映射、多文件、图片宽高；集合加入/不存在 warning；默认与显式权利；`design_asset` schema 与 Host execute/render；AR-4091；MCP 清单、CLI help/接线、skill 注册、entry 路由/goal、registry、package files；legacy import autoLink 兼容）。
+- 既有测试更新技能计数 13→14；全仓 `node scripts/verify.mjs`：**41 通过 / 2 显式跳过 / 0 失败**（其中用户反馈 362 checks 不变）。
+- 发布后 live：原生 `design_asset` register（dryRun/真实/回放/错误）、MCP stdio 调用 `design-hub-mcp --tools design_asset`、CLI `design-hub register-asset`、`design-hub skill show design-asset-registration` 与运行态计数。
+
+## 五、发布
+
+- 版本 v2.49.0；契约 `design-hub.asset-registration/v1`；schemaVersion 1.0。
+- 新增/更新文档：`integration/asset-registration/**`、`skills/design-asset-registration.md`、`README.md` 标准资产登记章节、`docs/mcp.md`、`ENTRY.md`（技能/入口计数）。
+- 零新增运行时依赖；不修改外部 RFID / activity-schedule 项目；不复制任何第三方代码。
+
 ## [2.48.0] - 2026-12-16
 
 # v2.48.0 — 用户反馈与闭环模块 Phase 3（P2）：公共反馈板与路线图

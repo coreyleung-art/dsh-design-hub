@@ -15,7 +15,7 @@ design_entry({ section: 'all' })          // 完整能力手册
 
 一次 `design_entry({})` 或 `design_entry({ goal })` 返回：
 
-- **24 个工具 / 13 个技能**：按领域给出用途与起手调用，不再遗漏或猜工具名；
+- **24 个工具 / 14 个技能**：按领域给出用途与起手调用，不再遗漏或猜工具名；
 - **可直接使用的模块货架**：
   - 移动模板 8 个：onboarding、sign-in、home-tabs、list-detail、settings、bottom-sheet、checkout、feedback-states；
   - 流程样板 8 × 3 端：每个模板可由 `design_mobile({ action: 'scaffold' })` 生成 iOS / Android / HarmonyOS 自包含可交互 HTML；

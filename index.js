@@ -65,6 +65,7 @@ import { applyPrototype, getPrototype, getSelection, listPrototypes, prototypeHt
 import { getGate, renderGate, saveBrief, saveDirections, saveQa, selectDirection } from './lib/gate.js'
 import { capturePrototype, listEvidence } from './lib/evidence.js'
 import { addToCollection, assetProvenance, cleanupOrphans, compareAssetProvenance, createCollection, deleteCollection, exportLibrary, gallery, getAsset, getAssetFile, getAssetThumbnail, importLocal, importManifest, libraryStats, linkAllAssets, linkAsset, listCollections, queryAssets, removeFromCollection, renderAsset, setAssetCover, setAssetFavorite, unlinkAsset, updateAssetRights, updateCollection, verifyLibrary } from './lib/asset-library.js'
+import { registerAsset, renderAssetRegistration } from './lib/asset-registration.js'
 import { listModels, registerModel, scanModels } from './lib/model-registry.js'
 import { appendEntry, formatContext, mergePatch, readContext, resetContext, writeContext } from './lib/context.js'
 import { EXPORT_TARGETS, exportTokens, renderExport } from './lib/export.js'
@@ -174,7 +175,7 @@ export const inject = ['tools']
 
 const ROUTE_PREFIX = '/design-hub'
 const CLI_PATH = ROUTE_PREFIX + '/cli'
-const CLI_VERSION = '2.48.0'
+const CLI_VERSION = '2.49.0'
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)))
 const CATALOG_PATH = ROUTE_PREFIX + '/catalog'
 const MOBILE_PATH = ROUTE_PREFIX + '/mobile'
@@ -276,7 +277,7 @@ function entryDefinition() {
     name: 'design_entry',
     description:
       '设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。' +
-      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 24 个工具速查、13 个技能、' +
+      '一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 24 个工具速查、14 个技能、' +
       '当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）+ 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。' +
       '传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。',
     parameters: {
@@ -1648,11 +1649,12 @@ function assetDefinition(ctx) {
     description:
       '全局资产库（Host-only）：内容寻址 blob + SQLite/FTS5 索引 + 项目引用。' +
       '支持 manifest / 本地 Evidence / Prototype 全量修订迁移、查询、读取、缩略图、集合、权利、项目批量链接、加入画布、完整性与导出；默认 import/import-local 是 dry-run。' +
+      '标准登记用 action:"register"（契约 design-hub.asset-registration/v1，registration 对象；一次完成校验/指纹/文稿/资产库/权利/项目链接/集合，幂等回放，默认 dryRun:false，权利默认 needs-review/unknown/internal）。' +
       '资产库 UI 在 Design Hub 的资产库 Tab；也可以经本地 CLI 调用同一套工具。',
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['import', 'import-local', 'query', 'get', 'link', 'link-all', 'unlink', 'verify', 'export', 'stats', 'collections', 'collection-create', 'collection-update', 'collection-delete', 'collection-add', 'collection-remove', 'rights', 'canvas', 'cleanup', 'provenance', 'compare', 'favorite', 'cover', 'gallery', 'model-register', 'model-list', 'model-scan'], description: '默认 stats' },
+        action: { type: 'string', enum: ['register', 'import', 'import-local', 'query', 'get', 'link', 'link-all', 'unlink', 'verify', 'export', 'stats', 'collections', 'collection-create', 'collection-update', 'collection-delete', 'collection-add', 'collection-remove', 'rights', 'canvas', 'cleanup', 'provenance', 'compare', 'favorite', 'cover', 'gallery', 'model-register', 'model-list', 'model-scan'], description: '默认 stats；标准资产登记用 register' },
         projectPath: { type: 'string', description: '项目根目录；默认当前会话工作目录' },
         from: { type: 'string', description: 'import：manifest 路径；默认 .design-hub/workbench/manifest.json' },
         dryRun: { type: 'boolean', description: 'import/import-local：默认 true；确认后再设 false' },
@@ -1680,24 +1682,39 @@ function assetDefinition(ctx) {
         modelType: { type: 'string', description: 'model-register：checkpoint/lora/vae/...' },
         triggerWords: { type: 'array', items: { type: 'string' }, description: 'model-register：触发词' },
         preview: { type: 'string', description: 'model-register：预览图路径' },
-        license: { type: 'string', description: 'model-register：许可证' },
+        license: { type: 'string', description: 'license：model-register/register 的许可证（register 缺省 unknown）' },
         tag: { type: 'string', description: 'query：标签' },
         project: { type: 'string', description: 'query：限定项目路径' },
         limit: { type: 'number', description: 'query：1–100，默认 30' },
         offset: { type: 'number', description: 'query：偏移' },
         libraryRoot: { type: 'string', description: '可选：覆盖全局库目录，仅用于管理/测试' },
+        registration: { type: 'object', additionalProperties: true, description: 'register：标准登记请求（asset-registration/v1）' },
+        title: { type: 'string', description: 'register：标题（必填）' },
+        path: { type: 'string', description: 'register：主文件路径' },
+        paths: { type: 'array', items: { type: 'string' }, description: 'register：文件路径数组' },
+        files: { type: 'array', items: { type: 'object', additionalProperties: true }, description: 'register：文件对象数组' },
+        source: { type: 'string', description: 'register：来源（默认 register）' },
+        tags: { type: 'array', items: { type: 'string' }, description: 'register：标签' },
+        notes: { type: 'string', description: 'register：备注' },
+        lineage: { type: 'object', additionalProperties: true, description: 'register：生成谱系' },
+        design: { type: 'object', additionalProperties: true, description: 'register：设计上下文' },
+        print: { type: 'object', additionalProperties: true, description: 'register：印前元数据' },
+        model3d: { type: 'object', additionalProperties: true, description: 'register：3D 元数据' },
+        video: { type: 'object', additionalProperties: true, description: 'register：视频元数据' },
+        idempotencyKey: { type: 'string', description: 'register：幂等键' },
       },
       additionalProperties: false,
     },
     output: {
       schema: { type: 'object', additionalProperties: true },
-      render(_args, value) { return [{ type: 'text', text: renderAsset(value) }] },
+      render(_args, value) { return [{ type: 'text', text: value !== null && value !== undefined && value.action === 'register' ? renderAssetRegistration(value) : renderAsset(value) }] },
     },
     async execute(args) {
       const options = args !== null && typeof args === 'object' ? args : {}
       const projectDir = resolveProjectDir(ctx, options.projectPath)
       const root = typeof options.libraryRoot === 'string' && options.libraryRoot !== '' ? options.libraryRoot : undefined
       const base = { root }
+      if (options.action === 'register') return registerAsset({ ...options, projectPath: projectDir, root })
       if (options.action === 'import') return importManifest({ ...base, projectPath: projectDir, from: options.from, dryRun: options.dryRun !== false })
       if (options.action === 'import-local') return importLocal({ ...base, projectPath: projectDir, dryRun: options.dryRun !== false })
       if (options.action === 'query') return queryAssets({ ...base, text: options.text, kind: options.kind, status: options.status, rights: options.rightsStatus || (typeof options.rights === 'string' ? options.rights : undefined), tag: options.tag, collection: options.collection, project: options.project, favorite: options.favorite === true, runId: options.runId, limit: options.limit, offset: options.offset })
@@ -4094,6 +4111,7 @@ export const __internals = {
   mobileDefinition,
   aiNativeDefinition,
   userFeedbackDefinition,
+  assetDefinition,
   runAiNative,
   renderAiNativeResult,
   runUserFeedback,

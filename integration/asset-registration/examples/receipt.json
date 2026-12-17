@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "action": "register",
+  "contract": "design-hub.asset-registration/v1",
+  "schemaVersion": "1.0",
+  "dryRun": false,
+  "status": "registered",
+  "idempotentReplay": false,
+  "idempotencyKey": "reg_auto_0123456789abcdef0123456789abcdef",
+  "receipt": {
+    "registrationId": "reg_auto_0123456789abcdef0123456789abcdef",
+    "title": "用户反馈管理台原型",
+    "kind": "prototype",
+    "status": "candidate",
+    "artifactId": "art-1a2b3c4d",
+    "assetId": "ast_0123456789abcdef0123456789ab",
+    "revisionId": "rev_0123456789abcdef0123456789ab",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bytes": 48213,
+    "files": [
+      {
+        "path": "dist/user-feedback-admin.html",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 48213,
+        "mime": "text/html"
+      }
+    ],
+    "rights": {
+      "status": "needs-review",
+      "license": "internal-only",
+      "allowedUses": ["internal"],
+      "restrictions": "仅内部评审使用；对外发布前请做许可复核",
+      "reviewedAt": "2026-12-17T00:00:00.000Z"
+    },
+    "role": "prototype",
+    "localName": "反馈管理台原型",
+    "links": {
+      "project": "D:/work/my-project",
+      "refsPath": "D:/work/my-project/.design-hub/asset-refs.json",
+      "manifestPath": "D:/work/my-project/.design-hub/workbench/manifest.json"
+    },
+    "warnings": []
+  },
+  "warnings": [],
+  "next": [
+    { "tool": "present", "args": { "files": [{ "path": "D:/work/my-project/dist/user-feedback-admin.html" }] }, "why": "用官方交付卡/右侧栏打开产物；不要自建预览器。" },
+    { "tool": "design_asset", "args": { "action": "get", "id": "ast_0123456789abcdef0123456789ab" }, "why": "读取全局资产详情与修订族。" }
+  ]
+}

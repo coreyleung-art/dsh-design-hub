@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:design-hub:asset-registration:receipt:v1",
+  "title": "Design Hub Asset Registration Receipt v1",
+  "description": "Standard receipt returned by design_asset({ action: 'register' }) / design-hub register-asset. dryRun returns a plan; real execution returns a receipt and idempotent replays return the original receipt.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["ok", "action", "contract", "schemaVersion"],
+  "properties": {
+    "ok": { "type": "boolean" },
+    "action": { "const": "register" },
+    "contract": { "const": "design-hub.asset-registration/v1" },
+    "schemaVersion": { "const": "1.0" },
+    "dryRun": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["planned", "registered", "replayed"] },
+    "idempotentReplay": { "type": "boolean" },
+    "idempotencyKey": { "type": "string" },
+    "errorCode": { "type": "string", "pattern": "^AR-[0-9]{4}$" },
+    "error": { "type": "string" },
+    "errors": { "type": "array", "items": { "type": "object", "required": ["code", "field", "message"], "properties": { "code": { "type": "string" }, "field": { "type": "string" }, "message": { "type": "string" } } } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "plan": { "type": "object", "additionalProperties": true },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["registrationId", "idempotencyKey", "title", "kind", "status", "artifactId", "assetId", "revisionId", "sha256", "bytes", "files", "rights", "links"],
+      "properties": {
+        "registrationId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "registeredAt": { "type": "string" },
+        "schemaVersion": { "type": "string" },
+        "title": { "type": "string" },
+        "kind": { "type": "string" },
+        "status": { "type": "string" },
+        "artifactId": { "type": "string" },
+        "assetId": { "type": "string" },
+        "revisionId": { "type": "string" },
+        "role": { "type": "string" },
+        "localName": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "bytes": { "type": "number", "minimum": 0 },
+        "files": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["path", "sha256", "bytes", "mime"], "properties": { "path": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "bytes": { "type": "number", "minimum": 0 }, "mime": { "type": "string" } } } },
+        "rights": { "type": "object", "required": ["status", "license", "allowedUses"], "properties": { "status": { "type": "string" }, "license": { "type": "string" }, "allowedUses": { "type": "array", "items": { "type": "string" } } }, "additionalProperties": true },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "collection": { "type": "string" },
+        "links": { "type": "object", "required": ["project", "refsPath", "manifestPath"], "properties": { "project": { "type": "string" }, "refsPath": { "type": "string" }, "manifestPath": { "type": "string" } } }
+      }
+    },
+    "next": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+  }
+}

@@ -23,8 +23,8 @@ function check(name, value) {
 }
 
 const names = DESIGN_SKILLS.map((skill) => skill.name)
-check('skill count', DESIGN_SKILLS.length === 13)
-check('skill names unique', new Set(names).size === 13)
+check('skill count', DESIGN_SKILLS.length === 14)
+check('skill names unique', new Set(names).size === 14)
 check('cli included', names.includes('design-hub-cli'))
 check('master included', names.includes(SKILL_NAME))
 check('review included', names.includes(REVIEW_SKILL_NAME))
@@ -92,7 +92,7 @@ const ctx = {
 const warnings = []
 const ok = registerDesignSkills(ctx, (_ctx, message, error) => warnings.push(message + ':' + error))
 check('register skills ok', ok === true)
-check('registered thirteen', registered.length === 13)
+check('registered fourteen', registered.length === 14)
 check('registered cli', registered.some((skill) => skill.name === 'design-hub-cli'))
 check('registered runtime', registered.every((skill) => skill.source === 'runtime'))
 check('registered review', registered.some((skill) => skill.name === REVIEW_SKILL_NAME))
@@ -103,7 +103,7 @@ check('prompt ok', registerDesignPrompt(ctx, (_ctx, message) => warnings.push(me
 check('prompt registered', prompted.length === 1 && prompted[0].name === DESIGN_PROMPT_SECTION.name)
 
 for (const effect of effects) effect.dispose()
-check('disposed skills', unregistered.length === 13)
+check('disposed skills', unregistered.length === 14)
 
 const missing = registerDesignSkills({ get: () => undefined, effect() {} }, () => {})
 check('missing skills service', missing === false)

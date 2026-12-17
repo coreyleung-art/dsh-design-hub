@@ -65,6 +65,7 @@ function usage() {
     '  design-hub tools                      列出可调用工具',
     '  design-hub call <tool> [json|key=value ...]',
     '  design-hub <别名> [json|key=value ...]',
+    '  design-hub register-asset [json|key=value ...]  标准登记资产（= design_asset action=register）',
     '  design-hub skill list|show <name>     查看随包技能文档',
     '  design-hub mcp [选项]                 启动 stdio MCP 适配器（--print-config 输出客户端配置）',
     '  design-hub endpoint                   打印当前解析到的 Host 地址',
@@ -299,6 +300,15 @@ async function main() {
     if (!tool) throw new Error('call 需要工具名。')
     const args = parseToolArguments(options.rest.slice(2), options.file)
     const response = await request(endpoint.url, 'POST', tool, args)
+    print(response.body, options.json)
+    if (response.body.ok !== true) process.exitCode = 1
+    return
+  }
+
+  if (command === 'register-asset' || command === 'asset-register') {
+    const args = parseToolArguments(options.rest.slice(1), options.file)
+    args.action = 'register'
+    const response = await request(endpoint.url, 'POST', 'design_asset', args)
     print(response.body, options.json)
     if (response.body.ok !== true) process.exitCode = 1
     return

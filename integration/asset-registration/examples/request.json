@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "title": "用户反馈管理台原型",
+  "path": "dist/user-feedback-admin.html",
+  "kind": "prototype",
+  "status": "candidate",
+  "source": "agent",
+  "tags": ["user-feedback", "admin", "prototype"],
+  "notes": "标准资产登记示例：先 dryRun 预检，再将 dryRun 改为 false。",
+  "license": "internal-only",
+  "rights": {
+    "status": "needs-review",
+    "allowedUses": ["internal"],
+    "restrictions": "仅内部评审使用；对外发布前请做许可复核"
+  },
+  "role": "prototype",
+  "localName": "反馈管理台原型",
+  "dryRun": true
+}

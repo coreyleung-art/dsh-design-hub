@@ -222,26 +222,26 @@ check('temp dirs cleaned', !fs.existsSync(tmpVerifyProject) && !fs.existsSync(no
 
 // 9. entry / skill / registry / MCP
 const manifest = buildDesignEntryManifest()
-check('entry counts 24 tools / 13 skills', manifest.counts.tools === 24 && manifest.tools.length === 24 && manifest.counts.skills === 13 && manifest.skills.length === 13)
+check('entry counts 24 tools / 13 skills', manifest.counts.tools === 24 && manifest.tools.length === 24 && manifest.counts.skills === 14 && manifest.skills.length === 14)
 check('entry feedback counts', manifest.counts.userFeedbackPrinciples === 12 && manifest.counts.userFeedbackPatterns === 12 && manifest.counts.userFeedbackAvailableTemplates === 12 && manifest.counts.userFeedbackScaffolds === 24 && manifest.counts.userFeedbackAuditRules === 30 && manifest.counts.userFeedbackChecklist === 22)
 check('entry feedback module lists', manifest.modules.userFeedback.principles.length === 12 && manifest.modules.userFeedback.patterns.length === 12 && manifest.modules.userFeedback.templates.length === 12 && manifest.modules.userFeedback.planned.length === 0 && manifest.modules.userFeedback.decisions.name.includes('design_user_feedback'))
 check('entry tool guide includes feedback', manifest.tools.some((t) => t.name === 'design_user_feedback' && t.actions.includes('contracts') && t.actions.includes('save-prototype')) && manifest.skills.some((s) => s.id === 'design-user-feedback'))
 check('entry route user feedback', manifest.routes.some((r) => r.id === 'user-feedback' && r.tools.includes('design_user_feedback') && r.keywords.includes('用户反馈')) && manifest.workflows.some((w) => w.id === 'user-feedback'))
 check('entry guardrail feedback origin boundary', manifest.guardrails.some((g) => g.includes('用户反馈模块边界') && g.includes('只吸收') && g.includes('独立立项') && g.includes('P2')))
-check('entry commands user feedback', manifest.commands.join('\n').includes('design-hub user-feedback action=list') && manifest.commands.join('\n').includes('仅 Host 工具名单（24 个）') && manifest.commands.join('\n').includes('仅技能名单（13 个）'))
+check('entry commands user feedback', manifest.commands.join('\n').includes('design-hub user-feedback action=list') && manifest.commands.join('\n').includes('仅 Host 工具名单（24 个）') && manifest.commands.join('\n').includes('仅技能名单（14 个）'))
 const overview = renderEntry(buildDesignEntry({}))
-check('entry overview 24/13 + feedback', overview.includes('24 个工具') && overview.includes('13 个技能') && overview.includes('用户反馈与闭环') && overview.includes('feedback-bug-form'))
+check('entry overview 24/13 + feedback', overview.includes('24 个工具') && overview.includes('14 个技能') && overview.includes('用户反馈与闭环') && overview.includes('feedback-bug-form'))
 check('entry tools section feedback', renderEntry(buildDesignEntry({ section: 'tools' })).includes('design_user_feedback'))
 check('entry modules section user feedback', renderEntry(buildDesignEntry({ section: 'modules' })).includes('## 用户反馈与闭环') && renderEntry(buildDesignEntry({ section: 'modules' })).includes('feedback-public-board'))
 check('entry goal route feedback', (() => { const r = buildDesignEntry({ goal: '设计一个用户反馈功能' }); return r.goalMatches.length > 0 && r.goalMatches[0].id === 'user-feedback' && r.goalMatches[0].tools.includes('design_user_feedback') })())
 check('entry goal render feedback', renderEntry(buildDesignEntry({ goal: '设计一个用户反馈功能' })).includes('用户反馈与闭环模块'))
-check('skill 13 includes feedback', DESIGN_SKILLS.length === 13 && DESIGN_SKILLS.some((s) => s.name === USER_FEEDBACK_SKILL_NAME) && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('保留 P2') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('通用语音交互设计另行独立立项') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('只吸收契约与不变量'))
-check('prompt includes feedback', DESIGN_PROMPT_SECTION.text.includes('design_user_feedback') && DESIGN_PROMPT_SECTION.text.includes('24 个工具索引') && DESIGN_PROMPT_SECTION.text.includes('13 个技能'))
+check('skill 13 includes feedback', DESIGN_SKILLS.length === 14 && DESIGN_SKILLS.some((s) => s.name === USER_FEEDBACK_SKILL_NAME) && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('保留 P2') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('通用语音交互设计另行独立立项') && DESIGN_SKILLS.find((s) => s.name === USER_FEEDBACK_SKILL_NAME).content.includes('只吸收契约与不变量'))
+check('prompt includes feedback', DESIGN_PROMPT_SECTION.text.includes('design_user_feedback') && DESIGN_PROMPT_SECTION.text.includes('24 个工具索引') && DESIGN_PROMPT_SECTION.text.includes('14 个技能'))
 const designHubRecord = PLUGIN_REGISTRY.find((r) => r.id === 'design-hub')
-check('registry 24 tools / 13 skills', designHubRecord.tools.length === 24 && designHubRecord.tools.includes('design_user_feedback') && designHubRecord.skills.length === 13 && designHubRecord.skills.includes('design-user-feedback') && designHubRecord.version === '2.48.0')
+check('registry 24 tools / 13 skills', designHubRecord.tools.length === 24 && designHubRecord.tools.includes('design_user_feedback') && designHubRecord.skills.length === 14 && designHubRecord.skills.includes('design-user-feedback') && designHubRecord.version === '2.49.0')
 check('registry capabilities include user feedback', designHubRecord.capabilities.includes('user-feedback-audit') && designHubRecord.capabilities.includes('user-feedback-prototype-save'))
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-check('package version 2.48.0 & files include feedback modules/skill/docs', pkg.version === '2.48.0' && ['lib/user-feedback.js', 'lib/user-feedback-audit.js', 'lib/user-feedback-templates.js', 'skills/*.md', 'docs/*.md'].every((f) => pkg.files.includes(f)))
+check('package version 2.49.0 & files include feedback modules/skill/docs', pkg.version === '2.49.0' && ['lib/user-feedback.js', 'lib/user-feedback-audit.js', 'lib/user-feedback-templates.js', 'skills/*.md', 'docs/*.md'].every((f) => pkg.files.includes(f)))
 
 // 10. Phase 2 P1: four new original templates & their guardrails
 const P1_IDS = ['feedback-ai-draft', 'feedback-outcome-rating', 'feedback-ops-insights', 'feedback-close-loop']

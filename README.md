@@ -5,7 +5,7 @@
 Design Hub 把三件事放进同一个 DSH 插件：
 
 1. **设计知识**：22 个设计系统 × 23 个设计引擎，12 个语义槽位，8 个页面配方，3 个移动平台令牌包（iOS / Android / HarmonyOS）、DSH 插件设计引擎、8 个原创移动交互模板、7 个登录交互原型模板、5 个跨 App 授权登录逻辑模板（统一身份链 + 企业微信/微信/抖音/支付宝）与 16 个授权标准部件（P0 8 + P1 8，7 类）+ 4 家 P2 扩展 Provider（passkey/apple/google/enterprise-sso，8 变体）+ 错误分类/Provider Adapter 契约，可执行验收标准；
-2. **设计能力**：11 个全局技能（`design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video` / `design-hub-cli` / `design-mobile` / `design-dsh-plugin`）与 22 个全局工具，任何 Agent 都能按需加载；**AI 进入先调 `design_entry`**，一次拿到能力地图、工具索引、模块清单与目标路由；
+2. **设计能力**：24 个全局工具与 14 个全局技能（`design-master` / `design-review` / `design-tokens` / `design-a11y` / `design-workbench` / `design-graphic` / `design-3d` / `design-video` / `design-hub-cli` / `design-mobile` / `design-dsh-plugin` / `design-ai-native` / `design-user-feedback` / `design-asset-registration`），任何 Agent 都能按需加载；**AI 进入先调 `design_entry`**，一次拿到能力地图、工具索引、模块清单与目标路由；
 3. **设计过程**：项目记忆、Artifact / Run 索引、批注、缩略图、方案画布、平面/印前预检、3D 资产审阅/转台/交互查看/Blender PBR、视频交付预检、官方右侧栏预览、验收与交付卡。
 
 它不替代 Figma、ComfyUI 或组件库，而是把**选型 → 令牌 → 页面规格 → 生成/实现 → 文稿归集 → 评审 → 验收**串成一条可复用的流程。
@@ -345,6 +345,27 @@ design_mobile({ action: 'kit', platformId: 'harmonyos' }) // 整合 25 模块的
 - 项目只写 `.design-hub/asset-refs.json`，不复制大文件；
 - 默认 `import` 是 dry-run，确认后才写入；
 - 迁移资产默认 `rights: needs-review`，不会把 `approved` 当成版权清晰。
+
+### 标准资产登记（asset.register · v1）
+
+日常把交付物登记为资产，统一用 **一个标准动作** `design_asset({ action: "register", projectPath, registration })`（契约 `design-hub.asset-registration/v1`）：
+
+- 一次完成：校验 → 文件 sha256 指纹 → 项目 workbench Artifact → 全局内容寻址资产库 → 权利 → 按 `role` 项目链接 → 可选已有集合 → **标准回执**（`receipt.artifactId / assetId / revisionId / sha256 / rights / links / next`）。
+- 默认安全权利 `needs-review / unknown / internal`；`rights.status:"clear"` 必须显式给非 `unknown` 许可；不继承旧迁移默认限制。
+- 幂等：同 `idempotencyKey`（缺省由 project+kind+title+role+文件哈希生成）重复调用回放同一资产，不重复 blob/Artifact/修订；台账 `.design-hub/assets/registrations.json`。
+- 先 `dryRun:true` 预检（不写入）；默认 `dryRun:false` 真实登记。
+- **三入口同一实现**：
+  - MCP：标准服务 `design-hub-mcp` 暴露 `design_asset` action `register`（`--tools design_asset` 可只暴露该工具）；
+  - CLI：`design-hub register-asset --file request.json --projectPath <项目> --json`（等价 `design-hub asset action=register ...`）；
+  - Skill：`design-asset-registration`（第 14 个技能，`design-hub skill show design-asset-registration` 或 `skills/design-asset-registration.md`）。
+- 契约 schema、MCP 描述、CLI 指南与示例在 [`integration/asset-registration/`](integration/asset-registration/README.md)。
+
+```js
+design_asset({ action: "register", projectPath, dryRun: true, registration: { title: "Hero 原型", path: "dist/hero.html", kind: "prototype", tags: ["hero"], license: "internal-only", rights: { status: "needs-review", allowedUses: ["internal"] }, role: "prototype" } })
+design_asset({ action: "register", projectPath, registration: { title: "Hero 原型", path: "dist/hero.html", kind: "prototype", role: "prototype" } })
+```
+
+> `import` / `import-local` 仍用于批量迁移（默认 dry-run）；登记不是验收/版权结论，`design_validate`、`design_gate` 与人工许可复核仍需单独完成。
 
 ```js
 design_asset({ action: 'import', dryRun: true })
@@ -761,7 +782,7 @@ Host 注册 **24 个工具**，覆盖“入口发现 → 记忆 → 计划 → �
 { "goal": "移动端拖拽排序组件" }
 ```
 
-第一次进入设计中心、不知道用哪个 `design_*` 工具、或想快速知道「有什么能力 / 有哪些模块可用」时先调用。不传参数返回总览：24 个工具、13 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、22 个设计系统 / 23 个设计引擎（含 DSH 插件设计引擎）、AI-native 接口设计与访问调度（11 原则 / 8 界面模式 / 16 原创原型 / 10 调度模式 / 上游快照）、场景路由、高频工作流、护栏与下钻调用。传 `goal` 按目标返回最多 3 条路线与相关工具/模块；`section` 可选 `overview` / `tools` / `modules` / `routes` / `workflows` / `commands` / `guardrails` / `all`。模块清单从 `lib/mobile-kit.js` 等实时目录汇总，不会与生成器漂移。CLI：`design-hub entry [目标] [--json]`。
+第一次进入设计中心、不知道用哪个 `design_*` 工具、或想快速知道「有什么能力 / 有哪些模块可用」时先调用。不传参数返回总览：24 个工具、14 个技能、8 个移动模板、8 个流程样板、25 个部件/手势模块（5 类）、8 个页面配方、22 个设计系统 / 23 个设计引擎（含 DSH 插件设计引擎）、AI-native 接口设计与访问调度（11 原则 / 8 界面模式 / 16 原创原型 / 10 调度模式 / 上游快照）、场景路由、高频工作流、护栏与下钻调用。传 `goal` 按目标返回最多 3 条路线与相关工具/模块；`section` 可选 `overview` / `tools` / `modules` / `routes` / `workflows` / `commands` / `guardrails` / `all`。模块清单从 `lib/mobile-kit.js` 等实时目录汇总，不会与生成器漂移。CLI：`design-hub entry [目标] [--json]`。
 
 ### `design_artifact`
 
@@ -1022,7 +1043,7 @@ node tests/routes.mjs
 
 ## 下一步
 
-- 全局能力层已落地：13 个技能 + 全局提示 + 24 个工具（`design_entry` 提供 AI native 能力地图与目标路由；`design_ai_native` 提供 AI-native 接口设计与 AI 访问调度；`design_user_feedback` 提供用户反馈与闭环设计规范/契约/原创原型/审计）；移动规范模块与 **DSH 插件设计引擎**（`design_dsh`，116 个 --dsw-* 令牌 / 27 条交互规则 / 7 个插件 UI 模式 / 启发式审计 / CSS·JSON·DTCG 导出）已接入设计目录、计划、令牌、规则、原型与发布维护脚本；
+- 全局能力层已落地：14 个技能 + 全局提示 + 24 个工具（`design_entry` 提供 AI native 能力地图与目标路由；`design_ai_native` 提供 AI-native 接口设计与 AI 访问调度；`design_user_feedback` 提供用户反馈与闭环设计规范/契约/原创原型/审计）；移动规范模块与 **DSH 插件设计引擎**（`design_dsh`，116 个 --dsw-* 令牌 / 27 条交互规则 / 7 个插件 UI 模式 / 启发式审计 / CSS·JSON·DTCG 导出）已接入设计目录、计划、令牌、规则、原型与发布维护脚本；
 - Artifact/Run 索引、ComfyUI adapter、Client Gallery、批注、缩略图缓存、方案画布、官方右侧栏预览已落地；
 - 画布 P0/P1 已做 Artifact 节点、平移缩放、拖拽、自动布局、分组 Frame、Frame 手动编辑、多选/框选、PNG/HTML 导出；多用户协作、自由手绘、组件/Frame 编辑未做；
 - ComfyUI 的真实 workflow 节点校验、队列取消语义仍需在真实实例上验收；
@@ -1034,7 +1055,7 @@ node tests/routes.mjs
 
 - `bin/design-hub.mjs`：24 个工具的本地 CLI，命令与 Agent 工具共用实现；`design-hub entry [目标] [--json]` 调用同一份 `design_entry` 能力地图；`design-hub dsh action=tokens` 可直接取 DSH 令牌；
 - `bin/design-hub-mcp.mjs`：零依赖 stdio MCP 适配器（`design-hub-mcp` / `design-hub mcp`）；`lib/mcp-tool-manifest.json` 为与真实 Host 工具定义同步的静态描述清单，`node scripts/build-mcp-manifest.mjs` 重新生成，`tests/mcp.test.mjs` 强制同步；
-- `skills/*.md`：13 个技能的便携副本，含 `design-hub-cli`、`design-mobile`、`design-ai-native` 与 `design-dsh-plugin`；
+- `skills/*.md`：14 个技能的便携副本，含 `design-hub-cli`、`design-mobile`、`design-ai-native` 与 `design-dsh-plugin`；
 - Host 注册路由时写入 `~/.dsh/design-hub/cli-endpoint.json`，CLI 自动发现地址；
 - 详细用法见 `skills/design-hub-cli.md` 与 `ENTRY.md`。
 
@@ -1047,7 +1068,7 @@ design-hub mcp --print-config --tools core
 
 ## 统一入口
 
-任何会话先调用 **`design_entry({})`**（或 `design_entry({ goal })`）；终端则运行 `design-hub entry [目标]` 或 `design-hub entry --json`。它们返回同一份 AI 能力地图：24 个工具、13 个技能、25 个部件/手势模块、8 个模板与流程样板、8 个页面配方、22 个设计系统 / 23 个引擎、AI-native 接口设计与访问调度（11 原则 / 8 界面模式 / 16 原创原型 / 10 调度模式 / 上游快照）、DSH 插件设计引擎、场景路由、护栏与下钻调用；`ENTRY.md` 是同一入口的说明页。
+任何会话先调用 **`design_entry({})`**（或 `design_entry({ goal })`）；终端则运行 `design-hub entry [目标]` 或 `design-hub entry --json`。它们返回同一份 AI 能力地图：24 个工具、14 个技能、25 个部件/手势模块、8 个模板与流程样板、8 个页面配方、22 个设计系统 / 23 个引擎、AI-native 接口设计与访问调度（11 原则 / 8 界面模式 / 16 原创原型 / 10 调度模式 / 上游快照）、DSH 插件设计引擎、场景路由、护栏与下钻调用；`ENTRY.md` 是同一入口的说明页。
 
 ## ComfyUI 运行治理
 

@@ -6,7 +6,7 @@
   "tools": [
     {
       "name": "design_entry",
-      "description": "设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 24 个工具速查、13 个技能、当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）+ 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。",
+      "description": "设计中心（Design Hub）的 AI 入口与能力地图——第一次进入、不知道用哪个 design_* 工具、或想快速知道有什么能力与模块可用时先调它。一次调用返回：定位与能力清单、按目标路由（工具 + 调用示例）、全部 24 个工具速查、14 个技能、当前可用的 8 个移动模板 + 8 个流程样板 + 25 个部件/手势模块（5 类）+ 8 个页面配方 + AI-native 接口设计与访问调度（11 条设计原则 / 8 个界面模式 / 16 个原创自包含 HTML 原型 / 10 个调度模式 / 上游开放许可快照）+ 22 个设计系统 / 23 个设计引擎、DSH 插件设计引擎、常用工作流、护栏与下钻调用。传 goal（自然语言目标，如“移动端拖拽排序组件”“做一张海报”）只返回最相关的路线与相关工具/模块；传 section（overview/tools/modules/routes/workflows/commands/guardrails/all）只看某一部分。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -924,13 +924,14 @@
     },
     {
       "name": "design_asset",
-      "description": "全局资产库（Host-only）：内容寻址 blob + SQLite/FTS5 索引 + 项目引用。支持 manifest / 本地 Evidence / Prototype 全量修订迁移、查询、读取、缩略图、集合、权利、项目批量链接、加入画布、完整性与导出；默认 import/import-local 是 dry-run。资产库 UI 在 Design Hub 的资产库 Tab；也可以经本地 CLI 调用同一套工具。",
+      "description": "全局资产库（Host-only）：内容寻址 blob + SQLite/FTS5 索引 + 项目引用。支持 manifest / 本地 Evidence / Prototype 全量修订迁移、查询、读取、缩略图、集合、权利、项目批量链接、加入画布、完整性与导出；默认 import/import-local 是 dry-run。标准登记用 action:\"register\"（契约 design-hub.asset-registration/v1，registration 对象；一次完成校验/指纹/文稿/资产库/权利/项目链接/集合，幂等回放，默认 dryRun:false，权利默认 needs-review/unknown/internal）。资产库 UI 在 Design Hub 的资产库 Tab；也可以经本地 CLI 调用同一套工具。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "action": {
             "type": "string",
             "enum": [
+              "register",
               "import",
               "import-local",
               "query",
@@ -959,7 +960,7 @@
               "model-list",
               "model-scan"
             ],
-            "description": "默认 stats"
+            "description": "默认 stats；标准资产登记用 register"
           },
           "projectPath": {
             "type": "string",
@@ -1081,7 +1082,7 @@
           },
           "license": {
             "type": "string",
-            "description": "model-register：许可证"
+            "description": "license：model-register/register 的许可证（register 缺省 unknown）"
           },
           "tag": {
             "type": "string",
@@ -1102,6 +1103,78 @@
           "libraryRoot": {
             "type": "string",
             "description": "可选：覆盖全局库目录，仅用于管理/测试"
+          },
+          "registration": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "register：标准登记请求（asset-registration/v1）"
+          },
+          "title": {
+            "type": "string",
+            "description": "register：标题（必填）"
+          },
+          "path": {
+            "type": "string",
+            "description": "register：主文件路径"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "register：文件路径数组"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "register：文件对象数组"
+          },
+          "source": {
+            "type": "string",
+            "description": "register：来源（默认 register）"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "register：标签"
+          },
+          "notes": {
+            "type": "string",
+            "description": "register：备注"
+          },
+          "lineage": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "register：生成谱系"
+          },
+          "design": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "register：设计上下文"
+          },
+          "print": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "register：印前元数据"
+          },
+          "model3d": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "register：3D 元数据"
+          },
+          "video": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "register：视频元数据"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "register：幂等键"
           }
         },
         "additionalProperties": false

@@ -18,7 +18,7 @@ design-hub entry 移动端手势组件        # 按自然语言目标返回执�
 design-hub entry --json                # 机器可读能力地图（含 tools / modules / routes）
 ```
 
-它输出当前端点、24 个工具、13 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、7 个登录交互原型模板、5 个跨 App 授权登录逻辑模板（企业微信/微信/抖音/支付宝）、8 个页面配方、DSH 插件设计引擎、场景路由与护栏；完整说明见包内 `ENTRY.md`。
+它输出当前端点、24 个工具、14 个技能与领取方式，并调用 Host 的 `design_entry` 返回能力地图、25 个部件/手势模块、8 个移动模板与 8 个流程样板、7 个登录交互原型模板、5 个跨 App 授权登录逻辑模板（企业微信/微信/抖音/支付宝）、8 个页面配方、DSH 插件设计引擎、场景路由与护栏；完整说明见包内 `ENTRY.md`。
 
 ## MCP 适配器（stdio，给其他 AI 客户端）
 
@@ -120,3 +120,10 @@ design-hub asset action=compare id=ast_a compareId=ast_b
 - 预览、截图、3D/视频渲染仍由 Design Hub 的 Web 面板/工具完成；
 - 写操作（artifact/prototype/asset/gate/board）与 Agent 工具权限一致；
 - 输出是 JSON，失败时退出码为 1，可直接接 CI。
+
+
+## 标准资产登记（asset.register）
+
+- `design-hub register-asset --file integration/asset-registration/examples/request.json --projectPath <项目> --json`（等价 `design-hub asset action=register ...`）
+- 契约 `design-hub.asset-registration/v1`：`design_asset({ action:"register", projectPath, registration })`；支持 `dryRun:true` 预检、幂等回放、标准回执；详情见 `integration/asset-registration/README.md`、`skills/design-asset-registration.md`。
+- MCP 标准服务：`design-hub-mcp --tools design_asset`，调用同一 tool `design_asset` action `register`。
